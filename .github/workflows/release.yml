@@ -68,7 +68,7 @@ jobs:
         run: |
           flags=()
           [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
-          bash scripts/notes.sh > "$RUNNER_TEMP/notes.md"
+          bash scripts/notes.sh > "$RUNNER_TEMP/notes.md"   # solo le novità: i file sono già elencati sotto il rilascio
           gh release create "v$V" release/* --target "$GITHUB_SHA" --title "RoomCast $V" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
   store:
     needs: release

@@ -79,8 +79,11 @@ final class Updater {
 
     /** Solo le novità, nella lingua del telefono: niente titoli Markdown né tabella dei file. */
     private static String notes(String body) {
+        boolean italian = java.util.Locale.getDefault().getLanguage().equals("it");
+        Matcher part = Pattern.compile("(?s)<!-- roomcast:" + (italian ? "it" : "en") + " -->(.*?)(?=<!-- roomcast:|$)").matcher(body);
+        if (part.find()) body = part.group(1);
         String text = body.replaceAll("(?s)<!--.*?-->", "").replace("\r", "").split("\n## Download")[0];
-        String title = java.util.Locale.getDefault().getLanguage().equals("it") ? "Novità\n" : "What's new\n";
+        String title = italian ? "Novità\n" : "What's new\n";
         for (String section : ("\n" + text).split("\n### "))
             if (section.startsWith(title)) text = section.substring(title.length());
         return text.replaceAll("(?m)^#+\\s*|[`*]", "").trim();

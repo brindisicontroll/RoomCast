@@ -234,6 +234,8 @@ public static class Updater
     /// <summary>Dal testo del rilascio (Markdown) alle sole novità, nella lingua dell'app: niente titoli né tabella dei file.</summary>
     public static string Notes(string body, bool italian)
     {
+        var part = System.Text.RegularExpressions.Regex.Match(body, "<!-- roomcast:" + (italian ? "it" : "en") + @" -->(.*?)(?=<!-- roomcast:|$)", System.Text.RegularExpressions.RegexOptions.Singleline);
+        if (part.Success) body = part.Groups[1].Value;
         var text = System.Text.RegularExpressions.Regex.Replace(body, "<!--.*?-->", "", System.Text.RegularExpressions.RegexOptions.Singleline).Replace("\r", "");
         text = text.Split("\n## Download")[0];
         var sections = System.Text.RegularExpressions.Regex.Split("\n" + text, "\n### ");
