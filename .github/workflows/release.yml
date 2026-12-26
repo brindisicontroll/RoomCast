@@ -75,3 +75,5 @@ jobs:
     uses: ./.github/workflows/store.yml
     with:
       version: ${{ needs.release.outputs.version }}
+      publish: ${{ inputs.prerelease != true }}
+    secrets: inherit

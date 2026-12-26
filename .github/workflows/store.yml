@@ -6,16 +6,27 @@ on:
       version:
         type: string
         required: true
+      publish:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       version:
         description: Version, e.g. 0.3.0
         required: true
+      publish:
+        description: Send to the Microsoft Store
+        type: boolean
+        default: false
 jobs:
   msix:
     runs-on: windows-latest
     env:
       V: ${{ inputs.version }}
+      STORE_TENANT: ${{ secrets.STORE_TENANT_ID }}
+      STORE_SELLER: ${{ secrets.STORE_SELLER_ID }}
+      STORE_CLIENT: ${{ secrets.STORE_CLIENT_ID }}
+      STORE_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -45,3 +56,15 @@ jobs:
         with:
           name: RoomCast-store
           path: RoomCast-*-store.msix
+      # invio automatico allo Store: solo se le credenziali ci sono (e mai per le beta)
+      - name: Microsoft Store tool
+        if: ${{ inputs.publish && env.STORE_SECRET != '' }}
+        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+      - name: Send to the Microsoft Store
+        if: ${{ inputs.publish && env.STORE_SECRET != '' }}
+        shell: pwsh
+        run: |
+          msstore reconfigure --tenantId $env:STORE_TENANT --sellerId $env:STORE_SELLER --clientId $env:STORE_CLIENT --clientSecret $env:STORE_SECRET
+          if ($LASTEXITCODE) { throw "credenziali dello Store non valide" }
+          msstore publish "RoomCast-$env:V-store.msix" --appId 9N1V579547X0
+          if ($LASTEXITCODE) { throw "invio allo Store non riuscito" }
