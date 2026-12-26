@@ -1,0 +1,29 @@
+import content from '@/lib/content.json';
+import NavBar from './NavBar';
+import ViewBeacon from './ViewBeacon';
+
+export default function Shell({ lang, children }) {
+  const t = content[lang];
+  const home = lang === 'it' ? '/' : '/en';
+  const base = lang === 'it' ? '' : '/en';
+  return (
+    <html lang={lang}>
+      <body>
+        <NavBar lang={lang} home={home} base={base} t={{ how: t.how, features: t.features, download: t.download, other: t.other }} />
+        {children}
+        <footer>
+          <div className="wrap">
+            <p>
+              <a href={`${base}/privacy`}>Privacy</a> · <a href="https://github.com/brindisicontroll/RoomCast">GitHub</a> ·{' '}
+              <a href={`https://github.com/brindisicontroll/RoomCast/tree/main/docs/${lang}`}>{lang === 'it' ? 'Guide' : 'Guides'}</a> ·{' '}
+              <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/snapcast/snapcast">Snapcast</a> ·{' '}
+              <a href="https://github.com/snapcast/snapdroid/tree/v0.29.0.2">Snapdroid</a>
+            </p>
+            <p>{t.foot}</p>
+          </div>
+        </footer>
+        <ViewBeacon />
+      </body>
+    </html>
+  );
+}

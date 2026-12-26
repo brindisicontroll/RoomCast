@@ -1,0 +1,14 @@
+services:
+  roomcast-site:
+    build:
+      context: ./src
+      dockerfile: web/Dockerfile
+    image: roomcast-web
+    container_name: roomcast-site
+    restart: unless-stopped
+    ports: ["127.0.0.1:3070:3000"]
+    volumes: ["./data:/data"]
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

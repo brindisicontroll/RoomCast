@@ -2,7 +2,7 @@
 
 _Last updated: 26 December 2026_
 
-**English.** RoomCast has no accounts, no advertising and no analytics, and its developers receive no data from it.
+**English.** The RoomCast apps and server have no accounts, advertising or analytics, and their developers receive no data from them.
 
 - The app connects to the RoomCast or Snapcast server you choose, normally on your own network, to control rooms and play audio. It looks for that server on your local network.
 - Settings, including the server password if you save it, stay on your device.
@@ -12,9 +12,9 @@ _Last updated: 26 December 2026_
 Uninstalling the app removes it; you can delete its settings folder at any time.
 Questions: use the support contact shown on the Microsoft Store listing.
 
-This website is delivered through Cloudflare, which processes visitors' IP addresses to serve the pages. It uses no cookies of its own and no analytics.
+This website is delivered through Cloudflare, which processes visitors' IP addresses to serve the pages. It uses no cookies. The website counts visits and downloads as plain totals: no cookies, profiles or stored IP addresses.
 
-**Italiano.** RoomCast non ha account, pubblicità né statistiche e chi lo sviluppa non riceve alcun dato.
+**Italiano.** Le app e il server RoomCast non hanno account, pubblicità né statistiche e chi li sviluppa non riceve alcun dato.
 
 - L'app si collega al server RoomCast o Snapcast che scegli, di norma nella tua rete, per comandare le stanze e riprodurre l'audio. Cerca quel server nella rete locale.
 - Le impostazioni, compresa la password del server se la salvi, restano sul tuo dispositivo.
@@ -24,4 +24,4 @@ This website is delivered through Cloudflare, which processes visitors' IP addre
 Disinstallando l'app la rimuovi; la cartella delle impostazioni si può cancellare in qualsiasi momento.
 Domande: usa il contatto di supporto indicato nella scheda del Microsoft Store.
 
-Questo sito è distribuito tramite Cloudflare, che tratta l'indirizzo IP dei visitatori per consegnare le pagine. Non usa cookie propri né statistiche.
+Questo sito è distribuito tramite Cloudflare, che tratta l'indirizzo IP dei visitatori per consegnare le pagine. Non usa cookie. Il sito conta visite e download con semplici numeri totali: niente cookie, profili o indirizzi IP salvati.

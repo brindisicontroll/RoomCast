@@ -6,4 +6,6 @@ __pycache__/
 config.json
 PIANO.md
 release/
-site/downloads/
+web/node_modules
+web/.next
+web/.data

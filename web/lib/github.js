@@ -1,0 +1,48 @@
+// Dati pubblici della repository: versioni, download per file, stelle. Tenuti in memoria 10 minuti
+// (senza accesso GitHub concede 60 richieste all'ora).
+const REPO = process.env.GITHUB_REPO || 'brindisicontroll/RoomCast';
+let cache = { at: 0, data: null };
+let running = null;
+
+const get = async path => {
+  const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    headers: { 'User-Agent': 'RoomCast-web', Accept: 'application/vnd.github+json' },
+    signal: AbortSignal.timeout(8000), cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  return res.json();
+};
+
+const notes = (body, lang) => {
+  const part = body.match(new RegExp(`<!-- roomcast:${lang} -->([\\s\\S]*?)(?=<!-- roomcast:|$)`));
+  return (part ? part[1] : body).replace(/<!--[\s\S]*?-->/g, '').split('\n## Download')[0]
+    .replace(/^#+\s*.*$/gm, '').replace(/[`*]/g, '').trim().slice(0, 600);
+};
+
+async function load() {
+  const [repo, releases] = await Promise.all([get(''), get('/releases?per_page=30')]);
+  const published = releases.filter(r => !r.draft && !r.prerelease);
+  return {
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+    githubDownloads: published.flatMap(r => r.assets).filter(a => a.name !== 'SHA256SUMS.txt').reduce((n, a) => n + a.download_count, 0),
+    releases: published.slice(0, 6).map(r => ({
+      version: r.tag_name.replace(/^v/, ''),
+      date: (r.published_at || '').slice(0, 10),
+      level: (r.body || '').match(/roomcast:level=(\w+)/)?.[1] || 'fix',
+      url: r.html_url,
+      it: notes(r.body || '', 'it'),
+      en: notes(r.body || '', 'en'),
+      downloads: r.assets.filter(a => a.name !== 'SHA256SUMS.txt').reduce((n, a) => n + a.download_count, 0),
+    })),
+  };
+}
+
+export async function github() {
+  if (cache.data && Date.now() - cache.at < 10 * 60 * 1000) return cache.data;
+  running ||= load()
+    .then(data => (cache = { at: Date.now(), data }).data)
+    .catch(() => { cache.at = Date.now() - 8 * 60 * 1000; return cache.data; })   // riprova fra 2 minuti
+    .finally(() => { running = null; });
+  return running;
+}
