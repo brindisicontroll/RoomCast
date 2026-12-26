@@ -1,0 +1,18 @@
+{
+  "name": "roomcast",
+  "version": "0.1.0",
+  "description": "Find and control a RoomCast multiroom server on your network: now playing, rooms, volumes and groups. Library and command line.",
+  "keywords": ["roomcast", "multiroom", "snapcast", "airplay", "audio", "home-audio"],
+  "license": "GPL-3.0-only",
+  "author": "brindisicontroll",
+  "homepage": "https://roomcast.brindisicontroll.eu",
+  "repository": { "type": "git", "url": "git+https://github.com/brindisicontroll/RoomCast.git", "directory": "npm" },
+  "bugs": "https://github.com/brindisicontroll/RoomCast/issues",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "types": "./index.d.ts",
+  "bin": { "roomcast": "bin/roomcast.js" },
+  "files": ["index.js", "index.d.ts", "bin", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/" }
+}
