@@ -32,6 +32,7 @@ if [ "${1:-}" = "--update" ]; then
   [ -f "$PKG/install.sh" ] && { echo "Installato con apt: sudo apt update && sudo apt install --only-upgrade roomcast"; exit 1; }
   install -m 755 "$SRC/roomcast.py" "$APP/roomcast.py"
   install -m 644 "$SRC"/web/* "$APP/web/"
+  python3 "$APP/roomcast.py" enable-progress || true
   systemctl restart roomcast
   echo "RoomCast aggiornato."
   exit 0
@@ -104,6 +105,9 @@ else
 fi
 
 echo "==> Installo la pagina web"
+# prima dell'eventuale riavvio di Snapcast, che rilancia Shairport Sync
+[ -f "$SRC/roomcast.py" ] && SELF="$SRC/roomcast.py" || SELF="$APP/roomcast.py"
+python3 "$SELF" enable-progress || true
 install -d "$APP/web" "$CONF_DIR" /var/lib/roomcast
 if [ -z "$PACKAGED" ]; then
 install -m 755 "$SRC/roomcast.py" "$APP/roomcast.py"

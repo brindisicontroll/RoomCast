@@ -7,6 +7,7 @@ if grep -qs 'ExecStart=/usr/bin/python3 /opt/roomcast/roomcast.py' /etc/systemd/
   rm /etc/systemd/system/roomcast.service
   MIGRATED=1
 fi
+python3 /opt/roomcast/roomcast.py enable-progress || true
 if [ -d /run/systemd/system ]; then
   systemctl daemon-reload
   if [ -f /etc/roomcast/config.json ]; then

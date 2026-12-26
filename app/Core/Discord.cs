@@ -35,7 +35,9 @@ public sealed class DiscordPresence : IDisposable
         {
             if (track?.Title == null) { Close(); return; }
             var key = track.Title + "|" + track.Artist;
-            if (key != song) { song = key; since = DateTimeOffset.UtcNow.ToUnixTimeSeconds(); }
+            var start = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - (long)Math.Round(track.Position);
+            // si reinvia solo per un brano nuovo o un salto, non per le piccole oscillazioni
+            if (key != song || (track.Duration > 0 && Math.Abs(start - since) > 2)) { song = key; since = start; }
             var activity = Activity(track, buttons, since);
             var json = JsonSerializer.Serialize(activity);
             if (pipe != null && json == sent) return;
@@ -61,7 +63,8 @@ public sealed class DiscordPresence : IDisposable
         {
             ["type"] = 2,        // "In ascolto di"
             ["details"] = Fit(track.Title),
-            ["timestamps"] = new { start },
+            // con inizio e fine Discord disegna la barra di avanzamento
+            ["timestamps"] = track.Duration > 0 ? (object)new { start, end = start + (long)Math.Round(track.Duration) } : new { start },
             ["assets"] = new { large_image = Site + "/logo.png" },
         };
         if (Fit(track.Artist) is { } artist) a["state"] = artist;

@@ -35,6 +35,8 @@ CONFIG = {
     "update_repo": "",                        # vuoto = quello del rilascio
     "update_api": "https://api.github.com",
     "update_download": "https://github.com",
+    "progress_port": 5555,                    # copia UDP dei dati di Shairport Sync (avanzamento del brano)
+    "shairport_conf": "/etc/shairport-sync.conf",
 }
 CONFIG_PATH = Path(os.environ.get("ROOMCAST_CONFIG", "/etc/roomcast/config.json"))
 if CONFIG_PATH.is_file():
@@ -97,6 +99,80 @@ def clients_of(srv):
     return sorted(out, key=lambda c: (not c["connected"], c["name"].lower()))
 
 
+# ---------- avanzamento del brano ----------
+# Snapcast non lo passa: Shairport Sync ne manda una copia in UDP (vedi enable_progress).
+_progress = None          # (posizione, durata, istante di arrivo)
+
+
+def parse_progress(packet):
+    """Da un pacchetto "ssnc prgr" (inizio/adesso/fine in campioni a 44100 Hz) a (posizione, durata) in secondi."""
+    try:
+        start, now, end = (int(x) for x in packet[8:].decode("ascii").strip("\x00 ").split("/"))
+    except ValueError:
+        return None
+    duration = ((end - start) % 2**32) / 44100
+    position = ((now - start) % 2**32) / 44100
+    if position > 2**31 / 44100:      # "adesso" di poco prima dell'inizio
+        position = 0.0
+    return (min(position, duration), duration) if 1 <= duration <= 6 * 3600 else None
+
+
+def on_metadata(packet):
+    global _progress
+    kind = packet[:8]
+    if kind == b"ssncprgr":
+        p = parse_progress(packet)
+        _progress = (*p, time.monotonic()) if p else None
+    elif kind in (b"ssncpfls", b"ssncpend"):     # pausa, salto o fine: si aspetta il prossimo avanzamento
+        _progress = None
+
+
+def progress():
+    if not _progress:
+        return None
+    position, duration, at = _progress
+    position += time.monotonic() - at - buffer_ms() / 1000    # si sente dopo il buffer
+    return (round(max(position, 0), 1), round(duration, 1)) if position <= duration + 3 else None
+
+
+def listen_progress():
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.bind(("127.0.0.1", int(CONFIG["progress_port"])))
+    except OSError as e:
+        print(f"avanzamento del brano non disponibile: {e}", flush=True)
+        return
+    while True:
+        try:
+            on_metadata(sock.recv(65535))
+        except OSError:
+            time.sleep(1)
+
+
+def enable_progress():
+    """Chiede a Shairport Sync la copia UDP, dentro il gruppo "metadata" della sua configurazione."""
+    path = Path(CONFIG["shairport_conf"])
+    if not path.is_file():
+        return False
+    text = path.read_text()
+    if re.search(r"^\s*socket_port\s*=", text, re.M):      # già impostata (da RoomCast o da te)
+        return False
+    lines = ('\n\t// aggiunte da RoomCast: avanzamento del brano\n\tenabled = "yes";\n\tsocket_address = "127.0.0.1";\n'
+             f'\tsocket_port = {int(CONFIG["progress_port"])};\n\tsocket_msglength = 65000;\n')
+    group = re.search(r"^metadata\s*=\s*\{", text, re.M)
+    if group:
+        if re.search(r"^\s*enabled\s*=", text[group.end():].split("};")[0], re.M):
+            lines = lines.replace('\tenabled = "yes";\n', "")
+        new = text[:group.end()] + lines + text[group.end():]
+    else:
+        new = text + "\nmetadata =\n{" + lines + "};\n"
+    backup = path.with_name(path.name + ".before-roomcast")
+    if not backup.exists():
+        backup.write_text(text)
+    path.write_text(new)
+    return True
+
+
 def track_of(srv):
     for st in srv.get("streams", []):
         m = (st.get("properties") or {}).get("metadata") or {}
@@ -104,7 +180,8 @@ def track_of(srv):
             continue
         artist = m.get("artist")
         art = (m.get("artData") or {}).get("data")
-        return {"title": m.get("title"), "album": m.get("album"),
+        at = progress()
+        return {"position": at[0] if at else 0, "duration": at[1] if at else 0, "title": m.get("title"), "album": m.get("album"),
                 "artist": ", ".join(artist) if isinstance(artist, list) else artist,
                 "cover": f"{len(art)}-{abs(hash((m.get('title'), m.get('album')))) % 10**8}" if art else None}
     return None
@@ -473,6 +550,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    threading.Thread(target=listen_progress, daemon=True).start()
     server = ThreadingHTTPServer((CONFIG["bind"], int(CONFIG["port"])), Handler)
     print(f"RoomCast {VERSION} in ascolto su {CONFIG['bind']}:{CONFIG['port']}", flush=True)
     server.serve_forever()
@@ -483,5 +561,8 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "hash-password":
         import getpass
         print(hash_password(sys.stdin.readline().rstrip("\n") if not sys.stdin.isatty() else getpass.getpass()))
+    elif len(sys.argv) > 1 and sys.argv[1] == "enable-progress":
+        if enable_progress():
+            print("Avanzamento del brano attivato: vale dal prossimo avvio dell'audio (sudo systemctl restart snapserver).")
     else:
         main()

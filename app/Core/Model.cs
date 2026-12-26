@@ -22,6 +22,8 @@ public class Track
     public string Artist { get; set; }
     public string Album { get; set; }
     public string Cover { get; set; }
+    public double Position { get; set; }       // secondi; Duration = 0 se il server non lo sa
+    public double Duration { get; set; }
 }
 public class Zone
 {
