@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="searching">Looking for your server…</string>
+    <string name="not_found">No server found. Check it is on, or type the address.</string>
+    <string name="connect">Connect</string>
+    <string name="manual">Server address</string>
+    <string name="play">Play on this phone</string>
+    <string name="stop">Stop</string>
+    <string name="playing">This phone is a speaker</string>
+    <string name="change">Server</string>
+    <string name="unreachable">Server unreachable</string>
+    <string name="snapcast_only">This is a plain Snapcast server: the phone works as a speaker. Install RoomCast on it to get the remote.</string>
+    <string name="channel">Audio playback</string>
+    <string name="retry">Search again</string>
+</resources>
