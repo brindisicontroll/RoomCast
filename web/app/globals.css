@@ -95,3 +95,4 @@ button{font:inherit;color:inherit}button.btn{cursor:pointer}
 .livehead{display:flex;align-items:center;gap:10px;font-size:18px;margin:24px 0 12px}
 .livehead .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:blink 2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.livehead .dot{animation:none}}
+nav a.panelbtn{border:1px solid var(--ac);border-radius:9px;padding:6px 14px;color:var(--ac);font-weight:600}

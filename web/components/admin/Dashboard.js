@@ -37,6 +37,9 @@ export default function Dashboard() {
     } catch { say('Sito non raggiungibile'); }
   }, [say]);
 
+  // ricorda su questo dispositivo di mostrare il pulsante "Pannello" nel sito (non dà alcun accesso)
+  useEffect(() => { document.cookie = 'rc_panel=1; Path=/; Secure; SameSite=Lax; Max-Age=31536000'; }, []);
+
   useEffect(() => {
     load();
     const t = setInterval(() => { if (!document.hidden) load(true); }, 20000);
@@ -66,6 +69,7 @@ export default function Dashboard() {
       <aside>
         <div className="logo"><img src="/logo.svg" alt="" width="28" height="28" />RoomCast</div>
         <nav>{TABS.map(t => <button type="button" key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{t}</button>)}</nav>
+        <a className="tosite" href="/">← Torna al sito</a>
         <div className="me"><span>{data.me.name}</span><button type="button" onClick={() => logout(false)}>Esci</button></div>
       </aside>
       <main>
