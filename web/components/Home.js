@@ -10,6 +10,11 @@ export default function Home({ lang }) {
   const it = lang === 'it';
   return (
     <main className="wrap">
+      <a className="friend" href="https://musicflow.stuporeh.cloud" rel="noopener" target="_blank">
+        <span className="tag">{it ? 'Progetto amico' : 'Friend project'}</span>
+        <span className="text"><strong>{it ? 'Stanco dei soliti servizi di musica?' : 'Tired of the usual music services?'}</strong> <span className="mu">{it ? 'Prova MusicFlow: testi a tempo, Jam con gli amici, PC e telefono collegati. In beta chiusa.' : 'Try MusicFlow: synced lyrics, Jam with friends, PC and phone connected. In closed beta.'}</span></span>
+        <span className="go">{it ? 'Scopri' : 'Discover'} →</span>
+      </a>
       <div className="hero">
         <div>
           <div className="bars" aria-hidden="true"><i /><i /><i /></div>
@@ -58,15 +63,6 @@ export default function Home({ lang }) {
         <h2>{t.dlt}</h2>
         <p className="intro">{t.dli}</p>
         <Downloads lang={lang} rows={t.rows} smart={t.smart} sec={t.sec} />
-      </section>
-
-      <section className="friends">
-        <h2>{it ? 'Progetti amici' : 'Friends of the project'}</h2>
-        <a className="friend" href="https://musicflow.stuporeh.cloud" rel="noopener" target="_blank">
-          <strong>{it ? '🎧 Stanco dei soliti servizi di musica?' : '🎧 Tired of the usual music services?'}</strong>
-          <span className="mu">{it ? 'Prova MusicFlow: testi a tempo, Jam con gli amici, PC e telefono collegati. Ora in beta chiusa su Discord.' : 'Try MusicFlow: synced lyrics, Jam with friends, PC and phone connected. Now in closed beta on Discord.'}</span>
-          <span className="go">musicflow.stuporeh.cloud →</span>
-        </a>
       </section>
 
       <section className="coffee">
