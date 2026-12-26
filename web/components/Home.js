@@ -3,6 +3,7 @@ import Gallery from './Gallery';
 import Stats from './Stats';
 import RoomsDemo from './RoomsDemo';
 import DownloadButton from './DownloadButton';
+import Downloads from './Downloads';
 
 export default function Home({ lang }) {
   const t = content[lang];
@@ -56,23 +57,7 @@ export default function Home({ lang }) {
       <section id="download">
         <h2>{t.dlt}</h2>
         <p className="intro">{t.dli}</p>
-        <div className="dl">
-          {t.rows.map(row => {
-            const what = row.file.startsWith('RoomCast-Setup') ? 'windows' : row.file.endsWith('.apk') ? 'android' : row.file ? 'server' : '';
-            return (
-              <div className="row" key={row.name}>
-                <h3>{row.name}</h3>
-                <div><span className="mu">{row.text}</span>{row.code && <pre>{row.code}</pre>}</div>
-                {what ? <a className={`btn${what === 'windows' ? ' p' : ''}`} href={`/download/${what}`}>
-                  {what === 'windows' ? (it ? 'Scarica per Windows' : 'Download for Windows') : what === 'android' ? (it ? 'Scarica per Android' : 'Download for Android') : row.button}
-                </a> : <span />}
-              </div>
-            );
-          })}
-        </div>
-        <p className="mu small" style={{ marginTop: 20 }}>
-          {t.smart}<br />{t.sec}<br /><a href="/download/checksums">{it ? 'Impronte SHA-256 dei file' : 'SHA-256 checksums'}</a>
-        </p>
+        <Downloads lang={lang} rows={t.rows} smart={t.smart} sec={t.sec} />
       </section>
 
       <section className="coffee">
