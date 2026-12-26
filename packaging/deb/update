@@ -1,0 +1,6 @@
+#!/bin/sh
+# Aggiorna solo RoomCast dal suo archivio apt: il resto del sistema non viene toccato.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq -o Dir::Etc::sourcelist=sources.list.d/roomcast.list -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0
+exec apt-get install -y -qq --only-upgrade -o Dpkg::Options::=--force-confold roomcast

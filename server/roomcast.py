@@ -224,6 +224,9 @@ LEVELS = ["feature", "fix", "hotfix", "breaking"]   # dal meno al più important
 _updates = {"t": 0, "v": None}
 
 
+PACKAGE_HELPER = "/usr/share/roomcast/update"
+
+
 def version_tuple(v):
     m = re.match(r"v?(\d+)\.(\d+)\.(\d+)", v or "")
     return tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
@@ -270,6 +273,11 @@ def apply_update():
     info = update_info(True)
     if not info:
         raise RuntimeError("nessun aggiornamento disponibile")
+    if Path(PACKAGE_HELPER).exists():   # installato con apt: l'aggiornamento lo fa apt
+        rc, out = run("systemd-run", "--collect", "--unit=roomcast-update-now", PACKAGE_HELPER)
+        if rc:
+            raise RuntimeError(out[-200:])
+        return
     repo = CONFIG["update_repo"] or REPOSITORY
     name = f"roomcast-server-{info['version']}.tar.gz"
     prefix = f"{CONFIG['update_download']}/{repo}/releases/download/"

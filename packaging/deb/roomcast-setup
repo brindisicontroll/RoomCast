@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Configura RoomCast installato con apt: nome AirPlay, password, aggiornamenti automatici.
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo."; exit 1; }
+bash /usr/share/roomcast/install.sh
+AUTO="${ROOMCAST_AUTOUPDATE:-}"
+if [ -z "$AUTO" ]; then read -rp "Aggiornare RoomCast da solo quando esce una versione nuova? [S/n]: " a; AUTO="${a:-s}"; fi
+if [ -d /run/systemd/system ]; then
+  if [[ "$AUTO" =~ ^[SsYy1] ]]; then systemctl enable --now roomcast-update.timer >/dev/null 2>&1; echo "  Aggiornamenti automatici: attivi (ogni notte)"
+  else systemctl disable --now roomcast-update.timer >/dev/null 2>&1 || true; echo "  Aggiornamenti automatici: spenti"; fi
+fi

@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+[ "$1" = configure ] || exit 0
+mkdir -p /etc/roomcast /var/lib/roomcast
+# chi aveva installato con install.sh passa al servizio del pacchetto
+if grep -qs 'ExecStart=/usr/bin/python3 /opt/roomcast/roomcast.py' /etc/systemd/system/roomcast.service; then
+  rm /etc/systemd/system/roomcast.service
+  MIGRATED=1
+fi
+if [ -d /run/systemd/system ]; then
+  systemctl daemon-reload
+  if [ -f /etc/roomcast/config.json ]; then
+    systemctl enable roomcast >/dev/null 2>&1
+    systemctl restart roomcast
+    # prima installazione dal pacchetto su un server già configurato: aggiornamenti automatici attivi
+    [ -n "$2" ] || { systemctl enable --now roomcast-update.timer >/dev/null 2>&1; echo "RoomCast: aggiornamenti automatici attivi (spegni con: systemctl disable --now roomcast-update.timer)"; }
+  fi
+fi
+[ -f /etc/roomcast/config.json ] || echo "RoomCast installato. Ora configuralo con:  sudo roomcast-setup"

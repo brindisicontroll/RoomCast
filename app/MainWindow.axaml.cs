@@ -247,6 +247,7 @@ public partial class MainWindow : Window
     void Offline()
     {
         state = null;
+        ShowPresence();
         F<Avalonia.Controls.Shapes.Ellipse>("Dot").Fill = Brush.Parse("#F07575");
         F<TextBlock>("ServerName").Text = T("Unreachable");
         foreach (var r in rooms) r.Connected = false;
@@ -270,6 +271,7 @@ public partial class MainWindow : Window
         if (t?.Title != null && trackKey != null && key != trackKey && settings.Notify && !IsActive) Toast.Show(t.Title, t.Artist, F<Image>("CoverImage").Source as Bitmap);
         trackKey = key;
 
+        ShowPresence();
         RenderGroups();
         var zone = s.Groups.FirstOrDefault(z => z.Name == settings.Group);
         var shown = s.Clients.Where(c => zone == null || zone.Rooms.Contains(c.Id)).ToList();
@@ -608,6 +610,14 @@ public partial class MainWindow : Window
         var notify = F<ToggleSwitch>("SetNotify");
         notify.IsChecked = settings.Notify;
         notify.IsCheckedChanged += (_, _) => { settings.Notify = notify.IsChecked == true; settings.Save(); };
+        var presence = F<ToggleSwitch>("SetDiscord");
+        var buttons = F<ToggleSwitch>("SetDiscordButtons");
+        F<StackPanel>("DiscordRows").IsVisible = DiscordPresence.ClientId.Length > 0;
+        presence.IsChecked = settings.Discord;
+        buttons.IsChecked = settings.DiscordButtons;
+        buttons.IsEnabled = settings.Discord;
+        presence.IsCheckedChanged += (_, _) => { buttons.IsEnabled = settings.Discord = presence.IsChecked == true; settings.Save(); ShowPresence(); };
+        buttons.IsCheckedChanged += (_, _) => { settings.DiscordButtons = buttons.IsChecked == true; settings.Save(); ShowPresence(); };
         var lang = F<ComboBox>("LangBox");
         lang.SelectedIndex = App.Lang == "it" ? 0 : 1;
         lang.SelectionChanged += (_, _) =>
@@ -621,6 +631,10 @@ public partial class MainWindow : Window
         };
         ShowUpdateText();
     }
+
+    readonly DiscordPresence discord = new();
+
+    void ShowPresence() => _ = discord.Update(settings.Discord ? state?.Track : null, settings.DiscordButtons);
 
     void ShowUpdateText()
     {
@@ -717,6 +731,7 @@ public partial class MainWindow : Window
         F<Radar>("Radar").Active = false;
         player.Dispose();
         Close();
+        discord.Dispose();
         Quitting?.Invoke();
     }
 }

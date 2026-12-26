@@ -53,6 +53,8 @@ public class Settings
     public bool Playing { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
     public bool Notify { get; set; } = true;
+    public bool Discord { get; set; }          // spenta finché non la scegli
+    public bool DiscordButtons { get; set; } = true;
     public string Group { get; set; } = "";
     public List<Zone> LocalGroups { get; set; } = new();
 

@@ -5,6 +5,7 @@
 set -euo pipefail
 
 APP=/opt/roomcast
+PKG=/usr/share/roomcast           # presente quando RoomCast arriva dal pacchetto .deb
 CONF_DIR=/etc/roomcast
 SNAP=/etc/snapserver.conf
 SRC="$(cd "$(dirname "$0")" && pwd)"
@@ -12,7 +13,11 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 [ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo."; exit 1; }
 command -v apt-get >/dev/null || { echo "Serve una distribuzione con apt (Debian, Ubuntu, Raspberry Pi OS)."; exit 1; }
 
+# dal pacchetto, file e servizio li gestisce apt: qui resta solo la configurazione
+PACKAGED=""; [ "$SRC" = "$PKG" ] && PACKAGED=1
+
 if [ "${1:-}" = "--uninstall" ]; then
+  [ -n "$PACKAGED" ] && { echo "Installato con apt: sudo apt remove roomcast"; exit 1; }
   systemctl disable --now roomcast 2>/dev/null || true
   rm -rf "$APP" "$CONF_DIR" /etc/systemd/system/roomcast.service
   [ -f "$SNAP.before-roomcast" ] && mv "$SNAP.before-roomcast" "$SNAP" && systemctl restart snapserver
@@ -24,6 +29,7 @@ fi
 if [ "${1:-}" = "--update" ]; then
   # aggiorna solo il programma: password, configurazione e Snapcast restano com'erano
   [ -d "$APP" ] || { echo "RoomCast non è installato."; exit 1; }
+  [ -f "$PKG/install.sh" ] && { echo "Installato con apt: sudo apt update && sudo apt install --only-upgrade roomcast"; exit 1; }
   install -m 755 "$SRC/roomcast.py" "$APP/roomcast.py"
   install -m 644 "$SRC"/web/* "$APP/web/"
   systemctl restart roomcast
@@ -99,14 +105,16 @@ fi
 
 echo "==> Installo la pagina web"
 install -d "$APP/web" "$CONF_DIR" /var/lib/roomcast
+if [ -z "$PACKAGED" ]; then
 install -m 755 "$SRC/roomcast.py" "$APP/roomcast.py"
 install -m 644 "$SRC"/web/* "$APP/web/"
+fi
 HASH=""
 [ "$MODE" = "password" ] && HASH="$(printf '%s\n' "$PASS" | python3 "$APP/roomcast.py" hash-password)"
 umask 077
 printf '{"password_hash": "%s"}\n' "$HASH" > "$CONF_DIR/config.json"
 umask 022
-cat > /etc/systemd/system/roomcast.service <<UNIT
+[ -n "$PACKAGED" ] || cat > /etc/systemd/system/roomcast.service <<UNIT
 [Unit]
 Description=RoomCast (pagina web e API multi-room)
 After=network-online.target snapserver.service

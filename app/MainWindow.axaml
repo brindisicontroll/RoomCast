@@ -157,6 +157,10 @@
               <DockPanel><Button x:Name="StartupSettings" DockPanel.Dock="Right" IsVisible="False" Content="{DynamicResource S.Open}" /><ToggleSwitch x:Name="SetAutostart" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Autostart}" VerticalAlignment="Center" /></DockPanel>
               <DockPanel><ToggleSwitch x:Name="SetCloseTray" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.CloseTray}" VerticalAlignment="Center" /></DockPanel>
               <DockPanel><ToggleSwitch x:Name="SetNotify" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Notify}" VerticalAlignment="Center" /></DockPanel>
+              <StackPanel x:Name="DiscordRows" Spacing="14">
+                <DockPanel><ToggleSwitch x:Name="SetDiscord" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Discord}" VerticalAlignment="Center" /></DockPanel>
+                <DockPanel><ToggleSwitch x:Name="SetDiscordButtons" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.DiscordButtons}" VerticalAlignment="Center" /></DockPanel>
+              </StackPanel>
               <DockPanel><ComboBox x:Name="LangBox" DockPanel.Dock="Right" Width="160"><ComboBoxItem Content="Italiano" /><ComboBoxItem Content="English" /></ComboBox><TextBlock Text="{DynamicResource S.Lang}" VerticalAlignment="Center" /></DockPanel>
             </StackPanel>
           </Border>

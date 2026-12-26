@@ -1,0 +1,12 @@
+[Unit]
+Description=RoomCast (pagina web e API multi-room)
+After=network-online.target snapserver.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/roomcast/roomcast.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

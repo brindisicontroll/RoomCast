@@ -42,5 +42,6 @@ chmod +x "$s"/*.sh
 tar -C "$TMP/server" -czf "$OUT/roomcast-server-$V.tar.gz" roomcast-server
 (cd "$TMP/server" && python3 -c 'import shutil,sys; shutil.make_archive(sys.argv[1], "zip", ".", "roomcast-server")' "$OUT/roomcast-server-$V")
 
+bash "$ROOT/packaging/deb/build.sh" "$s" "$V" "$OUT"
 (cd "$OUT" && sha256sum -- * > SHA256SUMS.txt)
 ls -lh "$OUT"

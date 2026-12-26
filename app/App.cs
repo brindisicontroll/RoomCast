@@ -71,6 +71,7 @@ static class Strings
         ["Delay"] = ("Ritardo per stanza", "Per-room delay"), ["DelayHelp"] = ("Se in una stanza senti l'eco, anticipa o ritarda solo quella.", "If one room echoes, nudge only that one."),
         ["General"] = ("Generale", "General"), ["Autostart"] = ("Avvia con il computer, ridotto nella tray", "Start with the computer, in the tray"),
         ["CloseTray"] = ("Chiudendo la finestra resta attiva", "Keep running when the window is closed"), ["Notify"] = ("Notifica quando cambia il brano", "Notify when the track changes"),
+        ["Discord"] = ("Mostra su Discord cosa ascolti", "Show what you play on Discord"), ["DiscordButtons"] = ("Pulsanti al sito e a GitHub su Discord", "Website and GitHub buttons on Discord"),
         ["Lang"] = ("Lingua", "Language"), ["Shortcuts"] = ("Scorciatoie da tastiera", "Keyboard shortcuts"), ["ShortcutsHelp"] = ("Funzionano anche con l'app ridotta.", "They work while the app is in the background."),
         ["VolUp"] = ("Volume su", "Volume up"), ["VolDown"] = ("Volume giù", "Volume down"), ["MuteKey"] = ("Muto", "Mute"), ["ShowKey"] = ("Mostra la finestra", "Show window"),
         ["Updates"] = ("Aggiornamenti", "Updates"), ["UpToDate"] = ("Hai l'ultima versione", "You're up to date"), ["Check"] = ("Controlla", "Check now"),

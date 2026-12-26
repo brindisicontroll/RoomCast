@@ -14,6 +14,8 @@ Questions: use the support contact shown on the Microsoft Store listing.
 
 This website is delivered through Cloudflare, which processes visitors' IP addresses to serve the pages. It uses no cookies. The website counts visits and downloads as plain totals: no cookies, profiles or stored IP addresses.
 
+**Discord (optional).** Off by default. If you turn it on, the app passes the title, artist and album of the current track to the Discord app on your computer, which shows them on your profile under Discord's privacy policy.
+
 **Italiano.** Le app e il server RoomCast non hanno account, pubblicità né statistiche e chi li sviluppa non riceve alcun dato.
 
 - L'app si collega al server RoomCast o Snapcast che scegli, di norma nella tua rete, per comandare le stanze e riprodurre l'audio. Cerca quel server nella rete locale.
@@ -25,3 +27,5 @@ Disinstallando l'app la rimuovi; la cartella delle impostazioni si può cancella
 Domande: usa il contatto di supporto indicato nella scheda del Microsoft Store.
 
 Questo sito è distribuito tramite Cloudflare, che tratta l'indirizzo IP dei visitatori per consegnare le pagine. Non usa cookie. Il sito conta visite e download con semplici numeri totali: niente cookie, profili o indirizzi IP salvati.
+
+**Discord (facoltativo).** Spento in partenza. Se lo accendi, l'app passa titolo, artista e album del brano all'app Discord sul tuo computer, che li mostra sul tuo profilo secondo l'informativa di Discord.

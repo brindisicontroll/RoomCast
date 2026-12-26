@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+[ "$1" = purge ] && rm -rf /etc/roomcast /var/lib/roomcast
+[ -d /run/systemd/system ] && systemctl daemon-reload || true
