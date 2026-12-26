@@ -6,7 +6,7 @@ const L = {
     servers: 'Servers on', rooms: 'Rooms connected', visitors: 'People on the site', note: 'Only servers with the anonymous count on are included.' },
 };
 
-export default function LivePanel({ lang = 'it', live }) {
+export default function LivePanel({ lang = 'it', live, children }) {
   const t = L[lang];
   const n = v => (v === undefined || v === null ? '–' : v.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB'));
   const playing = live?.playing;
@@ -23,6 +23,7 @@ export default function LivePanel({ lang = 'it', live }) {
       <dl>
         {[[t.servers, live?.servers], [t.rooms, live?.rooms], [t.visitors, live?.visitorsOnline]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{n(v)}</dd></div>)}
       </dl>
+      {children && <div className="extra">{children}</div>}
       <p className="note">{t.note}</p>
     </div>
   );

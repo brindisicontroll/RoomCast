@@ -109,6 +109,7 @@ nav a.panelbtn{border:1px solid var(--ac);border-radius:9px;padding:6px 14px;col
 .livepanel .what{color:var(--mu);margin-top:4px}
 .livepanel dl{margin:0;align-self:center}.livepanel dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.livepanel dl div:first-child{border-top:0}
 .livepanel dt{color:var(--mu)}.livepanel dd{margin:0;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.livepanel .extra{grid-column:1/-1;margin-top:26px}.livepanel .facts{margin:0}
 .livepanel .note{grid-column:1/-1;color:var(--mu);font-size:13px;margin-top:14px}
 .facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;list-style:none;margin:22px 4px 0;padding:0;color:var(--mu);font-size:15px}
 .facts b{color:var(--tx);font-size:22px;margin-right:4px;font-variant-numeric:tabular-nums}

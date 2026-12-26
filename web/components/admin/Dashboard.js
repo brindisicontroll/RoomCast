@@ -84,13 +84,14 @@ export default function Dashboard() {
         {data.hostError && <p className="err" role="alert">Versioni non disponibili: {data.hostError}</p>}
 
         {tab === 'Panoramica' && <>
-          <LivePanel live={data.live} />
+          <LivePanel live={data.live}>
           <dl className="kpis">
             {kpi('Visite totali', num(data.views), '', data.days.map(d => d.views))}
             {kpi('Download da GitHub', num(downloads), 'tutte le versioni')}
             {kpi('Download dal sito', num(Object.values(data.downloads).reduce((a, b) => a + b, 0)), Object.entries(data.downloads).map(([k, v]) => `${k} ${v}`).join(' · ') || 'ancora nessuno')}
             {kpi('Ultima versione', latest?.tag || '—', latest?.date)}
           </dl>
+          </LivePanel>
           <Chart days={data.days} />
         </>}
 

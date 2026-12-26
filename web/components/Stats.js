@@ -29,8 +29,9 @@ export default function Stats({ lang }) {
   ];
   return (
     <section aria-label={it ? 'Numeri del progetto' : 'Project numbers'} className="stats">
-      <LivePanel lang={lang} live={data?.live} />
-      <ul className="facts">{facts.map(([v, k]) => <li key={k}><b>{v}</b> {k}</li>)}</ul>
+      <LivePanel lang={lang} live={data?.live}>
+        <ul className="facts">{facts.map(([v, k]) => <li key={k}><b>{v}</b> {k}</li>)}</ul>
+      </LivePanel>
       {repo?.releases?.length > 0 && (
         <details className="log">
           <summary>{it ? 'Cosa è cambiato nelle ultime versioni' : 'What changed in recent versions'}</summary>
