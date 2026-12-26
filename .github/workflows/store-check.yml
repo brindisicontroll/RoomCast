@@ -28,7 +28,10 @@ jobs:
           try {
             $a = Invoke-RestMethod -Uri "https://manage.devcenter.microsoft.com/v1.0/my/applications" -Headers @{ Authorization = "Bearer $($t.access_token)" }
             "Partner Center: OK, RoomCast visibile: " + [bool]($a.value.id -contains "9N1V579547X0")
-          } catch { "Partner Center: HTTP " + [int]$_.Exception.Response.StatusCode }
+          } catch {
+            "Partner Center: HTTP " + [int]$_.Exception.Response.StatusCode
+            "Dettaglio: " + ("$($_.ErrorDetails.Message)" -replace '\s+', ' ')
+          }
       - name: Accesso ed elenco app
         shell: pwsh
         env:
