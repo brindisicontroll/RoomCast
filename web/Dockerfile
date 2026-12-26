@@ -1,10 +1,12 @@
-# si costruisce dalla radice della repository: serve anche docs/privacy.md
+# si costruisce dalla radice della repository: servono anche le guide in docs/
 FROM node:22-alpine AS build
 WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
 COPY docs/privacy.md docs/terms.md /app/docs/
+COPY docs/it /app/docs/it
+COPY docs/en /app/docs/en
 RUN NEXT_TELEMETRY_DISABLED=1 npm run build
 
 FROM node:22-alpine

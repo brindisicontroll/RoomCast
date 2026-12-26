@@ -9,7 +9,11 @@ export default function NavBar({ lang, home, base, t }) {
   const [panel, setPanel] = useState(false);
   useEffect(() => setPanel(/(^|; )rc_panel=1/.test(document.cookie)), []);
   const rest = lang === 'it' ? path : path.replace(/^\/en/, '') || '/';
-  const other = lang === 'it' ? `/en${rest === '/' ? '' : rest}` : rest;
+  // nelle guide alcuni nomi cambiano con la lingua
+  const names = { stanze: 'rooms', uso: 'usage', problemi: 'troubleshooting', sicurezza: 'security', sviluppo: 'development' };
+  const swap = lang === 'it' ? names : Object.fromEntries(Object.entries(names).map(([a, b]) => [b, a]));
+  const moved = rest.replace(/^\/docs\/([a-z]+)$/, (m, s) => `/docs/${swap[s] ?? s}`);
+  const other = lang === 'it' ? `/en${moved === '/' ? '' : moved}` : moved;
   return (
     <header className="bar">
       <nav className="wrap">
@@ -17,6 +21,7 @@ export default function NavBar({ lang, home, base, t }) {
         <a className="hide" href={`${home}#how`}>{t.how}</a>
         <a className="hide" href={`${home}#features`}>{t.features}</a>
         <Link href={`${base}/demo`}>Demo</Link>
+        <Link href={`${base}/docs`}>Docs</Link>
         <a href={`${home}#download`}>{t.download}</a>
         <a className="hide" href="https://github.com/brindisicontroll/RoomCast">GitHub</a>
         {/* cambio lingua: ricarica la pagina, così cambia anche <html lang> */}
