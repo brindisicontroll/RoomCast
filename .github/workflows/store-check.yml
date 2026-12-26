@@ -1,0 +1,25 @@
+name: Store check
+# Prova le credenziali dello Store in sola lettura: non invia nulla.
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+      - name: Accesso ed elenco app
+        shell: pwsh
+        env:
+          STORE_TENANT: ${{ secrets.STORE_TENANT_ID }}
+          STORE_SELLER: ${{ secrets.STORE_SELLER_ID }}
+          STORE_CLIENT: ${{ secrets.STORE_CLIENT_ID }}
+          STORE_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
+        run: |
+          msstore reconfigure --tenantId $env:STORE_TENANT --sellerId $env:STORE_SELLER --clientId $env:STORE_CLIENT --clientSecret $env:STORE_SECRET
+          if ($LASTEXITCODE) { throw "credenziali dello Store non valide" }
+          $out = msstore apps list 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $out
+          if ($code -or $out -notmatch "9N1V579547X0") { throw "RoomCast non compare tra le app: controlla il ruolo Manager" }
+          "OK: le credenziali funzionano e vedono RoomCast"
