@@ -4,7 +4,7 @@ WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
-COPY docs/privacy.md /app/docs/privacy.md
+COPY docs/privacy.md docs/terms.md /app/docs/
 RUN NEXT_TELEMETRY_DISABLED=1 npm run build
 
 FROM node:22-alpine

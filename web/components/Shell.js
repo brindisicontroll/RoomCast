@@ -15,7 +15,8 @@ export default function Shell({ lang, children }) {
           <div className="wrap">
             <p>
               <a href="https://ko-fi.com/brindisicontroll" rel="noopener">{lang === 'it' ? '☕ Offrimi un caffè' : '☕ Buy me a coffee'}</a> ·{' '}
-              <a href={`${base}/privacy`}>Privacy</a> · <a href="https://github.com/brindisicontroll/RoomCast">GitHub</a> ·{' '}
+              <a href={`${base}/privacy`}>Privacy</a> ·{' '}
+              <a href={`${base}/terms`}>{lang === 'it' ? 'Termini' : 'Terms'}</a> · <a href="https://github.com/brindisicontroll/RoomCast">GitHub</a> ·{' '}
               <a href={`https://github.com/brindisicontroll/RoomCast/tree/main/docs/${lang}`}>{lang === 'it' ? 'Guide' : 'Guides'}</a> ·{' '}
               <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/snapcast/snapcast">Snapcast</a> ·{' '}
               <a href="https://github.com/snapcast/snapdroid/tree/v0.29.0.2">Snapdroid</a>
