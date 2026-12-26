@@ -156,19 +156,20 @@ public class SnapcastBackend : IBackend
 public class DemoBackend : IBackend
 {
     public bool Managed => true;
+    static string L(string it, string en) => App.T("Day") == "Zona giorno" ? it : en;
     public Task Act(string action, string id = null, object value = null) => Task.CompletedTask;
     public Task<byte[]> Cover() => Task.FromResult<byte[]>(null);
     public Task<ServerState> State() => Task.FromResult(new ServerState
     {
         Roomcast = "0.1.0", Host = "raspberrypi", Snapcast = "0.35.0", AirplayName = "RoomCast", Buffer = 500, Running = true, Uptime = 273600,
-        Track = new Track { Title = "Sere d'agosto", Artist = "Luna Parco", Album = "Lungomare" },
-        Groups = new() { new Zone { Name = "Zona giorno", Rooms = new() { "a", "b" } }, new Zone { Name = "Zona notte", Rooms = new() { "d" } } },
+        Track = new Track { Title = L("Sere d'agosto", "August Evenings"), Artist = "Luna Parco", Album = L("Lungomare", "Seafront") },
+        Groups = new() { new Zone { Name = App.T("Day"), Rooms = new() { "a", "b" } }, new Zone { Name = App.T("Night"), Rooms = new() { "d" } } },
         Clients = new()
         {
-            new Room { Id = "a", Name = "Salotto", Os = "Raspberry Pi", Connected = true, Volume = 55 },
-            new Room { Id = "b", Name = "Cucina", Os = "Raspberry Pi Zero", Connected = true, Volume = 38, Latency = 20 },
-            new Room { Id = "c", Name = "Studio", Host = Environment.MachineName, Os = "Windows 11", Connected = true, Volume = 62 },
-            new Room { Id = "d", Name = "Camera", Os = "Android 15", Connected = true, Volume = 30, Latency = -15 },
+            new Room { Id = "a", Name = L("Salotto", "Living room"), Os = "Raspberry Pi", Connected = true, Volume = 55 },
+            new Room { Id = "b", Name = L("Cucina", "Kitchen"), Os = "Raspberry Pi Zero", Connected = true, Volume = 38, Latency = 20 },
+            new Room { Id = "c", Name = L("Studio", "Office"), Host = Environment.MachineName, Os = "Windows 11", Connected = true, Volume = 62 },
+            new Room { Id = "d", Name = L("Camera", "Bedroom"), Os = "Android 15", Connected = true, Volume = 30, Latency = -15 },
         }
     });
 }
