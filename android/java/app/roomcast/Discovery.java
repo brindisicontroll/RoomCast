@@ -68,7 +68,8 @@ final class Discovery {
         for (String host : hosts) {
             pool.execute(() -> {
                 if (open(host, 8780, 600) && isRoomCast(host)) listener.found(host, true);
-                else if (open(host, 1704, 600)) listener.found(host, false);
+                // c'è Snapcast: prima di dire "senza RoomCast" si richiede con calma, il Wi-Fi può essere lento
+                else if (open(host, 1704, 600)) listener.found(host, isRoomCast(host));
             });
         }
         pool.shutdown();

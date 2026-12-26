@@ -171,6 +171,20 @@ public class MainActivity extends Activity {
         root.addView(bar);
         setContentView(root);
         label(PlayerService.running);
+        if (!prefs.getBoolean("roomcast", false)) recheck(host);
+    }
+
+    /** Un server segnato "solo Snapcast" si ricontrolla: RoomCast può essere stato installato o essere in riavvio. */
+    private void recheck(String host) {
+        int mine = generation;
+        new Thread(() -> {
+            if (!Discovery.isRoomCast(host)) return;
+            runOnUiThread(() -> {
+                if (mine != generation) return;
+                prefs.edit().putBoolean("roomcast", true).apply();
+                showHome();
+            });
+        }).start();
     }
 
     private void setPlaying(boolean on) {
@@ -189,6 +203,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         label(PlayerService.running);
+        if (web == null && !prefs.getString("server", "").isEmpty() && !prefs.getBoolean("roomcast", false))
+            recheck(prefs.getString("server", ""));
         // anche al ritorno nell'app: un aggiornamento obbligatorio ricompare finché non è installato
         Updater.check(this);
     }
