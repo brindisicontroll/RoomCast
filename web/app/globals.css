@@ -85,5 +85,5 @@ button{font:inherit;color:inherit}button.btn{cursor:pointer}
 @media(max-width:940px){.platforms{grid-template-columns:minmax(0,1fr)}.platform.wide{display:flex}.platform.wide dl{border-top:1px solid var(--line);align-self:stretch}}
 @media(prefers-reduced-motion:reduce){.platform,.platform:hover{transition:none;transform:none}}
 .friend{display:flex;align-items:center;gap:16px;margin-top:4px;padding:12px 18px;border-radius:14px;border:1px solid #e0ac4c55;background:linear-gradient(90deg,#2a2314,var(--card) 60%);text-decoration:none;color:inherit;font-size:15px;line-height:1.5;transition:border-color .15s}
-.friend:hover{border-color:var(--ac)}.friend .tag{flex:none;white-space:nowrap}.friend .text{flex:1;min-width:0}.friend .go{color:var(--ac);font-weight:600;white-space:nowrap}
+.friend:hover{border-color:var(--ac)}.friend .text{flex:1;min-width:0}.friend .go{color:var(--ac);font-weight:600;white-space:nowrap}
 @media(max-width:720px){.friend{flex-direction:column;align-items:flex-start;gap:8px}}
