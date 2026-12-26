@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="searching">Cerco il tuo server…</string>
-    <string name="not_found">Nessun server trovato. Controlla che sia acceso, o scrivi l\\'indirizzo.</string>
+    <string name="not_found">Nessun server trovato. Controlla che sia acceso, o scrivi l\'indirizzo.</string>
     <string name="connect">Collega</string>
     <string name="manual">Indirizzo del server</string>
     <string name="play">Suona su questo telefono</string>
