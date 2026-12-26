@@ -12,6 +12,8 @@
 
 **Website and updates.** Downloads, the package archive and update notices are offered as they are and may change or be withdrawn. Do not try to disrupt or abuse the website.
 
+**Statistics and cookies.** The website uses a statistics cookie only if you accept it, and a server takes part in the anonymous count, on by default and announced to you, until you turn it off. Both are described in the privacy policy. Do not send false data to the counting service.
+
 **Donations.** Donations through Ko-fi are voluntary, support the project and give no right to goods, services or support. Ko-fi's terms apply to the payment.
 
 **Changes and contact.** These terms may be updated; the date on this page shows the latest version. Mandatory consumer rights are not affected. Questions: https://github.com/brindisicontroll/RoomCast/issues
@@ -29,6 +31,8 @@
 **Terze parti.** RoomCast usa o si collega a software e servizi di altri (Snapcast, Shairport Sync, Snapdroid, GitHub, Microsoft Store, Discord), ognuno con le proprie condizioni. AirPlay, iPhone e Mac sono marchi di Apple; Discord è un marchio di Discord Inc. RoomCast non è affiliato a nessuno di loro né da loro approvato.
 
 **Sito e aggiornamenti.** Download, archivio dei pacchetti e avvisi di aggiornamento sono offerti così come sono e possono cambiare o essere ritirati. Non tentare di disturbare o abusare del sito.
+
+**Statistiche e cookie.** Il sito usa un cookie statistico solo se lo accetti, e un server partecipa al conteggio anonimo, acceso in partenza e segnalato con un avviso, finché non lo spegni. Entrambi sono descritti nell'informativa sulla privacy. Non inviare dati falsi al servizio di conteggio.
 
 **Donazioni.** Le donazioni tramite Ko-fi sono volontarie, sostengono il progetto e non danno diritto a beni, servizi o assistenza. Per il pagamento valgono le condizioni di Ko-fi.
 

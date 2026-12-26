@@ -45,3 +45,45 @@ export function addDownload(what) {
   data.downloads[what] = (data.downloads[what] || 0) + 1;
   save(data);
 }
+
+// ---------- statistiche di chi accetta il cookie ----------
+const online = new Map();          // visitatore -> ultima visita, solo in memoria
+
+function bump(map, key) {
+  if (key && (key in map || Object.keys(map).length < 200)) map[key] = (map[key] || 0) + 1;
+}
+
+export function addVisit(visitor, { page, ref, lang, device }) {
+  const data = counters();
+  const day = new Date().toISOString().slice(0, 10);
+  data.analytics ||= {};
+  const d = (data.analytics[day] ||= { pageviews: 0, visitors: [], pages: {}, referrers: {}, languages: {}, devices: {} });
+  const id = createHash('sha256').update(visitor).digest('hex').slice(0, 12);
+  d.pageviews += 1;
+  if (!d.visitors.includes(id) && d.visitors.length < 20000) d.visitors.push(id);
+  bump(d.pages, page); bump(d.referrers, ref); bump(d.languages, lang); bump(d.devices, device);
+  data.analytics = Object.fromEntries(Object.entries(data.analytics).sort().slice(-90));
+  save(data);
+  online.set(id, Date.now());
+}
+
+// ---------- server RoomCast che hanno scelto di farsi contare ----------
+const servers = new Map();         // codice casuale -> ultimo segnale
+
+export function addPing(id, info) {
+  if (!servers.has(id) && servers.size >= 5000) return;
+  servers.set(id, { ...info, at: Date.now() });
+}
+
+export function live() {
+  const now = Date.now();
+  for (const [id, s] of servers) if (now - s.at > 12 * 60 * 1000) servers.delete(id);
+  for (const [id, at] of online) if (now - at > 5 * 60 * 1000) online.delete(id);
+  const list = [...servers.values()];
+  return {
+    servers: list.length,
+    rooms: list.reduce((n, s) => n + s.rooms, 0),
+    playing: list.reduce((n, s) => n + s.playing, 0),
+    visitorsOnline: online.size,
+  };
+}

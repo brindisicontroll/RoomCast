@@ -2,7 +2,7 @@
 
 _Last updated: 26 December 2026_
 
-**English.** The RoomCast apps and server have no accounts, advertising or analytics, and their developers receive no data from them.
+**English.** The RoomCast apps and server have no accounts or advertising. Their developers receive no data from them apart from the anonymous count described below, which you can turn off.
 
 - The app connects to the RoomCast or Snapcast server you choose, normally on your own network, to control rooms and play audio. It looks for that server on your local network.
 - Settings, including the server password if you save it, stay on your device.
@@ -12,11 +12,15 @@ _Last updated: 26 December 2026_
 Uninstalling the app removes it; you can delete its settings folder at any time.
 Questions: use the support contact shown on the Microsoft Store listing.
 
-This website is delivered through Cloudflare, which processes visitors' IP addresses to serve the pages. It uses no cookies. The website counts visits and downloads as plain totals: no cookies, profiles or stored IP addresses.
+**Website.** It is delivered through Cloudflare, which processes visitors' IP addresses to serve the pages. Visits and downloads are counted as plain totals, without cookies and without storing IP addresses.
+
+**Cookie (only if you accept).** If you press Accept, the website sets one first-party cookie, `rc_vid`, a random identifier kept for 6 months. It is used to count different visitors and record pages viewed, the referring site, the browser language and whether you use a phone or a computer. These statistics are kept for 90 days, stay on our server and are not shared or used for advertising. If you decline, no cookie is set. You can change your choice at any time with the Cookies link at the bottom of the page; your choice itself is remembered in your browser's local storage.
+
+**Anonymous count of servers.** On by default; you are told about it during setup, in the app or on the server's web page, and nothing is sent before that notice has been shown. While it is on, your server sends every 5 minutes a random code, its version and how many rooms are connected and playing. No song titles, names or passwords are sent, and IP addresses are not stored. The data is kept only in memory, for a few minutes. Turn it off in the app's Server page or with `sudo python3 /opt/roomcast/roomcast.py telemetry off`.
 
 **Discord (optional).** Off by default. If you turn it on, the app passes the title and artist of the current track to the Discord app on your computer, which shows them on your profile under Discord's privacy policy.
 
-**Italiano.** Le app e il server RoomCast non hanno account, pubblicità né statistiche e chi li sviluppa non riceve alcun dato.
+**Italiano.** Le app e il server RoomCast non hanno account né pubblicità. Chi li sviluppa non riceve alcun dato, a parte il conteggio anonimo descritto sotto, che puoi spegnere.
 
 - L'app si collega al server RoomCast o Snapcast che scegli, di norma nella tua rete, per comandare le stanze e riprodurre l'audio. Cerca quel server nella rete locale.
 - Le impostazioni, compresa la password del server se la salvi, restano sul tuo dispositivo.
@@ -26,6 +30,10 @@ This website is delivered through Cloudflare, which processes visitors' IP addre
 Disinstallando l'app la rimuovi; la cartella delle impostazioni si può cancellare in qualsiasi momento.
 Domande: usa il contatto di supporto indicato nella scheda del Microsoft Store.
 
-Questo sito è distribuito tramite Cloudflare, che tratta l'indirizzo IP dei visitatori per consegnare le pagine. Non usa cookie. Il sito conta visite e download con semplici numeri totali: niente cookie, profili o indirizzi IP salvati.
+**Sito.** È distribuito tramite Cloudflare, che tratta l'indirizzo IP dei visitatori per consegnare le pagine. Visite e download sono contati come semplici totali, senza cookie e senza salvare indirizzi IP.
+
+**Cookie (solo se accetti).** Se premi Accetta, il sito imposta un solo cookie proprio, `rc_vid`, un identificativo casuale che dura 6 mesi. Serve a contare i visitatori diversi e a registrare le pagine viste, il sito di provenienza, la lingua del browser e se usi un telefono o un computer. Queste statistiche si conservano 90 giorni, restano sul nostro server e non sono cedute né usate per pubblicità. Se rifiuti, nessun cookie viene impostato. Puoi cambiare scelta quando vuoi con il collegamento Cookie in fondo alla pagina; la scelta stessa è ricordata nella memoria locale del browser.
+
+**Conteggio anonimo dei server.** Acceso in partenza; ne vieni informato durante la configurazione, nell'app o nella pagina web del server, e niente viene inviato prima che l'avviso sia stato mostrato. Finché è acceso, il tuo server invia ogni 5 minuti un codice casuale, la versione e quante stanze sono collegate e in riproduzione. Non invia titoli, nomi o password, e gli indirizzi IP non vengono salvati. I dati restano solo in memoria, per pochi minuti. Lo spegni dalla pagina Server dell'app o con `sudo python3 /opt/roomcast/roomcast.py telemetry off`.
 
 **Discord (facoltativo).** Spento in partenza. Se lo accendi, l'app passa titolo e artista del brano all'app Discord sul tuo computer, che li mostra sul tuo profilo secondo l'informativa di Discord.

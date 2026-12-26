@@ -34,6 +34,7 @@ if [ "${1:-}" = "--update" ]; then
   install -m 644 "$SRC"/web/* "$APP/web/"
   python3 "$APP/roomcast.py" enable-progress || true
   systemctl restart roomcast
+  python3 "$APP/roomcast.py" telemetry-notice || true
   echo "RoomCast aggiornato."
   exit 0
 fi
@@ -118,6 +119,17 @@ HASH=""
 umask 077
 printf '{"password_hash": "%s"}\n' "$HASH" > "$CONF_DIR/config.json"
 umask 022
+# conteggio anonimo: acceso in partenza, con l'avviso; senza terminale decide l'avviso nell'app
+COUNT="${ROOMCAST_TELEMETRY:-}"
+if [ -z "$COUNT" ] && [ -t 0 ]; then
+  echo
+  python3 "$APP/roomcast.py" telemetry-notice
+  read -rp "Lo lascio acceso? [S/n]: " COUNT || COUNT=""
+  COUNT="${COUNT:-s}"
+fi
+if [ -n "$COUNT" ]; then
+  if [[ "$COUNT" =~ ^[SsYy1] ]]; then python3 "$APP/roomcast.py" telemetry on; else python3 "$APP/roomcast.py" telemetry off; fi
+fi
 [ -n "$PACKAGED" ] || cat > /etc/systemd/system/roomcast.service <<UNIT
 [Unit]
 Description=RoomCast (pagina web e API multi-room)

@@ -72,6 +72,7 @@ Intestazione `Content-Type: application/json`. Risposta `{"ok": true}`.
 | `airplayName` | `value` |
 | `serverName` | `value` (vuoto = nome del computer) |
 | `groups` | `value` lista di `{name, rooms[]}` |
+| `telemetry` | `value` true/false (conteggio anonimo; lo stato ha il campo `telemetry`) |
 | `update` | installa l'aggiornamento del server |
 
 Un'app di terzi che regola solo le stanze usa `volume` e `mute`. Il volume si cambia solo quando lo sceglie l'utente.

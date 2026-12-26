@@ -73,6 +73,8 @@ public partial class MainWindow : Window
         F<Button>("SrvRestart").Click += (_, _) => Server("restart", true);
         F<Button>("SrvStop").Click += (_, _) => Server("stop", true);
         F<Button>("BufferApply").Click += (_, _) => Confirm(() => Do("buffer", null, (int)(Math.Round(F<Slider>("BufferSlider").Value / 50) * 50)));
+        var count = F<ToggleSwitch>("SrvTelemetry");
+        count.IsCheckedChanged += (_, _) => { var on = count.IsChecked == true; if (state != null && on != state.Telemetry) { state.Telemetry = on; Do("telemetry", null, on); } };
         F<Button>("NameApply").Click += (_, _) => Do("serverName", null, F<TextBox>("SrvNameBox").Text ?? "");
         F<Button>("AirApply").Click += (_, _) => Confirm(() => Do("airplayName", null, F<TextBox>("AirName").Text ?? ""));
         F<Button>("DialogOk").Click += (_, _) => CloseDialog(true);
@@ -300,7 +302,9 @@ public partial class MainWindow : Window
         F<Button>("SrvStart").IsVisible = backend.Managed && !s.Running;
         F<Button>("SrvStop").IsVisible = F<Button>("SrvRestart").IsVisible = backend.Managed && s.Running;
         F<Grid>("ServerCards").IsVisible = backend.Managed;
-        F<Border>("NameCard").IsVisible = backend.Managed;
+        F<Border>("NameCard").IsVisible = F<Border>("CountCard").IsVisible = backend.Managed;
+        F<ToggleSwitch>("SrvTelemetry").IsChecked = s.Telemetry;
+        if (s.TelemetryNotice && !countAsked && IsVisible && !F<Border>("Dialog").IsVisible) AskCount();
         if (s.Host != seenName) { seenName = s.Host; F<TextBox>("SrvNameBox").Text = s.Host; }
         F<StackPanel>("Unmanaged").IsVisible = !backend.Managed;
         var up2 = TimeSpan.FromSeconds(s.Uptime);
@@ -633,6 +637,21 @@ public partial class MainWindow : Window
     }
 
     readonly DiscordPresence discord = new();
+    bool countAsked;
+
+    void AskCount()
+    {
+        countAsked = true;
+        // "Va bene" lo lascia acceso, "Annulla" diventa "Spegni" per questa sola finestra
+        var cancel = F<Button>("DialogCancel");
+        var label = cancel.Content;
+        void Off(object sender, Avalonia.Interactivity.RoutedEventArgs e) { Do("telemetry", null, false); Restore(); }
+        void Restore() { cancel.Click -= Off; cancel.Content = label; }
+        Ask(T("CountTitle"), T("CountNotice"), null, null, false, T("CountKeep"), ok => { if (ok) Do("telemetry", null, true); Restore(); });
+        F<TextBlock>("DialogText").TextWrapping = TextWrapping.Wrap;
+        cancel.Content = T("CountOff");
+        cancel.Click += Off;
+    }
 
     void ShowPresence() => _ = discord.Update(settings.Discord ? state?.Track : null, settings.DiscordButtons);
 

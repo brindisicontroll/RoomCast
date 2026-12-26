@@ -1,6 +1,6 @@
 import { statSync } from 'node:fs';
 import path from 'node:path';
-import { DATA, counters } from '@/lib/store';
+import { DATA, counters, live } from '@/lib/store';
 import { github } from '@/lib/github';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,7 @@ export async function GET() {
   const siteDownloads = Object.values(site.downloads).reduce((a, b) => a + b, 0);
   return Response.json({
     repo,
+    live: live(),
     sizes: sizes(),
     views: site.views,
     days: site.days,

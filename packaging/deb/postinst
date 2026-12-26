@@ -8,6 +8,7 @@ if grep -qs 'ExecStart=/usr/bin/python3 /opt/roomcast/roomcast.py' /etc/systemd/
   MIGRATED=1
 fi
 python3 /opt/roomcast/roomcast.py enable-progress || true
+[ -z "$2" ] || python3 /opt/roomcast/roomcast.py telemetry-notice || true
 if [ -d /run/systemd/system ]; then
   systemctl daemon-reload
   if [ -f /etc/roomcast/config.json ]; then

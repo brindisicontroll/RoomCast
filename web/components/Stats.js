@@ -25,6 +25,11 @@ export default function Stats({ lang }) {
     [it ? 'Download' : 'Downloads', number(data?.downloads)],
     [it ? 'Stelle su GitHub' : 'GitHub stars', number(repo?.stars)],
     [it ? 'Visite al sito' : 'Site visits', number(data?.views)],
+    // solo dai server che hanno scelto di farsi contare
+    ...(data?.live?.servers ? [
+      [it ? 'Server attivi ora' : 'Servers on now', number(data.live.servers)],
+      [it ? 'Stanze in riproduzione' : 'Rooms playing', number(data.live.playing)],
+    ] : []),
   ];
   return (
     <section aria-label={it ? 'Numeri del progetto' : 'Project numbers'} className="stats">

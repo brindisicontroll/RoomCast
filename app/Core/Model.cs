@@ -38,6 +38,8 @@ public class ServerState
     public string AirplayName { get; set; }
     public int Buffer { get; set; } = 1000;
     public bool Running { get; set; }
+    public bool Telemetry { get; set; }        // conteggio anonimo scelto sul server
+    public bool TelemetryNotice { get; set; }  // true: l'avviso non è ancora stato mostrato
     public long Uptime { get; set; }
     public List<Room> Clients { get; set; } = new();
     public Track Track { get; set; }

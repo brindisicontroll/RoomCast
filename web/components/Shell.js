@@ -1,6 +1,7 @@
 import content from '@/lib/content.json';
 import NavBar from './NavBar';
 import ViewBeacon from './ViewBeacon';
+import Consent from './Consent';
 
 export default function Shell({ lang, children }) {
   const t = content[lang];
@@ -22,6 +23,7 @@ export default function Shell({ lang, children }) {
               <a href="https://github.com/snapcast/snapdroid/tree/v0.29.0.2">Snapdroid</a>
             </p>
             <p>{t.foot}</p>
+            <Consent lang={lang} />
           </div>
         </footer>
         <ViewBeacon />

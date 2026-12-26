@@ -112,6 +112,7 @@
           </Border>
           <StackPanel x:Name="Unmanaged" Spacing="10" IsVisible="False"><TextBlock Classes="muted" Text="{DynamicResource S.Unmanaged}" /><Button x:Name="UpgradeButton" Classes="primary" HorizontalAlignment="Left" Content="{DynamicResource S.Upgrade}" /></StackPanel>
           <Border x:Name="NameCard" Classes="card"><DockPanel><Button x:Name="NameApply" DockPanel.Dock="Right" Margin="10,0,0,0" Content="{DynamicResource S.Apply}" /><TextBlock DockPanel.Dock="Left" Classes="h2" VerticalAlignment="Center" Margin="0,0,16,0" Text="{DynamicResource S.ServerName}" /><TextBox x:Name="SrvNameBox" MaxLength="40" /></DockPanel></Border>
+          <Border x:Name="CountCard" Classes="card"><DockPanel><ToggleSwitch x:Name="SrvTelemetry" DockPanel.Dock="Right" OnContent="" OffContent="" /><StackPanel Spacing="4"><TextBlock Classes="h2" Text="{DynamicResource S.Count}" /><TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource S.CountHelp}" /></StackPanel></DockPanel></Border>
           <Border x:Name="SrvUpdateCard" Classes="card" IsVisible="False"><DockPanel><Button x:Name="SrvUpdateButton" DockPanel.Dock="Right" Classes="primary" Content="{DynamicResource S.UpdateServer}" /><TextBlock x:Name="SrvUpdateText" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" /></DockPanel></Border>
           <Grid x:Name="ServerCards" ColumnDefinitions="*,14,*">
             <Border Classes="card">

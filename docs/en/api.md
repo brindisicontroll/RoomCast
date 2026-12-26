@@ -72,6 +72,7 @@ Header `Content-Type: application/json`. Answer `{"ok": true}`.
 | `airplayName` | `value` |
 | `serverName` | `value` (empty = computer name) |
 | `groups` | `value` list of `{name, rooms[]}` |
+| `telemetry` | `value` true/false (anonymous count; the state has a `telemetry` field) |
 | `update` | installs the server update |
 
 A third-party app that only controls rooms uses `volume` and `mute`. Change volume only when the user chooses to.

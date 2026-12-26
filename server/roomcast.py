@@ -35,6 +35,7 @@ CONFIG = {
     "update_repo": "",                        # vuoto = quello del rilascio
     "update_api": "https://api.github.com",
     "update_download": "https://github.com",
+    "telemetry_url": "https://roomcast.brindisicontroll.eu/api/ping",
     "progress_port": 5555,                    # copia UDP dei dati di Shairport Sync (avanzamento del brano)
     "shairport_conf": "/etc/shairport-sync.conf",
 }
@@ -171,6 +172,75 @@ def enable_progress():
         backup.write_text(text)
     path.write_text(new)
     return True
+
+
+# ---------- conteggio anonimo ----------
+# Acceso in partenza, ma non si invia nulla finché l'avviso non è stato mostrato
+# (configurazione, app o pagina web): da lì si può spegnere in qualsiasi momento.
+NOTICE = ("Conteggio anonimo (acceso): ogni 5 minuti si inviano un codice casuale, la versione e quante stanze\n"
+          "sono collegate e in riproduzione. Niente titoli, nomi o indirizzi salvati. Lasciandolo acceso aiuti\n"
+          "il progetto a crescere; puoi spegnerlo quando vuoi: sudo python3 /opt/roomcast/roomcast.py telemetry off")
+
+
+def telemetry_file():
+    return Path(CONFIG["data_dir"]) / "telemetry.json"
+
+
+def telemetry_settings():
+    try:
+        t = json.loads(telemetry_file().read_text())
+        return t if isinstance(t, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def telemetry_enabled():
+    return telemetry_settings().get("enabled", True)
+
+
+def telemetry_id():
+    """Il codice casuale se si può inviare (acceso e avviso già mostrato), altrimenti None."""
+    t = telemetry_settings()
+    return t.get("id") if t.get("enabled") else None
+
+
+def set_telemetry(on):
+    """Registra la scelta, fatta dopo aver visto l'avviso."""
+    f = telemetry_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    # spegnendo si butta anche il codice: riaccendendo ne nasce uno nuovo
+    f.write_text(json.dumps({"enabled": True, "id": telemetry_id() or os.urandom(16).hex()} if on else {"enabled": False}))
+
+
+def telemetry_report():
+    """Tutto quello che viene inviato: niente titoli, nomi o indirizzi."""
+    rooms = playing = 0
+    try:
+        srv = snap(True)
+        up = [c for c in clients_of(srv) if c["connected"]]
+        rooms = len(up)
+        if track_of(srv):
+            playing = sum(1 for c in up if not c["muted"])
+    except (OSError, RuntimeError, ValueError):
+        pass
+    return {"id": telemetry_id(), "version": VERSION, "rooms": min(rooms, 64), "playing": min(playing, 64)}
+
+
+def send_telemetry():
+    if not telemetry_id():
+        return
+    req = urllib.request.Request(CONFIG["telemetry_url"], json.dumps(telemetry_report()).encode(),
+                                 {"Content-Type": "application/json", "User-Agent": "RoomCast"})
+    urllib.request.urlopen(req, timeout=15).close()
+
+
+def telemetry_loop():
+    while True:
+        try:
+            send_telemetry()
+        except (OSError, ValueError):
+            pass
+        time.sleep(300)
 
 
 def track_of(srv):
@@ -381,7 +451,7 @@ def apply_update():
 
 
 def state():
-    out = {"roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
+    out = {"telemetry": telemetry_enabled(), "telemetryNotice": not telemetry_settings(), "roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
            "host": server_name(), "running": service_active(), "uptime": uptime(),
            "clients": [], "track": None, "snapcast": None}
     try:
@@ -425,6 +495,9 @@ def act(b):
             raise ValueError("nome non valido")
         Path(CONFIG["data_dir"]).mkdir(parents=True, exist_ok=True)
         (Path(CONFIG["data_dir"]) / "name.txt").write_text(name)
+    elif a == "telemetry":
+        set_telemetry(bool(b.get("value")))
+        threading.Thread(target=lambda: telemetry_id() and send_telemetry(), daemon=True).start()
     elif a == "update":
         apply_update()
     elif a == "device":
@@ -551,6 +624,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     threading.Thread(target=listen_progress, daemon=True).start()
+    threading.Thread(target=telemetry_loop, daemon=True).start()
     server = ThreadingHTTPServer((CONFIG["bind"], int(CONFIG["port"])), Handler)
     print(f"RoomCast {VERSION} in ascolto su {CONFIG['bind']}:{CONFIG['port']}", flush=True)
     server.serve_forever()
@@ -561,6 +635,11 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "hash-password":
         import getpass
         print(hash_password(sys.stdin.readline().rstrip("\n") if not sys.stdin.isatty() else getpass.getpass()))
+    elif len(sys.argv) > 2 and sys.argv[1] == "telemetry":
+        set_telemetry(sys.argv[2] == "on")
+    elif len(sys.argv) > 1 and sys.argv[1] == "telemetry-notice":
+        if not telemetry_settings():
+            print(NOTICE)
     elif len(sys.argv) > 1 and sys.argv[1] == "enable-progress":
         if enable_progress():
             print("Avanzamento del brano attivato: vale dal prossimo avvio dell'audio (sudo systemctl restart snapserver).")
