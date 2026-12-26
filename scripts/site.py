@@ -58,6 +58,7 @@ def page(t, up, other_url, title, body):
 <title>{title}</title><meta name="description" content="{t['desc']}">
 <meta property="og:title" content="{t['title']}"><meta property="og:description" content="{t['desc']}"><meta property="og:image" content="{up}assets/banner-{t['lang']}.png">
 <link rel="icon" href="{up}assets/logo.svg"><link rel="stylesheet" href="{up}style.css">
+<script src="{up}zoom.js" defer></script>
 </head>
 <body>
 <header class="bar"><nav class="wrap"><a class="brand" href="index.html"><img src="{up}assets/logo.svg" alt="">RoomCast</a>
@@ -105,7 +106,7 @@ def versioned(html, folder):
     def add(m):
         data = (folder / m.group(2)).resolve().read_bytes()
         return f"{m.group(1)}{m.group(2)}?v={hashlib.sha256(data).hexdigest()[:8]}{m.group(3)}"
-    return re.sub(r"""((?:href|src)=["'])([./]*(?:assets/)?[\w-]+\.(?:css|png))(["'])""", add, html)
+    return re.sub(r"""((?:href|src)=["'])([./]*(?:assets/)?[\w-]+\.(?:css|js|png))(["'])""", add, html)
 
 
 for lang, up in (("it", ""), ("en", "../")):

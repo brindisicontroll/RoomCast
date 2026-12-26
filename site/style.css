@@ -44,3 +44,9 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mu);font
 .text{max-width:70ch;padding-top:32px;padding-bottom:72px}.text h2{font-size:24px;margin-top:40px}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.flow,.features,.gallery{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:8px}.row .btn{justify-self:start}}
 @media(max-width:520px){body{font-size:16px}nav.wrap{column-gap:16px;padding-top:18px;padding-bottom:18px}nav .hide{display:none}.wrap{padding:0 18px}.dl{padding:4px 18px}}
+.shots img,.gallery img{cursor:zoom-in}
+dialog.zoom{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh;overflow:visible;cursor:zoom-out}
+dialog.zoom::backdrop{background:#000d}
+dialog.zoom img{max-width:96vw;max-height:94vh;width:auto;border-radius:12px;border:1px solid var(--line)}
+dialog.zoom button{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--raised);color:var(--tx);font-size:26px;line-height:1;cursor:pointer}
+html:has(dialog.zoom[open]){overflow:hidden}
