@@ -7,7 +7,9 @@ export default {
   output: 'standalone',
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: [
+    const riservata = [{ key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      { key: 'Strict-Transport-Security', value: 'max-age=31536000' }];
+    return [{ source: '/admin/:path*', headers: riservata }, { source: '/api/admin/:path*', headers: riservata }, { source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: csp },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'X-Frame-Options', value: 'DENY' },

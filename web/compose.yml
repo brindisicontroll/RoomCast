@@ -8,6 +8,10 @@ services:
     restart: unless-stopped
     ports: ["127.0.0.1:3070:3000"]
     volumes: ["./data:/data"]
+    # segreti dell'area riservata: stanno solo sul server, mai nella repository
+    env_file:
+      - path: ./admin.env
+        required: false
     read_only: true
     tmpfs: ["/tmp", "/app/.next/cache:uid=1000,gid=1000"]
     cap_drop: [ALL]
