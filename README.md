@@ -51,6 +51,15 @@ It is built on the excellent [Snapcast](https://github.com/snapcast/snapcast) an
 On a Raspberry Pi, Debian or Ubuntu machine:
 
 ```bash
+curl -fsSL https://roomcast.brindisicontroll.eu/apt/setup.sh | sudo bash
+sudo roomcast-setup
+```
+
+This adds RoomCast's signed apt repository and installs the `roomcast` package. The setup asks whether to **update automatically** every night; by hand it is `sudo apt update && sudo apt install --only-upgrade roomcast`, and `sudo apt remove roomcast` uninstalls it.
+
+Without apt, from the archive:
+
+```bash
 tar -xzf roomcast-server-*.tar.gz    # from the Releases page
 cd roomcast-server
 sudo ./install.sh

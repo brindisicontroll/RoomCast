@@ -92,8 +92,8 @@
   "rows": [
    {
     "name": "Server",
-    "text": "Raspberry Pi, Debian o Ubuntu. Scarica l'archivio, estrailo e avvia lo script.",
-    "code": "tar -xzf roomcast-server*.tar.gz\ncd roomcast-server\nsudo ./install.sh",
+    "text": "Raspberry Pi, Debian o Ubuntu: due comandi, con apt. Può aggiornarsi da solo. In alternativa scarica l'archivio ed esegui install.sh.",
+    "code": "curl -fsSL https://roomcast.brindisicontroll.eu/apt/setup.sh | sudo bash\nsudo roomcast-setup",
     "file": "roomcast-server.tar.gz",
     "button": "Scarica il server"
    },
@@ -213,8 +213,8 @@
   "rows": [
    {
     "name": "Server",
-    "text": "Raspberry Pi, Debian or Ubuntu. Download the archive, extract it and run the script.",
-    "code": "tar -xzf roomcast-server*.tar.gz\ncd roomcast-server\nsudo ./install.sh",
+    "text": "Raspberry Pi, Debian or Ubuntu: two commands, with apt. It can update itself. Or download the archive and run install.sh.",
+    "code": "curl -fsSL https://roomcast.brindisicontroll.eu/apt/setup.sh | sudo bash\nsudo roomcast-setup",
     "file": "roomcast-server.tar.gz",
     "button": "Download the server"
    },

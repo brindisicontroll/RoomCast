@@ -42,6 +42,15 @@ Si basa su [Snapcast](https://github.com/snapcast/snapcast) e [Shairport Sync](h
 Su Raspberry Pi, Debian o Ubuntu:
 
 ```bash
+curl -fsSL https://roomcast.brindisicontroll.eu/apt/setup.sh | sudo bash
+sudo roomcast-setup
+```
+
+Aggiunge l'archivio apt firmato di RoomCast e installa il pacchetto `roomcast`. La configurazione chiede se **aggiornare da solo** ogni notte; a mano è `sudo apt update && sudo apt install --only-upgrade roomcast`, e `sudo apt remove roomcast` lo rimuove.
+
+Senza apt, dall'archivio:
+
+```bash
 tar -xzf roomcast-server-*.tar.gz    # dalla pagina Rilasci
 cd roomcast-server
 sudo ./install.sh
