@@ -1,7 +1,6 @@
 import content from '@/lib/content.json';
 import Gallery from './Gallery';
 import Stats from './Stats';
-import RoomsDemo from './RoomsDemo';
 import DownloadButton from './DownloadButton';
 import Downloads from './Downloads';
 
@@ -10,10 +9,6 @@ export default function Home({ lang }) {
   const it = lang === 'it';
   return (
     <main className="wrap">
-      <a className="friend" href="https://musicflow.stuporeh.cloud" rel="noopener" target="_blank">
-        <span className="msg"><strong>{it ? 'Stanco dei soliti servizi di musica?' : 'Tired of the usual music services?'}</strong> <span className="mu">{it ? 'Prova MusicFlow: testi a tempo, Jam con gli amici, PC e telefono collegati. In beta chiusa.' : 'Try MusicFlow: synced lyrics, Jam with friends, PC and phone connected. In closed beta.'}</span></span>
-        <span className="go">{it ? 'Scopri' : 'Discover'} →</span>
-      </a>
       <div className="hero">
         <div>
           <div className="bars" aria-hidden="true"><i /><i /><i /></div>
@@ -31,16 +26,12 @@ export default function Home({ lang }) {
         ]} />
       </div>
 
-      <Stats lang={lang} />
+      <a className="friend" href="https://musicflow.stuporeh.cloud" rel="noopener" target="_blank">
+        <span className="msg"><strong>{it ? 'Stanco dei soliti servizi di musica?' : 'Tired of the usual music services?'}</strong> <span className="mu">{it ? 'Prova MusicFlow: testi a tempo, Jam con gli amici, PC e telefono collegati. In beta chiusa.' : 'Try MusicFlow: synced lyrics, Jam with friends, PC and phone connected. In closed beta.'}</span></span>
+        <span className="go">{it ? 'Scopri' : 'Discover'} →</span>
+      </a>
 
-      <section id="try">
-        <h2>{it ? 'Provalo qui, senza installare niente.' : 'Try it here, nothing to install.'}</h2>
-        <p className="intro">{it
-          ? 'È una simulazione: muovi i volumi, scegli una zona, silenzia una stanza. Nessun suono esce dal tuo computer.'
-          : 'This is a simulation: move the volumes, pick a zone, mute a room. No sound comes out of your computer.'}</p>
-        <RoomsDemo lang={lang} />
-        <p style={{ marginTop: 20 }}><a className="btn" href={it ? '/demo' : '/en/demo'}>{it ? 'Le altre demo' : 'More demos'}</a></p>
-      </section>
+      <Stats lang={lang} />
 
       <section id="how">
         <h2>{t.howt}</h2>
