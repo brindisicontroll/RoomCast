@@ -1,7 +1,18 @@
 // Dati pubblici della repository: versioni, download per file, stelle. Tenuti in memoria 10 minuti
 // (senza accesso GitHub concede 60 richieste all'ora).
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { DATA } from './store';
+
 const REPO = process.env.GITHUB_REPO || 'brindisicontroll/RoomCast';
 let cache = { at: 0, data: null };
+// l'ultima risposta buona resta su disco: dopo un riavvio i numeri ci sono anche se GitHub rifiuta
+const SAVED = path.join(DATA, 'github.json');
+try { cache.data = JSON.parse(readFileSync(SAVED, 'utf8')); } catch {}
+const keep = data => {
+  try { mkdirSync(DATA, { recursive: true }); writeFileSync(SAVED, JSON.stringify(data)); } catch (e) { console.error('github.json:', e.message); }
+  return data;
+};
 let running = null;
 
 const get = async path => {
@@ -51,7 +62,7 @@ async function load() {
 export async function github() {
   if (cache.data && Date.now() - cache.at < 10 * 60 * 1000) return cache.data;
   running ||= load()
-    .then(data => (cache = { at: Date.now(), data }).data)
+    .then(data => (cache = { at: Date.now(), data: keep(data) }).data)
     .catch(() => { cache.at = Date.now() - 8 * 60 * 1000; return cache.data; })   // riprova fra 2 minuti
     .finally(() => { running = null; });
   return running;
