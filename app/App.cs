@@ -58,7 +58,7 @@ static class Strings
         ["DayShort"] = ("g", "d"),
         ["Upgrade"] = ("Collega RoomCast", "Connect RoomCast"), ["NoRoomCast"] = ("RoomCast non risponde su questo server: è installato?", "RoomCast is not answering on this server: is it installed?"),
         ["ServerName"] = ("Nome del server", "Server name"), ["PasswordSaved"] = ("Viene salvata cifrata su questo PC: non te la chiederà più.", "Stored encrypted on this PC: you won't be asked again."),
-        ["Later"] = ("Più tardi", "Later"), ["Details"] = ("Dettagli", "Details"), ["Downloading"] = ("Scarico l'aggiornamento…", "Downloading the update…"),
+        ["Open"] = ("Apri", "Open"), ["Later"] = ("Più tardi", "Later"), ["Details"] = ("Dettagli", "Details"), ["Downloading"] = ("Scarico l'aggiornamento…", "Downloading the update…"),
         ["Required"] = ("Devi aggiornare alla versione {0}", "You need to update to version {0}"), ["ServerNewVersion"] = ("Disponibile la versione {0} per il server", "Version {0} is available for the server"), ["UpdateServer"] = ("Aggiorna server", "Update server"),
         ["LevelBreaking"] = ("Obbligatorio", "Required"), ["LevelHotfix"] = ("Hotfix", "Hotfix"), ["LevelFix"] = ("Bug fix", "Bug fix"), ["LevelFeature"] = ("Novità", "New features"),
         ["DemoNotes"] = ("Corretto un problema che poteva interrompere l'audio dopo lo standby.", "Fixed an issue that could stop audio after sleep."),

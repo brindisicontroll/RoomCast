@@ -593,7 +593,14 @@ public partial class MainWindow : Window
     void SetupSettings()
     {
         var auto = F<ToggleSwitch>("SetAutostart");
-        if (OperatingSystem.IsWindows()) { auto.IsChecked = Install.Autostart; auto.IsCheckedChanged += (_, _) => { if (OperatingSystem.IsWindows()) Install.Autostart = auto.IsChecked == true; }; }
+        if (Store.Packaged)
+        {
+            auto.IsVisible = false;
+            var startup = F<Button>("StartupSettings");
+            startup.IsVisible = true;
+            startup.Click += (_, _) => Process.Start(new ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true });
+        }
+        else if (OperatingSystem.IsWindows()) { auto.IsChecked = Install.Autostart; auto.IsCheckedChanged += (_, _) => { if (OperatingSystem.IsWindows()) Install.Autostart = auto.IsChecked == true; }; }
         else auto.IsEnabled = false;
         var tray = F<ToggleSwitch>("SetCloseTray");
         tray.IsChecked = settings.CloseToTray;
@@ -641,6 +648,8 @@ public partial class MainWindow : Window
         try
         {
             var found = await Updater.Check();
+            // lo Store aggiorna da solo: si avvisa soltanto per le correzioni importanti
+            if (Store.Packaged && found?.Level < Level.Hotfix) found = null;
             var first = found != null && found.Version != update?.Version;
             update = found;
             ShowUpdateText();
@@ -650,7 +659,8 @@ public partial class MainWindow : Window
         catch (Exception x) { if (asked) Say(x.Message); }
     }
 
-    bool Mandatory => update is { Level: >= Level.Hotfix };
+    // dallo Store non si blocca: la versione nuova potrebbe non essere ancora arrivata lì
+    bool Mandatory => !Store.Packaged && update is { Level: >= Level.Hotfix };
 
     public void ShowUpdate()
     {
@@ -678,7 +688,8 @@ public partial class MainWindow : Window
         F<TextBlock>("UpdateNotes").Text = T("Downloading");
         try
         {
-            if (OperatingSystem.IsWindows()) await Updater.Apply(update);
+            if (Store.Packaged) Process.Start(new ProcessStartInfo(Store.Page) { UseShellExecute = true });
+            else if (OperatingSystem.IsWindows()) await Updater.Apply(update);
             else Process.Start(new ProcessStartInfo($"https://github.com/{Updater.Repository}/releases/latest") { UseShellExecute = true });
         }
         catch (Exception x) { F<TextBlock>("UpdateNotes").Text = x.Message; F<Button>("UpdateNow").IsEnabled = true; }

@@ -36,7 +36,9 @@ public sealed class Player : IDisposable
     Process proc;
     readonly IntPtr job = OperatingSystem.IsWindows() ? Job.Create() : IntPtr.Zero;
     static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RoomCast", "snapclient");
-    static string Exe => OperatingSystem.IsWindows() ? Path.Combine(Folder, "snapclient.exe") : "snapclient";
+    // il pacchetto dello Store porta snapclient con sé: non scarica programmi
+    static string Bundled => Path.Combine(AppContext.BaseDirectory, "snapclient", "snapclient.exe");
+    static string Exe => !OperatingSystem.IsWindows() ? "snapclient" : File.Exists(Bundled) ? Bundled : Path.Combine(Folder, "snapclient.exe");
 
     public bool Running => proc is { HasExited: false };
     public int? LastExit => proc is { HasExited: true } ? proc.ExitCode : null;

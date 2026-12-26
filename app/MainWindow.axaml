@@ -154,7 +154,7 @@
           <Border Classes="card">
             <StackPanel Spacing="14">
               <TextBlock Classes="h2" Text="{DynamicResource S.General}" />
-              <DockPanel><ToggleSwitch x:Name="SetAutostart" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Autostart}" VerticalAlignment="Center" /></DockPanel>
+              <DockPanel><Button x:Name="StartupSettings" DockPanel.Dock="Right" IsVisible="False" Content="{DynamicResource S.Open}" /><ToggleSwitch x:Name="SetAutostart" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Autostart}" VerticalAlignment="Center" /></DockPanel>
               <DockPanel><ToggleSwitch x:Name="SetCloseTray" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.CloseTray}" VerticalAlignment="Center" /></DockPanel>
               <DockPanel><ToggleSwitch x:Name="SetNotify" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Notify}" VerticalAlignment="Center" /></DockPanel>
               <DockPanel><ComboBox x:Name="LangBox" DockPanel.Dock="Right" Width="160"><ComboBoxItem Content="Italiano" /><ComboBoxItem Content="English" /></ComboBox><TextBlock Text="{DynamicResource S.Lang}" VerticalAlignment="Center" /></DockPanel>

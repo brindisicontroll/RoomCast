@@ -1,0 +1,47 @@
+name: store
+# Pacchetto MSIX da caricare sul Partner Center: non è firmato, lo firma Microsoft.
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, e.g. 0.3.0
+        required: true
+jobs:
+  msix:
+    runs-on: windows-latest
+    env:
+      V: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build package
+        shell: pwsh
+        run: |
+          if ($env:V -notmatch '^\d+\.\d+\.\d+$') { throw "Versione non valida" }
+          # lo Store non accetta 0 come primo numero e vuole 0 come quarto: 0.3.0 diventa 1.3.0.0
+          $p = $env:V.Split('.'); $msix = "$([int]$p[0] + 1).$($p[1]).$($p[2]).0"
+          dotnet publish app/RoomCast.csproj -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -p:DebugType=none -p:SatelliteResourceLanguages=en -p:Version="$env:V" -p:RepoSlug="$env:GITHUB_REPOSITORY" -o pkg
+          if ($LASTEXITCODE) { throw "publish" }
+          Invoke-WebRequest https://github.com/snapcast/snapcast/releases/download/v0.31.0/snapclient_win64.zip -OutFile snapclient.zip
+          if ((Get-FileHash snapclient.zip).Hash -ne '757870a6d2060d23cede1daae52aea140bb71032da45eea6d8861aa0b06be6db') { throw "snapclient alterato" }
+          Expand-Archive snapclient.zip sc
+          New-Item -ItemType Directory pkg/snapclient | Out-Null
+          Get-ChildItem sc -Recurse -File | Copy-Item -Destination pkg/snapclient
+          if (-not (Test-Path pkg/snapclient/snapclient.exe)) { throw "snapclient.exe mancante" }
+          Copy-Item LICENSE, NOTICE.md pkg
+          Copy-Item -Recurse packaging/msix/Assets pkg/Assets
+          (Get-Content packaging/msix/AppxManifest.xml -Raw).Replace('@VERSION@', $msix) | Set-Content pkg/AppxManifest.xml -Encoding utf8
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $makeappx.FullName pack /d pkg /p "RoomCast-$env:V-store.msix"
+          if ($LASTEXITCODE) { throw "makeappx" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoomCast-store
+          path: RoomCast-*-store.msix

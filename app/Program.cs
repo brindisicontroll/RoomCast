@@ -85,6 +85,8 @@ static class Program
             IBackend backend = server == null ? new DemoBackend() : new SnapcastBackend(server, settings);
             if (server?.EndsWith(":18780") == true) backend = new RoomCastBackend(server, "");
             var w = new MainWindow(settings, backend);
+            // lo Store vuole schermate di almeno 1366x768: ROOMCAST_SHOT=1366x768
+            if (Environment.GetEnvironmentVariable("ROOMCAST_SHOT")?.Split('x') is { Length: 2 } size) { w.Width = double.Parse(size[0]); w.Height = double.Parse(size[1]); }
             w.Show();
             var task = w.Refresh();
             for (var i = 0; i < 400 && !task.IsCompleted; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }

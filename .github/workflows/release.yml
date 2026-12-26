@@ -25,6 +25,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.v }}
     env:
       # i testi scritti a mano passano da variabili, mai incollati dentro i comandi
       INPUT_VERSION: ${{ inputs.version }}
@@ -35,10 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Version
+        id: v
         run: |
           V="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
           [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versione non valida: $V"; exit 1; }
           echo "V=$V" >> "$GITHUB_ENV"
+          echo "v=$V" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
@@ -66,3 +70,8 @@ jobs:
           [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
           bash scripts/notes.sh > "$RUNNER_TEMP/notes.md"
           gh release create "v$V" release/* --target "$GITHUB_SHA" --title "RoomCast $V" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+  store:
+    needs: release
+    uses: ./.github/workflows/store.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
