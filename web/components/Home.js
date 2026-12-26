@@ -60,6 +60,15 @@ export default function Home({ lang }) {
         <Downloads lang={lang} rows={t.rows} smart={t.smart} sec={t.sec} />
       </section>
 
+      <section className="friends">
+        <h2>{it ? 'Progetti amici' : 'Friends of the project'}</h2>
+        <a className="friend" href="https://musicflow.stuporeh.cloud" rel="noopener" target="_blank">
+          <strong>{it ? '🎧 Stanco dei soliti servizi di musica?' : '🎧 Tired of the usual music services?'}</strong>
+          <span className="mu">{it ? 'Prova MusicFlow: testi a tempo, Jam con gli amici, PC e telefono collegati. Ora in beta chiusa su Discord.' : 'Try MusicFlow: synced lyrics, Jam with friends, PC and phone connected. Now in closed beta on Discord.'}</span>
+          <span className="go">musicflow.stuporeh.cloud →</span>
+        </a>
+      </section>
+
       <section className="coffee">
         <h2>{it ? 'Ti è utile RoomCast?' : 'Is RoomCast useful to you?'}</h2>
         <p className="intro">{it ? 'È gratis e resta gratis. Se vuoi dare una mano a portarlo avanti, puoi offrirmi un caffè.' : 'It is free and stays free. If you want to help keep it going, you can buy me a coffee.'}</p>
