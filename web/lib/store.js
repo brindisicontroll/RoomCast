@@ -47,7 +47,15 @@ export function addDownload(what) {
 }
 
 // ---------- statistiche di chi accetta il cookie ----------
-const online = new Map();          // visitatore -> ultima visita, solo in memoria
+// Chi ha la home aperta adesso: impronta temporanea con sale casuale, mai scritta su disco
+const viewers = new Map();
+
+export function present(request) {
+  const who = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+  const agent = request.headers.get('user-agent') || '';
+  if (!agent || /bot|crawl|spider|curl|wget|headless|python|RoomCast/i.test(agent)) return;
+  if (viewers.size < 10000) viewers.set(createHash('sha256').update(salt).update(who + agent).digest('base64'), Date.now());
+}
 
 function bump(map, key) {
   if (key && (key in map || Object.keys(map).length < 200)) map[key] = (map[key] || 0) + 1;
@@ -64,7 +72,6 @@ export function addVisit(visitor, { page, ref, lang, device }) {
   bump(d.pages, page); bump(d.referrers, ref); bump(d.languages, lang); bump(d.devices, device);
   data.analytics = Object.fromEntries(Object.entries(data.analytics).sort().slice(-90));
   save(data);
-  online.set(id, Date.now());
 }
 
 // ---------- server RoomCast che hanno scelto di farsi contare ----------
@@ -78,12 +85,12 @@ export function addPing(id, info) {
 export function live() {
   const now = Date.now();
   for (const [id, s] of servers) if (now - s.at > 12 * 60 * 1000) servers.delete(id);
-  for (const [id, at] of online) if (now - at > 5 * 60 * 1000) online.delete(id);
+  for (const [key, at] of viewers) if (now - at > 40 * 1000) viewers.delete(key);
   const list = [...servers.values()];
   return {
     servers: list.length,
     rooms: list.reduce((n, s) => n + s.rooms, 0),
     playing: list.reduce((n, s) => n + s.playing, 0),
-    visitorsOnline: online.size,
+    visitorsOnline: viewers.size,
   };
 }

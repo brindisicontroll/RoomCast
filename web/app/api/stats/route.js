@@ -1,6 +1,6 @@
 import { statSync } from 'node:fs';
 import path from 'node:path';
-import { DATA, counters, live } from '@/lib/store';
+import { DATA, counters, live, present } from '@/lib/store';
 import { github } from '@/lib/github';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,8 @@ function sizes() {
   }));
 }
 
-export async function GET() {
+export async function GET(request) {
+  present(request);
   const [repo, site] = [await github(), counters()];
   const siteDownloads = Object.values(site.downloads).reduce((a, b) => a + b, 0);
   return Response.json({

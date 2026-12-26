@@ -13,7 +13,7 @@ export default function Stats({ lang }) {
     let alive = true;
     const load = () => !document.hidden && fetch('/api/stats').then(r => r.json()).then(d => alive && setData(d)).catch(() => {});
     load();
-    const timer = setInterval(load, 60000);
+    const timer = setInterval(load, 10000);
     return () => { alive = false; clearInterval(timer); };
   }, []);
 
@@ -25,15 +25,20 @@ export default function Stats({ lang }) {
     [it ? 'Download' : 'Downloads', number(data?.downloads)],
     [it ? 'Stelle su GitHub' : 'GitHub stars', number(repo?.stars)],
     [it ? 'Visite al sito' : 'Site visits', number(data?.views)],
-    // solo dai server che hanno scelto di farsi contare
-    ...(data?.live?.servers ? [
-      [it ? 'Server attivi ora' : 'Servers on now', number(data.live.servers)],
-      [it ? 'Stanze in riproduzione' : 'Rooms playing', number(data.live.playing)],
-    ] : []),
+  ];
+  const live = data?.live;
+  const now = [
+    [it ? 'Visitatori online' : 'Visitors online', number(live?.visitorsOnline)],
+    [it ? 'Server attivi' : 'Servers on', number(live?.servers)],
+    [it ? 'Stanze collegate' : 'Rooms connected', number(live?.rooms)],
+    [it ? 'Stanze in riproduzione' : 'Rooms playing', number(live?.playing)],
   ];
   return (
     <section aria-label={it ? 'Numeri del progetto' : 'Project numbers'} className="stats">
       <dl className="tiles">{tiles.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <h2 className="livehead"><span className="dot" aria-hidden="true" />{it ? 'In diretta' : 'Live now'}</h2>
+      <dl className="tiles">{now.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p className="mu small">{it ? 'Server e stanze: solo quelli con il conteggio anonimo acceso.' : 'Servers and rooms: only those with the anonymous count on.'}</p>
       {repo?.releases?.length > 0 && (
         <details className="log">
           <summary>{it ? 'Cosa è cambiato nelle ultime versioni' : 'What changed in recent versions'}</summary>

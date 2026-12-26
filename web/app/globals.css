@@ -92,3 +92,6 @@ button{font:inherit;color:inherit}button.btn{cursor:pointer}
 .consent button{flex:1;min-height:40px;border-radius:9px;border:1px solid var(--mu);background:var(--card);cursor:pointer}.consent button:hover{border-color:var(--ac)}
 .cookie-again{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;cursor:pointer;font-size:14px}
 @media(max-width:480px){.consent{left:10px;right:10px;bottom:10px;max-width:none}}
+.livehead{display:flex;align-items:center;gap:10px;font-size:18px;margin:24px 0 12px}
+.livehead .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.livehead .dot{animation:none}}

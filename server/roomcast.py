@@ -177,7 +177,7 @@ def enable_progress():
 # ---------- conteggio anonimo ----------
 # Acceso in partenza, ma non si invia nulla finché l'avviso non è stato mostrato
 # (configurazione, app o pagina web): da lì si può spegnere in qualsiasi momento.
-NOTICE = ("Conteggio anonimo (acceso): ogni 5 minuti si inviano un codice casuale, la versione e quante stanze\n"
+NOTICE = ("Conteggio anonimo (acceso): ogni pochi minuti, e quando cambiano le stanze, si inviano un codice casuale, la versione e quante stanze\n"
           "sono collegate e in riproduzione. Niente titoli, nomi o indirizzi salvati. Lasciandolo acceso aiuti\n"
           "il progetto a crescere; puoi spegnerlo quando vuoi: sudo python3 /opt/roomcast/roomcast.py telemetry off")
 
@@ -226,21 +226,27 @@ def telemetry_report():
     return {"id": telemetry_id(), "version": VERSION, "rooms": min(rooms, 64), "playing": min(playing, 64)}
 
 
-def send_telemetry():
+def send_telemetry(last=None, at=0.0):
+    """Invia se sono cambiate le stanze o sono passati 5 minuti. Restituisce (ultimo invio, quando)."""
     if not telemetry_id():
-        return
-    req = urllib.request.Request(CONFIG["telemetry_url"], json.dumps(telemetry_report()).encode(),
+        return None, 0.0
+    report = telemetry_report()
+    if report == last and time.monotonic() - at < 290:
+        return last, at
+    req = urllib.request.Request(CONFIG["telemetry_url"], json.dumps(report).encode(),
                                  {"Content-Type": "application/json", "User-Agent": "RoomCast"})
     urllib.request.urlopen(req, timeout=15).close()
+    return report, time.monotonic()
 
 
 def telemetry_loop():
+    last, at = None, 0.0
     while True:
         try:
-            send_telemetry()
+            last, at = send_telemetry(last, at)
         except (OSError, ValueError):
             pass
-        time.sleep(300)
+        time.sleep(30)
 
 
 def track_of(srv):
