@@ -62,7 +62,7 @@ public sealed class DiscordPresence : IDisposable
             ["type"] = 2,        // "In ascolto di"
             ["details"] = Fit(track.Title),
             ["timestamps"] = new { start },
-            ["assets"] = new { large_image = Site + "/logo.png", large_text = Fit(track.Album) ?? "RoomCast" },
+            ["assets"] = new { large_image = Site + "/logo.png" },
         };
         if (Fit(track.Artist) is { } artist) a["state"] = artist;
         if (buttons) a["buttons"] = new[] { new { label = "RoomCast", url = Site }, new { label = "GitHub", url = Source } };
