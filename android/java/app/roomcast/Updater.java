@@ -127,7 +127,7 @@ final class Updater {
             try {
                 String prefix = "https://github.com/" + Build_.REPOSITORY + "/releases/download/";
                 String apk = asset(release, "RoomCast.apk"), sums = asset(release, "SHA256SUMS.txt");
-                if (!apk.startsWith(prefix) || !sums.startsWith(prefix)) throw new IOException("rilascio incompleto");
+                if (!apk.regionMatches(true, 0, prefix, 0, prefix.length()) || !sums.regionMatches(true, 0, prefix, 0, prefix.length())) throw new IOException("rilascio incompleto");
                 byte[] data = get(apk);
                 StringBuilder hash = new StringBuilder();
                 for (byte x : MessageDigest.getInstance("SHA-256").digest(data)) hash.append(String.format("%02x", x));

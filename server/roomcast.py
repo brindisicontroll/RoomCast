@@ -274,7 +274,7 @@ def apply_update():
     name = f"roomcast-server-{info['version']}.tar.gz"
     prefix = f"{CONFIG['update_download']}/{repo}/releases/download/"
     urls = [info["assets"].get(name, ""), info["assets"].get("SHA256SUMS.txt", "")]
-    if not all(u.startswith(prefix) for u in urls):
+    if not all(u.lower().startswith(prefix.lower()) for u in urls):   # GitHub ignora le maiuscole
         raise RuntimeError("rilascio incompleto")
     data = fetch(urls[0])
     sums = dict(reversed(line.split()) for line in fetch(urls[1], 100_000).decode().splitlines() if line.strip())
