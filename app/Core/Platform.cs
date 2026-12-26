@@ -227,8 +227,19 @@ public static class Updater
         }
         var latest = newer[0].release;
         string Asset(string name) => latest["assets"]?.AsArray().FirstOrDefault(a => a?["name"]?.ToString() == name)?["browser_download_url"]?.ToString();
-        var notes = System.Text.RegularExpressions.Regex.Replace(latest["body"]?.ToString() ?? "", "<!--.*?-->", "", System.Text.RegularExpressions.RegexOptions.Singleline).Trim();
+        var notes = Notes(latest["body"]?.ToString() ?? "", App.T("Day") == "Zona giorno");
         return new Release(newer[0].version.ToString(3), newer.Max(x => Of(x.release)), notes, Asset("RoomCast-Setup.exe"), Asset("SHA256SUMS.txt"));
+    }
+
+    /// <summary>Dal testo del rilascio (Markdown) alle sole novità, nella lingua dell'app: niente titoli né tabella dei file.</summary>
+    public static string Notes(string body, bool italian)
+    {
+        var text = System.Text.RegularExpressions.Regex.Replace(body, "<!--.*?-->", "", System.Text.RegularExpressions.RegexOptions.Singleline).Replace("\r", "");
+        text = text.Split("\n## Download")[0];
+        var sections = System.Text.RegularExpressions.Regex.Split("\n" + text, "\n### ");
+        var mine = sections.FirstOrDefault(s => s.StartsWith(italian ? "Novità\n" : "What's new\n"));
+        if (mine != null) text = mine[(mine.IndexOf('\n') + 1)..];
+        return System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^#+\s*|[`*]", "").Trim();
     }
 
     /// <summary>Scarica l'installer, controlla l'impronta e lo avvia in modalità aggiornamento.</summary>

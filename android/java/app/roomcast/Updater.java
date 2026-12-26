@@ -77,6 +77,15 @@ final class Updater {
         }).start();
     }
 
+    /** Solo le novità, nella lingua del telefono: niente titoli Markdown né tabella dei file. */
+    private static String notes(String body) {
+        String text = body.replaceAll("(?s)<!--.*?-->", "").replace("\r", "").split("\n## Download")[0];
+        String title = java.util.Locale.getDefault().getLanguage().equals("it") ? "Novità\n" : "What's new\n";
+        for (String section : ("\n" + text).split("\n### "))
+            if (section.startsWith(title)) text = section.substring(title.length());
+        return text.replaceAll("(?m)^#+\\s*|[`*]", "").trim();
+    }
+
     private static void ask(Activity activity, JSONObject release, int level) {
         if (activity.isFinishing()) return;
         int[] titles = {R.string.level_feature, R.string.level_fix, R.string.level_hotfix, R.string.level_breaking};
@@ -86,7 +95,7 @@ final class Updater {
         asking = true;
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(activity.getString(titles[level]) + " · " + version)
-                .setMessage(release.optString("body").replaceAll("(?s)<!--.*?-->", "").split("## Download")[0].trim())
+                .setMessage(notes(release.optString("body")))
                 .setPositiveButton(R.string.update, (d, w) -> install(activity, release))
                 .setCancelable(false)
                 .setOnDismissListener(d -> asking = false);

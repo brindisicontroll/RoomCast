@@ -235,6 +235,12 @@ def fetch(url, limit=80_000_000):
         return r.read(limit)
 
 
+def release_notes(body):
+    """Solo le novità del testo di rilascio: senza commenti, titoli Markdown e tabella dei file."""
+    text = re.sub(r"<!--.*?-->", "", body, flags=re.S).replace("\r", "").split("\n## Download")[0]
+    return re.sub(r"(?m)^#+\s*|[`*]", "", text).strip()[:4000]
+
+
 def update_info(force=False):
     """Versioni pubblicate più nuove di questa; il livello è il più alto tra quelle saltate."""
     repo = CONFIG["update_repo"] or REPOSITORY
@@ -252,7 +258,7 @@ def update_info(force=False):
             m = re.search(r"roomcast:level=(\w+)", r.get("body") or "")
             return m.group(1) if m and m.group(1) in LEVELS else "fix"
         info = {"version": newer[0]["tag_name"].lstrip("v"), "level": max(map(level, newer), key=LEVELS.index),
-                "notes": re.sub(r"<!--.*?-->", "", newer[0].get("body") or "", flags=re.S).strip()[:4000],
+                "notes": release_notes(newer[0].get("body") or ""),
                 "assets": {a["name"]: a["browser_download_url"] for a in newer[0].get("assets", [])}}
     _updates.update(t=time.time(), v=info)
     return info
