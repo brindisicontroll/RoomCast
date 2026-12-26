@@ -15,7 +15,7 @@ namespace RoomCast.Core;
 public sealed class DiscordPresence : IDisposable
 {
     /// <summary>Application ID di RoomCast sul portale sviluppatori Discord (è pubblico). Vuoto: funzione nascosta.</summary>
-    const string BuiltInId = "";
+    const string BuiltInId = "1586386169942384652";
     public static string ClientId => Environment.GetEnvironmentVariable("ROOMCAST_DISCORD_ID") ?? BuiltInId;
 
     public const string Site = "https://roomcast.brindisicontroll.eu";
