@@ -1,11 +1,18 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Chart from './Chart';
+import LivePanel from '../LivePanel';
 import Releases from './Releases';
 
 const TABS = ['Panoramica', 'Pubblico', 'Versioni', 'Compilazioni', 'Sicurezza'];
 const num = n => (n || 0).toLocaleString('it-IT');
 const when = d => new Date(d).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+
+function Spark({ values }) {
+  const max = Math.max(1, ...values);
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * 100},${26 - (v / max) * 24}`).join(' ');
+  return <svg className="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points={points} /></svg>;
+}
 
 function Bars({ title, rows, empty = 'Ancora nessun dato' }) {
   const max = Math.max(1, ...rows.map(r => r[1]));
@@ -62,7 +69,7 @@ export default function Dashboard() {
   if (!data) return <main className="signin"><p>Caricamento…</p></main>;
   const downloads = data.releases.reduce((n, r) => n + r.files.filter(f => f.name !== 'SHA256SUMS.txt').reduce((a, f) => a + f.downloads, 0), 0);
   const latest = data.releases.find(r => r.state === 'published');
-  const tile = (label, value, note) => <div key={label}><dt>{label}</dt><dd>{value}</dd>{note && <small>{note}</small>}</div>;
+  const kpi = (label, value, note, spark) => <div key={label}><dt>{label}</dt><dd>{value}</dd>{spark ? <Spark values={spark} /> : <small>{note}</small>}</div>;
 
   return (
     <div className="shell">
@@ -77,18 +84,12 @@ export default function Dashboard() {
         {data.hostError && <p className="err" role="alert">Versioni non disponibili: {data.hostError}</p>}
 
         {tab === 'Panoramica' && <>
-          <h3 className="live"><i />In diretta</h3>
-          <dl className="tiles">
-            {tile('Visitatori online', num(data.live.visitorsOnline))}
-            {tile('Server attivi', num(data.live.servers))}
-            {tile('Stanze collegate', num(data.live.rooms))}
-            {tile('In riproduzione', num(data.live.playing))}
-          </dl>
-          <dl className="tiles">
-            {tile('Visite totali', num(data.views))}
-            {tile('Download da GitHub', num(downloads))}
-            {tile('Download dal sito', num(Object.values(data.downloads).reduce((a, b) => a + b, 0)))}
-            {tile('Ultima versione', latest?.tag || '—', latest?.date)}
+          <LivePanel live={data.live} />
+          <dl className="kpis">
+            {kpi('Visite totali', num(data.views), '', data.days.map(d => d.views))}
+            {kpi('Download da GitHub', num(downloads), 'tutte le versioni')}
+            {kpi('Download dal sito', num(Object.values(data.downloads).reduce((a, b) => a + b, 0)), Object.entries(data.downloads).map(([k, v]) => `${k} ${v}`).join(' · ') || 'ancora nessuno')}
+            {kpi('Ultima versione', latest?.tag || '—', latest?.date)}
           </dl>
           <Chart days={data.days} />
         </>}

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import LivePanel from './LivePanel';
 
 const LEVEL = {
   it: { breaking: 'Obbligatorio', hotfix: 'Hotfix', fix: 'Bug fix', feature: 'Novità' },
@@ -20,25 +21,16 @@ export default function Stats({ lang }) {
   const number = n => (n === undefined || n === null ? '–' : n.toLocaleString(it ? 'it-IT' : 'en-GB'));
   const repo = data?.repo;
   const latest = repo?.releases?.[0];
-  const tiles = [
-    [it ? 'Ultima versione' : 'Latest version', latest?.version ?? '–'],
-    [it ? 'Download' : 'Downloads', number(data?.downloads)],
-    [it ? 'Stelle su GitHub' : 'GitHub stars', number(repo?.stars)],
-    [it ? 'Visite al sito' : 'Site visits', number(data?.views)],
-  ];
-  const live = data?.live;
-  const now = [
-    [it ? 'Visitatori online' : 'Visitors online', number(live?.visitorsOnline)],
-    [it ? 'Server attivi' : 'Servers on', number(live?.servers)],
-    [it ? 'Stanze collegate' : 'Rooms connected', number(live?.rooms)],
-    [it ? 'Stanze in riproduzione' : 'Rooms playing', number(live?.playing)],
+  const facts = [
+    [latest?.version ?? '–', it ? 'ultima versione' : 'latest version'],
+    [number(data?.downloads), it ? 'download' : 'downloads'],
+    [number(repo?.stars), it ? (repo?.stars === 1 ? 'stella su GitHub' : 'stelle su GitHub') : repo?.stars === 1 ? 'GitHub star' : 'GitHub stars'],
+    [number(data?.views), it ? 'visite' : 'visits'],
   ];
   return (
     <section aria-label={it ? 'Numeri del progetto' : 'Project numbers'} className="stats">
-      <dl className="tiles">{tiles.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <h2 className="livehead"><span className="dot" aria-hidden="true" />{it ? 'In diretta' : 'Live now'}</h2>
-      <dl className="tiles">{now.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="mu small">{it ? 'Server e stanze: solo quelli con il conteggio anonimo acceso.' : 'Servers and rooms: only those with the anonymous count on.'}</p>
+      <LivePanel lang={lang} live={data?.live} />
+      <ul className="facts">{facts.map(([v, k]) => <li key={k}><b>{v}</b> {k}</li>)}</ul>
       {repo?.releases?.length > 0 && (
         <details className="log">
           <summary>{it ? 'Cosa è cambiato nelle ultime versioni' : 'What changed in recent versions'}</summary>
