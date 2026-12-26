@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+
+namespace RoomCast.Core;
+
+public class Room
+{
+    public string Id { get; set; }
+    public string Name { get; set; }
+    public string Host { get; set; }
+    public string Os { get; set; }
+    public bool Connected { get; set; }
+    public int Volume { get; set; }
+    public bool Muted { get; set; }
+    public int Latency { get; set; }
+}
+public class Track
+{
+    public string Title { get; set; }
+    public string Artist { get; set; }
+    public string Album { get; set; }
+    public string Cover { get; set; }
+}
+public class Zone
+{
+    public string Name { get; set; }
+    public List<string> Rooms { get; set; } = new();
+}
+public class ServerState
+{
+    public string Roomcast { get; set; }
+    public string Host { get; set; }
+    public string Snapcast { get; set; }
+    public string AirplayName { get; set; }
+    public int Buffer { get; set; } = 1000;
+    public bool Running { get; set; }
+    public long Uptime { get; set; }
+    public List<Room> Clients { get; set; } = new();
+    public Track Track { get; set; }
+    public List<Zone> Groups { get; set; } = new();
+}
+
+public class Settings
+{
+    public string Server { get; set; } = "";
+    public bool Managed { get; set; }          // true: server RoomCast (porta 8780); false: solo Snapcast (1705)
+    public string Password { get; set; } = "";  // cifrata con DPAPI su Windows
+    public string Device { get; set; } = "";
+    public string DeviceName { get; set; } = "";
+    public string Language { get; set; } = "";
+    public bool Playing { get; set; } = true;
+    public bool CloseToTray { get; set; } = true;
+    public bool Notify { get; set; } = true;
+    public string Group { get; set; } = "";
+    public List<Zone> LocalGroups { get; set; } = new();
+
+    public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RoomCast");
+    static string FilePath => Path.Combine(Folder, "settings.json");
+
+    public static Settings Load()
+    {
+        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); }
+        catch { return new Settings(); }
+    }
+    public void Save()
+    {
+        try { Directory.CreateDirectory(Folder); File.WriteAllText(FilePath, JsonSerializer.Serialize(this)); }
+        catch { /* le impostazioni non salvate non devono chiudere l'app */ }
+    }
+}

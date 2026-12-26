@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
+using System;
+
+namespace RoomCast;
+
+public class App : Application
+{
+    public override void Initialize()
+    {
+        RequestedThemeVariant = ThemeVariant.Dark;
+        Styles.Add(new FluentTheme());
+        Styles.Add(new StyleInclude(new Uri("avares://RoomCast/")) { Source = new Uri("avares://RoomCast/Theme.axaml") });
+        SetLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "it" ? "it" : "en");
+    }
+
+    public static string Lang = "en";
+    public static string T(string key) => Lang == "it" ? Strings.All[key].it : Strings.All[key].en;
+
+    public static void SetLanguage(string lang)
+    {
+        Lang = lang;
+        foreach (var (key, v) in Strings.All) Current.Resources["S." + key] = lang == "it" ? v.it : v.en;
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d) Program.Launch(this, d);
+        base.OnFrameworkInitializationCompleted();
+    }
+}
+
+static class Strings
+{
+    public static readonly Dictionary<string, (string it, string en)> All = new()
+    {
+        ["Home"] = ("Stanze", "Rooms"), ["Server"] = ("Server", "Server"), ["Settings"] = ("Impostazioni", "Settings"),
+        ["NowPlaying"] = ("In riproduzione da iPhone via AirPlay", "Playing from iPhone over AirPlay"),
+        ["AllHome"] = ("Tutta la casa", "Whole home"), ["Day"] = ("Zona giorno", "Living area"), ["Night"] = ("Zona notte", "Bedrooms"),
+        ["NewGroup"] = ("Nuovo gruppo", "New group"), ["Rooms"] = ("Stanze", "Rooms"), ["Master"] = ("Volume del gruppo", "Group volume"),
+        ["TurnOn"] = ("Accendi", "Turn on"), ["Stopped"] = ("Spento", "Stopped"), ["Offline"] = ("Non collegata", "Offline"), ["Muted"] = ("Muto", "Muted"),
+        ["Idle"] = ("Niente in riproduzione", "Nothing playing"), ["IdleSub"] = ("Da iPhone o Mac scegli «{0}» in AirPlay", "Pick “{0}” in AirPlay on your iPhone or Mac"), ["Playing"] = ("In riproduzione via AirPlay", "Playing over AirPlay"),
+        ["Unreachable"] = ("Server non raggiungibile", "Server unreachable"), ["StartAudio"] = ("Avvia audio", "Start audio"), ["DefaultOut"] = ("Predefinita di sistema", "System default"),
+        ["Waiting"] = ("In attesa di collegamento…", "Waiting to connect…"), ["AudioOff"] = ("Audio fermo", "Audio stopped"), ["AudioError"] = ("Audio interrotto, riprovo…", "Audio stopped, retrying…"),
+        ["Unmanaged"] = ("Questo è un server Snapcast senza RoomCast: stanze e volumi funzionano, ma accensione, buffer e nome AirPlay richiedono RoomCast sul server.", "This is a plain Snapcast server: rooms and volume work, but power, buffer and AirPlay name need RoomCast on the server."),
+        ["ConfirmTitle"] = ("Confermi?", "Are you sure?"), ["ConfirmText"] = ("La musica si interrompe per qualche secondo.", "Music stops for a few seconds."),
+        ["Rename"] = ("Nome della stanza", "Room name"), ["GroupName"] = ("Nome del gruppo", "Group name"), ["GroupRooms"] = ("Scegli le stanze. Doppio clic su un gruppo per modificarlo.", "Pick the rooms. Double-click a group to edit it."),
+        ["Save"] = ("Salva", "Save"), ["Cancel"] = ("Annulla", "Cancel"), ["Delete"] = ("Elimina", "Delete"),
+        ["Password"] = ("Password del server", "Server password"), ["WrongPassword"] = ("Password errata", "Wrong password"), ["ChangeServer"] = ("Cambia server", "Change server"),
+        ["NotFound"] = ("Nessun server trovato. Controlla che sia acceso, o scrivi l'indirizzo.", "No server found. Check it is on, or type the address."),
+        ["NoRepo"] = ("Disponibili dopo la pubblicazione su GitHub · versione {0}", "Available once published on GitHub · version {0}"), ["Current"] = ("Versione {0}: sei aggiornato", "Version {0}: you're up to date"), ["NewVersion"] = ("Disponibile la versione {0}", "Version {0} is available"), ["InstallUpdate"] = ("Installa", "Install"),
+        ["TrayOpen"] = ("Apri RoomCast", "Open RoomCast"), ["TrayQuit"] = ("Esci", "Quit"),
+        ["DayShort"] = ("g", "d"),
+        ["Upgrade"] = ("Collega RoomCast", "Connect RoomCast"), ["NoRoomCast"] = ("RoomCast non risponde su questo server: è installato?", "RoomCast is not answering on this server: is it installed?"),
+        ["ServerName"] = ("Nome del server", "Server name"), ["PasswordSaved"] = ("Viene salvata cifrata su questo PC: non te la chiederà più.", "Stored encrypted on this PC: you won't be asked again."),
+        ["ThisPc"] = ("Questo PC", "This PC"), ["Output"] = ("Uscita audio", "Audio output"), ["Stop"] = ("Ferma audio", "Stop audio"),
+        ["ServerTitle"] = ("Server", "Server"), ["ServerSub"] = ("Il computer che riceve AirPlay e distribuisce l'audio alle stanze", "The computer that receives AirPlay and sends audio to every room"),
+        ["Running"] = ("Acceso", "Running"), ["Restart"] = ("Riavvia", "Restart"), ["TurnOff"] = ("Spegni", "Turn off"),
+        ["Uptime"] = ("Acceso da", "Up for"), ["Clients"] = ("Stanze collegate", "Rooms connected"), ["Version"] = ("Versione Snapcast", "Snapcast version"), ["Address"] = ("Indirizzo", "Address"),
+        ["Buffer"] = ("Buffer di sincronia", "Sync buffer"), ["BufferHelp"] = ("Più basso: volume e pausa rispondono prima. Più alto: meno scatti su reti lente.", "Lower: volume and pause react sooner. Higher: fewer dropouts on slow networks."),
+        ["AirName"] = ("Nome mostrato in AirPlay", "Name shown in AirPlay"), ["Apply"] = ("Applica", "Apply"),
+        ["Delay"] = ("Ritardo per stanza", "Per-room delay"), ["DelayHelp"] = ("Se in una stanza senti l'eco, anticipa o ritarda solo quella.", "If one room echoes, nudge only that one."),
+        ["General"] = ("Generale", "General"), ["Autostart"] = ("Avvia con il computer, ridotto nella tray", "Start with the computer, in the tray"),
+        ["CloseTray"] = ("Chiudendo la finestra resta attiva", "Keep running when the window is closed"), ["Notify"] = ("Notifica quando cambia il brano", "Notify when the track changes"),
+        ["Lang"] = ("Lingua", "Language"), ["Shortcuts"] = ("Scorciatoie da tastiera", "Keyboard shortcuts"), ["ShortcutsHelp"] = ("Funzionano anche con l'app ridotta.", "They work while the app is in the background."),
+        ["VolUp"] = ("Volume su", "Volume up"), ["VolDown"] = ("Volume giù", "Volume down"), ["MuteKey"] = ("Muto", "Mute"), ["ShowKey"] = ("Mostra la finestra", "Show window"),
+        ["Updates"] = ("Aggiornamenti", "Updates"), ["UpToDate"] = ("Hai l'ultima versione", "You're up to date"), ["Check"] = ("Controlla", "Check now"),
+        ["Welcome"] = ("Cerco il tuo server…", "Looking for your server…"), ["WelcomeSub"] = ("Non serve scrivere indirizzi: RoomCast controlla la rete di casa.", "No addresses to type: RoomCast scans your home network."),
+        ["Found"] = ("Trovato", "Found"), ["Connect"] = ("Collega", "Connect"), ["Manual"] = ("Inserisci l'indirizzo a mano", "Enter the address manually"),
+    };
+}

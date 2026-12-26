@@ -1,0 +1,95 @@
+<p align="center"><img src="docs/screenshots/banner-en.png" alt="RoomCast: the same music in every room" width="100%"></p>
+
+<p align="center">
+  <a href="../../releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/⬇%20Download-Windows-E0AC4C?style=for-the-badge&labelColor=181B21"></a>
+  <a href="#server-in-one-command"><img alt="Install the server" src="https://img.shields.io/badge/Server-Raspberry%20Pi%20%2F%20Linux-22262E?style=for-the-badge&labelColor=181B21"></a>
+</p>
+
+<p align="center"><b>English</b> · <a href="README.it.md">Italiano</a></p>
+
+**RoomCast turns the computers and speakers you already own into a synchronized multiroom system.**
+Press AirPlay on your iPhone or Mac and the music plays in every room at once. No subscription, no cloud, no account: everything stays on your network.
+
+It is built on the excellent [Snapcast](https://github.com/snapcast/snapcast) and [Shairport Sync](https://github.com/mikebrady/shairport-sync), and adds what was missing: an installer, a friendly desktop app and a web remote.
+
+## What you get
+
+| | |
+|---|---|
+| 🔎 **Finds the server by itself** | No IP addresses to type |
+| 🎚️ **Every room at a glance** | Volume, mute, rename, and a group slider that keeps the balance between rooms |
+| 🏠 **Zones** | Group rooms: "Downstairs", "Night" |
+| 🎵 **Now playing** | Title, artist and cover art, with a notification on track change |
+| ⏱️ **Sync control** | Buffer and per-room delay, to remove echo |
+| ⌨️ **Global shortcuts** | `Ctrl+Alt+↑` `↓` `M` `R` |
+| 🌍 **Italian and English** | Follows your system language |
+| 🔒 **Your choice of access** | Password, or open to your home network |
+
+<p align="center">
+  <img src="docs/screenshots/home-en.png" width="49%" alt="Rooms">
+  <img src="docs/screenshots/server-en.png" width="49%" alt="Server">
+</p>
+<p align="center">
+  <img src="docs/screenshots/welcome-en.png" width="49%" alt="First run">
+  <img src="docs/screenshots/settings-en.png" width="49%" alt="Settings">
+</p>
+
+<sub>Screenshots use sample data.</sub>
+
+## How it works
+
+```
+ iPhone / Mac ──AirPlay──▶  RoomCast server  ──Snapcast──▶  🔊 Kitchen (Raspberry Pi)
+                          (Raspberry Pi, Linux)          ├─▶  🔊 Office (Windows app)
+                                   ▲                     └─▶  🔊 Bedroom (Android)
+                                   └── control: desktop app or web page
+```
+
+## Server in one command
+
+On a Raspberry Pi, Debian or Ubuntu machine:
+
+```bash
+tar -xzf roomcast-server-*.tar.gz    # from the Releases page
+cd roomcast-server
+sudo ./install.sh
+```
+
+If you already run a customised Snapcast, it can keep it and add only RoomCast. Otherwise it asks for the AirPlay name; either way it asks whether to protect the server with a password, then prints the address of the web page. `sudo ./install.sh --uninstall` removes it and restores your previous Snapcast configuration.
+
+| Server platform | Status |
+|---|---|
+| Debian 13 (x86-64) | ✅ Tested |
+| Raspberry Pi OS, Ubuntu | Same script, not tested yet |
+| macOS (`install-macos.sh`) | 🧪 Experimental, never run on a Mac |
+| Windows via WSL2 (`install-windows-wsl.ps1`) | 🧪 Experimental, not tested |
+
+## Rooms
+
+| Device | How |
+|---|---|
+| **Windows** | RoomCast app: download `RoomCast-Setup.exe` from [Releases](../../releases/latest) and run it |
+| **Raspberry Pi / Linux** | `sudo apt install snapclient` |
+| **Android** | [Snapdroid](https://github.com/snapcast/snapdroid) as the speaker, the RoomCast web page as the remote |
+
+The Windows installer is not code-signed, so SmartScreen may warn you: choose *More info → Run anyway*. During setup the app downloads the official `snapclient` from the Snapcast releases and verifies its checksum.
+
+The app also works with a plain Snapcast server: rooms, volumes and zones are available; power, buffer and AirPlay name need the RoomCast server.
+
+## Security
+
+RoomCast is meant for your **home network**. Do not expose ports 8780, 1704 or 1705 to the internet. The password protects the web page and API over plain HTTP, and the server service runs as root so it can restart Snapcast. Snapcast's audio port has no authentication. For access from outside, use a VPN such as Tailscale or WireGuard.
+
+## Build from source
+
+```bash
+./scripts/release.sh 0.1.0    # .NET 8 SDK and makensis
+```
+
+## Guides
+
+[All guides](docs/en/README.md): [server](docs/en/server.md) · [Windows app](docs/en/app.md) · [rooms](docs/en/rooms.md) · [usage](docs/en/usage.md) · [troubleshooting](docs/en/troubleshooting.md) · [FAQ](docs/en/faq.md) · [API](docs/en/api.md) · [contributing](CONTRIBUTING.md)
+
+## License
+
+[GPL-3.0](LICENSE)

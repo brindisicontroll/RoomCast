@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# RoomCast server per Debian, Ubuntu e Raspberry Pi OS.
+#   sudo ./install.sh              installa o aggiorna
+#   sudo ./install.sh --uninstall  rimuove RoomCast (lascia Snapcast)
+set -euo pipefail
+
+APP=/opt/roomcast
+CONF_DIR=/etc/roomcast
+SNAP=/etc/snapserver.conf
+SRC="$(cd "$(dirname "$0")" && pwd)"
+
+[ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo."; exit 1; }
+command -v apt-get >/dev/null || { echo "Serve una distribuzione con apt (Debian, Ubuntu, Raspberry Pi OS)."; exit 1; }
+
+if [ "${1:-}" = "--uninstall" ]; then
+  systemctl disable --now roomcast 2>/dev/null || true
+  rm -rf "$APP" "$CONF_DIR" /etc/systemd/system/roomcast.service
+  [ -f "$SNAP.before-roomcast" ] && mv "$SNAP.before-roomcast" "$SNAP" && systemctl restart snapserver
+  systemctl daemon-reload
+  echo "RoomCast rimosso."
+  exit 0
+fi
+
+# valori: variabili d'ambiente per installare senza domande
+NAME="${ROOMCAST_NAME:-}"
+MODE="${ROOMCAST_MODE:-}"        # password | open
+PASS="${ROOMCAST_PASSWORD:-}"
+CONFIGURE="${ROOMCAST_SNAPCAST:-}"  # keep | new
+
+# una configurazione Snapcast già personalizzata non va sovrascritta senza chiedere
+if [ -z "$CONFIGURE" ]; then
+  CONFIGURE=new
+  if command -v snapserver >/dev/null && grep -E '^source[[:space:]]*=' "$SNAP" 2>/dev/null | grep -qv 'pipe:///tmp/snapfifo?name=default'; then
+    echo "Ho trovato una configurazione Snapcast già personalizzata."
+    read -rp "La tengo così com'è e aggiungo solo RoomCast? [S/n]: " c
+    [[ "${c:-s}" =~ ^[SsYy] ]] && CONFIGURE=keep
+  fi
+fi
+if [ "$CONFIGURE" = "new" ]; then
+  if [ -z "$NAME" ]; then read -rp "Nome da mostrare in AirPlay [RoomCast]: " NAME; NAME="${NAME:-RoomCast}"; fi
+  [[ "$NAME" =~ ^[A-Za-z0-9\ _.-]{1,30}$ ]] || { echo "Nome non valido."; exit 1; }
+fi
+if [ -z "$MODE" ]; then
+  echo "Chi può comandare il server dalla rete di casa?"
+  echo "  1) solo chi conosce la password (consigliato; Snapdroid fa da cassa ma non da telecomando)"
+  echo "  2) chiunque sia collegato alla rete"
+  read -rp "Scelta [1]: " c; if [ "${c:-1}" = "2" ]; then MODE=open; else MODE=password; fi
+fi
+if [ "$MODE" = "password" ] && [ -z "$PASS" ]; then
+  while true; do
+    read -rsp "Password (almeno 8 caratteri): " PASS; echo
+    [ "${#PASS}" -ge 8 ] || { echo "Troppo corta."; continue; }
+    read -rsp "Ripetila: " AGAIN; echo
+    [ "$PASS" = "$AGAIN" ] && break
+    echo "Le due password non coincidono."
+  done
+fi
+
+if [ "$CONFIGURE" = "new" ]; then
+echo "==> Installo i pacchetti"
+apt-get update -qq
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq snapserver shairport-sync avahi-daemon python3 >/dev/null
+# shairport-sync lo avvia snapserver: il servizio a parte darebbe un doppione
+systemctl disable --now shairport-sync >/dev/null 2>&1 || true
+
+echo "==> Configuro Snapcast"
+[ -f "$SNAP" ] && [ ! -f "$SNAP.before-roomcast" ] && cp "$SNAP" "$SNAP.before-roomcast"
+# Snapcast 0.33+ usa [tcp-control], le versioni precedenti [tcp]
+if grep -q '^\[tcp-control\]' "$SNAP.before-roomcast" 2>/dev/null; then CTL=tcp-control; else CTL=tcp; fi
+if [ "$MODE" = "open" ]; then CTL_BIND=0.0.0.0; else CTL_BIND=127.0.0.1; fi
+cat > "$SNAP" <<CFG
+# generato da RoomCast (originale in $SNAP.before-roomcast)
+[server]
+
+[http]
+bind_to_address = 127.0.0.1
+
+[$CTL]
+bind_to_address = $CTL_BIND
+
+[stream]
+source = airplay:///shairport-sync?name=AirPlay&devicename=$NAME&port=5000
+buffer = 500
+CFG
+else
+  apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 >/dev/null
+fi
+
+echo "==> Installo la pagina web"
+install -d "$APP/web" "$CONF_DIR" /var/lib/roomcast
+install -m 755 "$SRC/roomcast.py" "$APP/roomcast.py"
+install -m 644 "$SRC"/web/* "$APP/web/"
+HASH=""
+[ "$MODE" = "password" ] && HASH="$(printf '%s\n' "$PASS" | python3 "$APP/roomcast.py" hash-password)"
+umask 077
+printf '{"password_hash": "%s"}\n' "$HASH" > "$CONF_DIR/config.json"
+umask 022
+cat > /etc/systemd/system/roomcast.service <<UNIT
+[Unit]
+Description=RoomCast (pagina web e API multi-room)
+After=network-online.target snapserver.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 $APP/roomcast.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable snapserver roomcast >/dev/null 2>&1
+systemctl restart roomcast
+# tenendo la configurazione esistente la musica non si interrompe
+[ "$CONFIGURE" = "new" ] && systemctl restart snapserver
+
+IP="$(hostname -I | awk '{print $1}')"
+echo
+echo "Fatto."
+echo "  Pagina web:  http://$IP:8780"
+[ "$CONFIGURE" = "new" ] && echo "  AirPlay:     scegli «$NAME» dall'iPhone"
+if [ "$CONFIGURE" = "keep" ] && [ "$MODE" = "password" ] && ss -ltnH 'sport = :1705' | grep -qv '127.0.0.1'; then
+  echo "  Attenzione: la porta di controllo Snapcast 1705 resta aperta senza password, come nella tua configurazione."
+fi
+echo "  App e client: trovano il server da soli sulla stessa rete"
+exit 0

@@ -1,0 +1,7 @@
+app/bin/
+app/obj/
+__pycache__/
+*.pyc
+config.json
+PIANO.md
+release/

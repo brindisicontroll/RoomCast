@@ -1,0 +1,48 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <SolidColorBrush x:Key="Bg">#0F1115</SolidColorBrush>
+    <SolidColorBrush x:Key="Rail">#0B0D10</SolidColorBrush>
+    <SolidColorBrush x:Key="Card">#181B21</SolidColorBrush>
+    <SolidColorBrush x:Key="Raised">#22262E</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#2C313B</SolidColorBrush>
+    <SolidColorBrush x:Key="Text">#ECEEF2</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#98A1B0</SolidColorBrush>
+    <SolidColorBrush x:Key="Accent">#E0AC4C</SolidColorBrush>
+    <SolidColorBrush x:Key="Ok">#5DBF93</SolidColorBrush>
+    <Color x:Key="SystemAccentColor">#E0AC4C</Color>
+    <Color x:Key="SystemAccentColorLight1">#EBBC63</Color>
+    <Color x:Key="SystemAccentColorLight2">#F0C97E</Color>
+    <Color x:Key="SystemAccentColorDark1">#C69539</Color>
+    <SolidColorBrush x:Key="SliderTrackFill">#353B46</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackFillPointerOver">#3E4552</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackValueFill">#E0AC4C</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver">#EBBC63</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderThumbBackground">#ECEEF2</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#FFFFFF</SolidColorBrush>
+  </Styles.Resources>
+
+  <Style Selector="Window"><Setter Property="FontFamily" Value="fonts:Inter#Inter" /><Setter Property="FontSize" Value="13.5" /><Setter Property="Foreground" Value="{StaticResource Text}" /></Style>
+  <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="26" /><Setter Property="FontWeight" Value="Bold" /><Setter Property="LetterSpacing" Value="-0.4" /></Style>
+  <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="15" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{StaticResource Muted}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  <Style Selector="Border.card"><Setter Property="Background" Value="{StaticResource Card}" /><Setter Property="CornerRadius" Value="14" /><Setter Property="Padding" Value="18" /></Style>
+
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="Background" Value="{StaticResource Raised}" /><Setter Property="Foreground" Value="{StaticResource Text}" />
+    <Setter Property="CornerRadius" Value="9" /><Setter Property="Padding" Value="16,8" /><Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.primary"><Setter Property="Background" Value="{StaticResource Accent}" /><Setter Property="Foreground" Value="#1B1405" /></Style>
+  <Style Selector="Button.primary /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource Accent}" /><Setter Property="Foreground" Value="#1B1405" /></Style>
+  <Style Selector="Button.icon"><Setter Property="Width" Value="38" /><Setter Property="Height" Value="38" /><Setter Property="Padding" Value="0" /></Style>
+  <Style Selector="Button.nav">
+    <Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{StaticResource Muted}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="HorizontalContentAlignment" Value="Left" /><Setter Property="Padding" Value="14,11" />
+  </Style>
+  <Style Selector="Button.nav.on /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource Raised}" /><Setter Property="Foreground" Value="{StaticResource Text}" /></Style>
+  <Style Selector="Button.nav.on PathIcon"><Setter Property="Foreground" Value="{StaticResource Accent}" /></Style>
+  <Style Selector="Button.chip"><Setter Property="CornerRadius" Value="99" /><Setter Property="Padding" Value="15,7" /></Style>
+  <Style Selector="Button.chip.on /template/ ContentPresenter"><Setter Property="Background" Value="#3A2F17" /><Setter Property="Foreground" Value="{StaticResource Accent}" /></Style>
+  <Style Selector="Slider"><Setter Property="MinWidth" Value="60" /></Style>
+  <Style Selector="Border.key"><Setter Property="Background" Value="{StaticResource Raised}" /><Setter Property="CornerRadius" Value="7" /><Setter Property="Padding" Value="11,5" /></Style>
+</Styles>

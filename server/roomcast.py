@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""RoomCast server: pagina web e API per un multi-room Snapcast + AirPlay.
+
+Solo libreria standard. Configurazione in JSON (vedi CONFIG qui sotto),
+percorso da ROOMCAST_CONFIG (predefinito /etc/roomcast/config.json).
+"""
+import base64
+import hmac
+import json
+import os
+import platform
+import re
+import shutil
+import socket
+import subprocess
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+VERSION = "0.1.0"
+CONFIG = {
+    "bind": "0.0.0.0", "port": 8780,
+    "password_hash": "",                      # vuoto = accesso libero in rete locale
+    "snapcast_host": "127.0.0.1", "snapcast_port": 1705,
+    "snapserver_conf": "/etc/snapserver.conf",
+    "service": "snapserver",                  # unita' systemd o servizio brew
+    "data_dir": "/var/lib/roomcast",
+}
+CONFIG_PATH = Path(os.environ.get("ROOMCAST_CONFIG", "/etc/roomcast/config.json"))
+if CONFIG_PATH.is_file():
+    CONFIG.update(json.loads(CONFIG_PATH.read_text()))
+WEB = Path(__file__).with_name("web")
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/favicon.svg": ("favicon.svg", "image/svg+xml")}
+MAC_OS = platform.system() == "Darwin"
+LOCK = threading.Lock()
+CID = re.compile(r"^[A-Za-z0-9:#_.-]{1,64}$")
+NAME = re.compile(r"^[^<>\"\\\x00-\x1f]{0,40}$")
+STARTED = time.time()
+
+
+def hash_password(pw, salt=None):
+    salt = salt or os.urandom(16)
+    import hashlib
+    return salt.hex() + ":" + hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 200_000).hex()
+
+
+def check_password(pw):
+    salt = bytes.fromhex(CONFIG["password_hash"].split(":")[0])
+    return hmac.compare_digest(hash_password(pw, salt), CONFIG["password_hash"])
+
+
+# ---------- Snapcast (JSON-RPC su TCP) ----------
+def rpc(method, params=None):
+    req = {"id": 1, "jsonrpc": "2.0", "method": method}
+    if params:
+        req["params"] = params
+    with socket.create_connection((CONFIG["snapcast_host"], CONFIG["snapcast_port"]), timeout=3) as s:
+        s.sendall((json.dumps(req) + "\r\n").encode())
+        for line in s.makefile("rb"):
+            data = json.loads(line)
+            if isinstance(data, dict) and data.get("id") == 1:
+                if "error" in data:
+                    raise RuntimeError(data["error"].get("message", "errore Snapcast"))
+                return data["result"]
+    raise RuntimeError("nessuna risposta da Snapcast")
+
+
+_status = {"t": 0, "v": None}
+
+
+def snap(force=False):
+    if force or time.time() - _status["t"] > 0.8 or _status["v"] is None:
+        _status.update(t=time.time(), v=rpc("Server.GetStatus")["server"])
+    return _status["v"]
+
+
+def clients_of(srv):
+    out = []
+    for g in srv.get("groups", []):
+        for c in g.get("clients", []):
+            cfg, host = c.get("config", {}), c.get("host", {})
+            vol = cfg.get("volume", {})
+            out.append({"id": c["id"], "name": cfg.get("name") or host.get("name") or c["id"],
+                        "host": host.get("name"), "os": host.get("os"), "connected": bool(c.get("connected")),
+                        "volume": vol.get("percent", 0), "muted": bool(vol.get("muted")),
+                        "latency": cfg.get("latency", 0)})
+    return sorted(out, key=lambda c: (not c["connected"], c["name"].lower()))
+
+
+def track_of(srv):
+    for st in srv.get("streams", []):
+        m = (st.get("properties") or {}).get("metadata") or {}
+        if st.get("status") != "playing":
+            continue
+        artist = m.get("artist")
+        art = (m.get("artData") or {}).get("data")
+        return {"title": m.get("title"), "album": m.get("album"),
+                "artist": ", ".join(artist) if isinstance(artist, list) else artist,
+                "cover": f"{len(art)}-{abs(hash((m.get('title'), m.get('album')))) % 10**8}" if art else None}
+    return None
+
+
+def cover_bytes():
+    for st in snap().get("streams", []):
+        ad = ((st.get("properties") or {}).get("metadata") or {}).get("artData") or {}
+        if ad.get("data"):
+            kind = "image/png" if ad.get("extension") == "png" else "image/jpeg"
+            return base64.b64decode(ad["data"]), kind
+    return None, None
+
+
+# ---------- nome del server ----------
+def server_name():
+    try:
+        name = (Path(CONFIG["data_dir"]) / "name.txt").read_text().strip()
+    except OSError:
+        name = ""
+    return name or socket.gethostname()
+
+
+# ---------- sistema dei dispositivi ----------
+# snapclient dichiara «Windows 8» anche su 10 e 11: l'app comunica la versione vera.
+def devices_path():
+    return Path(CONFIG["data_dir"]) / "devices.json"
+
+
+def load_devices():
+    try:
+        return json.loads(devices_path().read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def os_name(cid, reported, known):
+    return known.get(cid) or ("Windows" if reported == "Windows 8" else reported)
+
+
+# ---------- servizio e configurazione ----------
+def run(*cmd):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=40)
+        return p.returncode, (p.stdout + p.stderr).strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+
+
+def service_active():
+    if MAC_OS:
+        return "started" in run("brew", "services", "info", CONFIG["service"])[1].lower()
+    return run("systemctl", "is-active", CONFIG["service"])[1] == "active"
+
+
+def service(op):
+    if MAC_OS:
+        return run("brew", "services", op, CONFIG["service"])
+    return run("systemctl", op, CONFIG["service"])
+
+
+def uptime():
+    """Da quanto gira Snapcast (su macOS: da quanto gira RoomCast)."""
+    if not MAC_OS:
+        out = run("systemctl", "show", CONFIG["service"], "-p", "ActiveEnterTimestamp", "--value", "--timestamp=unix")[1]
+        if re.fullmatch(r"@\d+", out):
+            return max(0, int(time.time()) - int(out[1:]))
+    return int(time.time() - STARTED)
+
+
+def read_conf():
+    try:
+        return Path(CONFIG["snapserver_conf"]).read_text()
+    except OSError:
+        return ""
+
+
+def buffer_ms():
+    m = re.search(r"^buffer\s*=\s*(\d+)", read_conf(), re.M)
+    return int(m.group(1)) if m else 1000
+
+
+def airplay_name():
+    m = re.search(r"^source\s*=\s*airplay://.*?[?&]devicename=([^&\n]*)", read_conf(), re.M)
+    return m.group(1).strip() if m else None
+
+
+def write_conf(pattern, replacement):
+    path = Path(CONFIG["snapserver_conf"])
+    text = read_conf()
+    new, n = re.subn(pattern, lambda m: replacement(m), text, count=1, flags=re.M)
+    if not n:
+        raise RuntimeError("impostazione non trovata in snapserver.conf")
+    path.write_text(new)
+    return service("restart")
+
+
+# ---------- gruppi (zone) ----------
+def groups_path():
+    return Path(CONFIG["data_dir"]) / "groups.json"
+
+
+def load_groups():
+    try:
+        return json.loads(groups_path().read_text())
+    except (OSError, ValueError):
+        return []
+
+
+def save_groups(groups):
+    groups_path().parent.mkdir(parents=True, exist_ok=True)
+    groups_path().write_text(json.dumps(groups))
+
+
+def state():
+    out = {"roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
+           "host": server_name(), "running": service_active(), "uptime": uptime(),
+           "clients": [], "track": None, "snapcast": None}
+    try:
+        srv = snap()
+        known, clients = load_devices(), clients_of(srv)
+        for c in clients:
+            c["os"] = os_name(c["id"], c["os"], known)
+        out.update(clients=clients, track=track_of(srv),
+                   snapcast=(srv.get("server", {}).get("snapserver") or {}).get("version"))
+    except (OSError, RuntimeError, ValueError):
+        pass
+    return out
+
+
+def act(b):
+    a = b.get("action")
+    if a in ("volume", "mute", "latency", "rename"):
+        cid = str(b.get("id", ""))
+        cur = next((c for c in clients_of(snap(True)) if c["id"] == cid), None)
+        if not CID.fullmatch(cid) or not cur:
+            raise ValueError("stanza non trovata")
+        if a in ("volume", "mute"):
+            pct = int(b["value"]) if a == "volume" else cur["volume"]
+            muted = bool(b["value"]) if a == "mute" else cur["muted"]
+            if not 0 <= pct <= 100:
+                raise ValueError("volume fuori intervallo")
+            rpc("Client.SetVolume", {"id": cid, "volume": {"percent": pct, "muted": muted}})
+        elif a == "latency":
+            ms = int(b["value"])
+            if not -1000 <= ms <= 1000:
+                raise ValueError("ritardo fuori intervallo")
+            rpc("Client.SetLatency", {"id": cid, "latency": ms})
+        else:
+            name = str(b.get("value", "")).strip()
+            if not NAME.fullmatch(name):
+                raise ValueError("nome non valido")
+            rpc("Client.SetName", {"id": cid, "name": name})
+    elif a == "serverName":
+        name = str(b.get("value", "")).strip()
+        if not NAME.fullmatch(name):
+            raise ValueError("nome non valido")
+        Path(CONFIG["data_dir"]).mkdir(parents=True, exist_ok=True)
+        (Path(CONFIG["data_dir"]) / "name.txt").write_text(name)
+    elif a == "device":
+        cid, name = str(b.get("id", "")), str(b.get("value", "")).strip()
+        if not CID.fullmatch(cid) or not name or not NAME.fullmatch(name) or cid not in [c["id"] for c in clients_of(snap(True))]:
+            raise ValueError("dispositivo non valido")
+        known = load_devices()
+        known[cid] = name
+        devices_path().parent.mkdir(parents=True, exist_ok=True)
+        devices_path().write_text(json.dumps(known))
+    elif a == "service":
+        if b.get("value") not in ("start", "stop", "restart"):
+            raise ValueError("operazione non consentita")
+        rc, out = service(b["value"])
+        if rc:
+            raise RuntimeError(out[-200:])
+    elif a == "buffer":
+        ms = int(b["value"])
+        if not 100 <= ms <= 5000:
+            raise ValueError("buffer fuori intervallo (100-5000)")
+        write_conf(r"^buffer\s*=.*$", lambda m: f"buffer = {ms}")
+    elif a == "airplayName":
+        name = str(b.get("value", "")).strip()
+        if not re.fullmatch(r"[A-Za-z0-9 _.-]{1,30}", name):
+            raise ValueError("nome AirPlay: lettere, numeri, spazio . _ -")
+        write_conf(r"^(source\s*=\s*airplay://.*?[?&]devicename=)[^&\n]*", lambda m: m.group(1) + name)
+    elif a == "groups":
+        groups = [{"name": str(g["name"])[:30], "rooms": [c for c in g["rooms"] if CID.fullmatch(c)]}
+                  for g in b.get("value", [])[:12]]
+        save_groups(groups)
+    else:
+        raise ValueError("azione sconosciuta")
+    _status["t"] = 0
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "RoomCast/" + VERSION
+    fails = {}
+
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, kind="application/json", extra=None):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def host_ok(self):
+        """Difesa dal DNS rebinding: solo indirizzi IP, nomi locali o Tailscale."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        return bool(re.fullmatch(r"[0-9.]+|[0-9a-f:]+|localhost|[a-z0-9-]+(\.local|\.lan|\.home|\.ts\.net)?", host))
+
+    def authorized(self):
+        if not CONFIG["password_hash"]:
+            return True
+        ip = self.client_address[0]
+        n, until = self.fails.get(ip, (0, 0))
+        if time.time() < until:
+            return False
+        pw = self.headers.get("X-RoomCast-Password")
+        if pw is None:
+            return False
+        try:
+            ok = check_password(base64.b64decode(pw).decode())
+        except ValueError:
+            ok = False
+        self.fails[ip] = (0, 0) if ok else (n + 1, time.time() + 30 if n + 1 >= 8 else 0)
+        return ok
+
+    def do_GET(self):
+        if not self.host_ok():
+            return self.send(403, {"error": "host non consentito"})
+        path = urlparse(self.path).path
+        if path in STATIC:
+            name, kind = STATIC[path]
+            return self.send(200, (WEB / name).read_bytes(), kind)
+        if path == "/api/hello":
+            return self.send(200, {"roomcast": VERSION, "host": server_name(), "password": bool(CONFIG["password_hash"])})
+        if not self.authorized():
+            return self.send(401, {"error": "password richiesta"})
+        if path == "/api/state":
+            return self.send(200, state())
+        if path == "/api/cover":
+            try:
+                data, kind = cover_bytes()
+            except (OSError, RuntimeError, ValueError):
+                data = None
+            return self.send(200, data, kind) if data else self.send(404, {"error": "nessuna copertina"})
+        self.send(404, {"error": "non trovato"})
+
+    def do_POST(self):
+        # il Content-Type JSON obbliga il browser al preflight: niente richieste da altri siti
+        if not self.host_ok() or self.headers.get("Content-Type") != "application/json":
+            return self.send(403, {"error": "non consentito"})
+        if not self.authorized():
+            return self.send(401, {"error": "password richiesta"})
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(min(size, 16384)) or b"{}")
+            with LOCK:
+                act(body)
+            self.send(200, {"ok": True})
+        except (ValueError, KeyError, TypeError, RuntimeError, OSError) as e:
+            self.send(400, {"error": str(e)[:200]})
+
+
+def main():
+    server = ThreadingHTTPServer((CONFIG["bind"], int(CONFIG["port"])), Handler)
+    print(f"RoomCast {VERSION} in ascolto su {CONFIG['bind']}:{CONFIG['port']}", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "hash-password":
+        import getpass
+        print(hash_password(sys.stdin.readline().rstrip("\n") if not sys.stdin.isatty() else getpass.getpass()))
+    else:
+        main()

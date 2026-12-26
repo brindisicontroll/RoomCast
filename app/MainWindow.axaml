@@ -1,0 +1,247 @@
+<Window xmlns:local="clr-namespace:RoomCast" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RoomCast.MainWindow" Title="RoomCast" Width="1080" Height="720" MinWidth="900" MinHeight="620"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen" Icon="/Assets/app.ico">
+  <Window.Resources>
+    <StreamGeometry x:Key="I.rooms">M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z</StreamGeometry>
+    <StreamGeometry x:Key="I.server">M3 4h18v7H3z M3 13h18v7H3z M6 6.5v2h2v-2z M6 15.5v2h2v-2z</StreamGeometry>
+    <StreamGeometry x:Key="I.gear">M3 6h10v2H3z M17 6h4v2h-4z M13.5 4h3v6h-3z M3 16h4v2H3z M11 16h10v2H11z M7.5 14h3v6h-3z</StreamGeometry>
+    <StreamGeometry x:Key="I.vol">M11 5 6 9H3v6h3l5 4z M14.5 8.5l1.3-1.3a6.8 6.8 0 0 1 0 9.6l-1.3-1.3a5 5 0 0 0 0-7z M17.5 5.5l1.3-1.3a11 11 0 0 1 0 15.6l-1.3-1.3a9.2 9.2 0 0 0 0-13z</StreamGeometry>
+  </Window.Resources>
+  <Grid ColumnDefinitions="216,*" RowDefinitions="*,Auto">
+    <!-- barra laterale -->
+    <Border Grid.RowSpan="2" Background="{StaticResource Rail}" Padding="12,22">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="10,0,0,26">
+          <Canvas Width="26" Height="26">
+            <Rectangle Canvas.Left="2" Canvas.Top="7" Width="4" Height="13" RadiusX="2" RadiusY="2" Fill="{StaticResource Accent}" />
+            <Rectangle Canvas.Left="11" Canvas.Top="2" Width="4" Height="22" RadiusX="2" RadiusY="2" Fill="{StaticResource Accent}" />
+            <Rectangle Canvas.Left="20" Canvas.Top="8" Width="4" Height="10" RadiusX="2" RadiusY="2" Fill="{StaticResource Accent}" />
+          </Canvas>
+          <TextBlock Text="RoomCast" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="12,0">
+          <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource Muted}" VerticalAlignment="Center" />
+          <TextBlock x:Name="ServerName" Classes="muted" FontSize="12" />
+        </StackPanel>
+        <StackPanel Spacing="3">
+          <Button x:Name="NavHome" Classes="nav"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Width="16" Height="16" Data="{StaticResource I.rooms}" /><TextBlock Text="{DynamicResource S.Home}" /></StackPanel></Button>
+          <Button x:Name="NavServer" Classes="nav"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Width="16" Height="16" Data="{StaticResource I.server}" /><TextBlock Text="{DynamicResource S.Server}" /></StackPanel></Button>
+          <Button x:Name="NavSettings" Classes="nav"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Width="16" Height="16" Data="{StaticResource I.gear}" /><TextBlock Text="{DynamicResource S.Settings}" /></StackPanel></Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- pagine -->
+    <Panel Grid.Column="1">
+      <ScrollViewer x:Name="PageHome">
+        <StackPanel Margin="28,24" Spacing="18">
+          <Border CornerRadius="18" Padding="22">
+            <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#3A2A2E" Offset="0" /><GradientStop Color="#1B1E26" Offset="0.75" /></LinearGradientBrush></Border.Background>
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Width="150" Height="150" CornerRadius="12" ClipToBounds="True" BoxShadow="0 10 30 0 #70000000">
+                <Panel Width="150" Height="150"><PathIcon x:Name="IdleIcon" Width="56" Height="56" Data="{StaticResource I.vol}" Foreground="{StaticResource Muted}" IsVisible="False" /><Canvas x:Name="CoverArt" Width="150" Height="150">
+                  <Canvas.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#2B2050" Offset="0" /><GradientStop Color="#E0764C" Offset="1" /></LinearGradientBrush></Canvas.Background>
+                  <Ellipse Canvas.Left="45" Canvas.Top="54" Width="60" Height="60" Fill="#F6CE7A" />
+                  <Path Data="M0 108 L45 78 L80 106 L112 84 L150 112 L150 150 L0 150 Z" Fill="#241A33" />
+                  <Path Data="M0 132 L60 112 L110 134 L150 122 L150 150 L0 150 Z" Fill="#150F20" />
+                </Canvas><Image x:Name="CoverImage" Stretch="UniformToFill" /></Panel>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center" Spacing="6">
+                <TextBlock x:Name="Source" Classes="muted" />
+                <TextBlock x:Name="TrackTitle" FontSize="34" FontWeight="Bold" LetterSpacing="-0.8" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="TrackArtist" FontSize="16" Foreground="#C9CEDA" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <WrapPanel x:Name="Groups">
+          </WrapPanel>
+
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0">
+            <TextBlock Classes="h2" Text="{DynamicResource S.Master}" VerticalAlignment="Center" />
+            <Slider x:Name="GroupSlider" Tag="group" Grid.Column="1" Margin="18,0" Maximum="100" />
+            <TextBlock x:Name="GroupLabel" Grid.Column="2" Width="44" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </Grid>
+
+          <ItemsControl x:Name="Rooms">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="card" Margin="0,0,12,12" Padding="16,14" Opacity="{Binding Opacity}">
+                  <StackPanel Spacing="4">
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" />
+                      <Button HorizontalAlignment="Left" Padding="0" Background="Transparent" Tag="rename"><TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></Button>
+                    </DockPanel>
+                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Device}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <Slider Tag="room" Maximum="100" Value="{Binding Volume, Mode=OneWay}" IsEnabled="{Binding Connected}" />
+                      <Button Grid.Column="1" Classes="icon" Margin="10,0,0,0" Tag="mute"><PathIcon Width="16" Height="16" Data="{StaticResource I.vol}" Foreground="{Binding MuteBrush}" /></Button>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer x:Name="PageServer">
+        <StackPanel Margin="28,24" Spacing="14">
+          <TextBlock Classes="h1" Text="{DynamicResource S.ServerTitle}" />
+          <TextBlock Classes="muted" Text="{DynamicResource S.ServerSub}" />
+          <Border Classes="card" Margin="0,6,0,0">
+            <StackPanel Spacing="18">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="SrvStart" Classes="primary" Content="{DynamicResource S.TurnOn}" /><Button x:Name="SrvRestart" Content="{DynamicResource S.Restart}" /><Button x:Name="SrvStop" Content="{DynamicResource S.TurnOff}" Foreground="#F07575" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Ellipse x:Name="SrvDot" Width="11" Height="11" Fill="{StaticResource Ok}" VerticalAlignment="Center" />
+                  <TextBlock x:Name="SrvState" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </DockPanel>
+              <UniformGrid Columns="4">
+                <StackPanel Spacing="3"><TextBlock Classes="muted" Text="{DynamicResource S.Uptime}" /><TextBlock Classes="h2" x:Name="SrvUptime" /></StackPanel>
+                <StackPanel Spacing="3"><TextBlock Classes="muted" Text="{DynamicResource S.Clients}" /><TextBlock Classes="h2" x:Name="SrvRooms" /></StackPanel>
+                <StackPanel Spacing="3"><TextBlock Classes="muted" Text="{DynamicResource S.Version}" /><TextBlock Classes="h2" x:Name="SrvVersion" /></StackPanel>
+                <StackPanel Spacing="3"><TextBlock Classes="muted" Text="{DynamicResource S.Address}" /><TextBlock Classes="h2" x:Name="SrvAddress" /></StackPanel>
+              </UniformGrid>
+            </StackPanel>
+          </Border>
+          <StackPanel x:Name="Unmanaged" Spacing="10" IsVisible="False"><TextBlock Classes="muted" Text="{DynamicResource S.Unmanaged}" /><Button x:Name="UpgradeButton" Classes="primary" HorizontalAlignment="Left" Content="{DynamicResource S.Upgrade}" /></StackPanel>
+          <Border x:Name="NameCard" Classes="card"><DockPanel><Button x:Name="NameApply" DockPanel.Dock="Right" Margin="10,0,0,0" Content="{DynamicResource S.Apply}" /><TextBlock DockPanel.Dock="Left" Classes="h2" VerticalAlignment="Center" Margin="0,0,16,0" Text="{DynamicResource S.ServerName}" /><TextBox x:Name="SrvNameBox" MaxLength="40" /></DockPanel></Border>
+          <Grid x:Name="ServerCards" ColumnDefinitions="*,14,*">
+            <Border Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="{DynamicResource S.Buffer}" />
+                <TextBlock Classes="muted" Text="{DynamicResource S.BufferHelp}" />
+                <DockPanel><TextBlock x:Name="BufferLabel" DockPanel.Dock="Right" Width="64" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" /><Slider x:Name="BufferSlider" Minimum="100" Maximum="2000" SmallChange="50" /></DockPanel>
+                <Button x:Name="BufferApply" HorizontalAlignment="Right" Content="{DynamicResource S.Apply}" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Classes="card">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="{DynamicResource S.AirName}" />
+                <TextBox x:Name="AirName" MaxLength="30" />
+                <Button x:Name="AirApply" Classes="primary" HorizontalAlignment="Right" Content="{DynamicResource S.Apply}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="{DynamicResource S.Delay}" />
+              <TextBlock Classes="muted" Text="{DynamicResource S.DelayHelp}" />
+              <ItemsControl x:Name="Delays">
+                <ItemsControl.ItemTemplate><DataTemplate>
+                  <Grid ColumnDefinitions="160,*,70" Margin="0,2">
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    <Slider Grid.Column="1" Tag="delay" Minimum="-200" Maximum="200" Value="{Binding Latency, Mode=OneWay}" />
+                    <TextBlock Grid.Column="2" Text="{Binding DelayLabel}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer x:Name="PageSettings">
+        <StackPanel Margin="28,24" Spacing="14">
+          <TextBlock Classes="h1" Text="{DynamicResource S.Settings}" />
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="h2" Text="{DynamicResource S.General}" />
+              <DockPanel><ToggleSwitch x:Name="SetAutostart" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Autostart}" VerticalAlignment="Center" /></DockPanel>
+              <DockPanel><ToggleSwitch x:Name="SetCloseTray" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.CloseTray}" VerticalAlignment="Center" /></DockPanel>
+              <DockPanel><ToggleSwitch x:Name="SetNotify" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.Notify}" VerticalAlignment="Center" /></DockPanel>
+              <DockPanel><ComboBox x:Name="LangBox" DockPanel.Dock="Right" Width="160"><ComboBoxItem Content="Italiano" /><ComboBoxItem Content="English" /></ComboBox><TextBlock Text="{DynamicResource S.Lang}" VerticalAlignment="Center" /></DockPanel>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="{DynamicResource S.Shortcuts}" />
+              <TextBlock Classes="muted" Text="{DynamicResource S.ShortcutsHelp}" />
+              <DockPanel><Border DockPanel.Dock="Right" Classes="key"><TextBlock Text="Ctrl + Alt + ↑" /></Border><TextBlock Text="{DynamicResource S.VolUp}" VerticalAlignment="Center" /></DockPanel>
+              <DockPanel><Border DockPanel.Dock="Right" Classes="key"><TextBlock Text="Ctrl + Alt + ↓" /></Border><TextBlock Text="{DynamicResource S.VolDown}" VerticalAlignment="Center" /></DockPanel>
+              <DockPanel><Border DockPanel.Dock="Right" Classes="key"><TextBlock Text="Ctrl + Alt + M" /></Border><TextBlock Text="{DynamicResource S.MuteKey}" VerticalAlignment="Center" /></DockPanel>
+              <DockPanel><Border DockPanel.Dock="Right" Classes="key"><TextBlock Text="Ctrl + Alt + R" /></Border><TextBlock Text="{DynamicResource S.ShowKey}" VerticalAlignment="Center" /></DockPanel>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <DockPanel>
+              <Button x:Name="UpdateButton" DockPanel.Dock="Right" Content="{DynamicResource S.Check}" />
+              <StackPanel><TextBlock Classes="h2" Text="{DynamicResource S.Updates}" /><TextBlock x:Name="UpdateText" Classes="muted" /></StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="card">
+            <DockPanel>
+              <Button x:Name="ChangeServer" DockPanel.Dock="Right" Content="{DynamicResource S.ChangeServer}" />
+              <StackPanel><TextBlock Classes="h2" Text="{DynamicResource S.Server}" /><TextBlock x:Name="SettingsServer" Classes="muted" /></StackPanel>
+            </DockPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+
+    <!-- barra di questo PC -->
+    <Border x:Name="Bar" Grid.Row="1" Grid.Column="1" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="28,14">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel VerticalAlignment="Center" Width="150">
+          <TextBlock Classes="h2" Text="{DynamicResource S.ThisPc}" />
+          <TextBlock x:Name="PcName" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" Margin="10,0,24,0">
+          <Button x:Name="PcMute" Classes="icon"><PathIcon x:Name="PcMuteIcon" Width="16" Height="16" Data="{StaticResource I.vol}" /></Button>
+          <Slider x:Name="PcSlider" Tag="pc" Grid.Column="1" Margin="12,0" Maximum="100" />
+          <TextBlock x:Name="PcLabel" Grid.Column="2" Width="44" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </Grid>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <ComboBox x:Name="OutputBox" Width="200" VerticalAlignment="Center" />
+          <Button x:Name="AudioButton" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border x:Name="Message" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Background="{StaticResource Raised}" CornerRadius="10" Padding="16,10" IsVisible="False"><TextBlock x:Name="MessageText" MaxWidth="460" TextWrapping="Wrap" /></Border>
+
+    <!-- primo avvio -->
+    <Border x:Name="PageWelcome" Grid.ColumnSpan="2" Grid.RowSpan="2" Background="{StaticResource Bg}">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="460" Spacing="14">
+        <Panel Width="170" Height="170" HorizontalAlignment="Center">
+          <local:Radar x:Name="Radar" />
+          <PathIcon Width="28" Height="28" Data="{StaticResource I.vol}" Foreground="#1B1405" />
+        </Panel>
+        <TextBlock x:Name="WelcomeTitle" Classes="h1" Text="{DynamicResource S.Welcome}" HorizontalAlignment="Center" Margin="0,36,0,0" />
+        <TextBlock Classes="muted" Text="{DynamicResource S.WelcomeSub}" TextAlignment="Center" />
+        <StackPanel x:Name="FoundList" Spacing="8" Margin="0,12,0,0" />
+        <Border x:Name="PasswordCard" Classes="card" IsVisible="False">
+          <StackPanel Spacing="10"><TextBlock Classes="h2" Text="{DynamicResource S.Password}" />
+            <DockPanel><Button x:Name="PasswordOk" DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Content="{DynamicResource S.Connect}" /><TextBox x:Name="PasswordBox" PasswordChar="●" /></DockPanel>
+            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource S.PasswordSaved}" />
+          </StackPanel>
+        </Border>
+        <Button x:Name="BackButton" HorizontalAlignment="Center" Content="{DynamicResource S.Cancel}" IsVisible="False" />
+        <Button x:Name="ManualToggle" HorizontalAlignment="Center" Background="Transparent" Foreground="{StaticResource Muted}" Content="{DynamicResource S.Manual}" />
+        <DockPanel x:Name="ManualRow" IsVisible="False"><Button x:Name="ManualOk" DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Content="{DynamicResource S.Connect}" /><TextBox x:Name="ManualBox" Watermark="192.168.1.10" /></DockPanel>
+      </StackPanel>
+    </Border>
+    <Border x:Name="Dialog" Grid.ColumnSpan="2" Grid.RowSpan="2" Background="#B3000000" IsVisible="False">
+      <Border Classes="card" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel Spacing="12">
+          <TextBlock x:Name="DialogTitle" Classes="h2" />
+          <TextBlock x:Name="DialogText" Classes="muted" />
+          <TextBox x:Name="DialogInput" MaxLength="30" />
+          <ScrollViewer MaxHeight="240"><StackPanel x:Name="DialogChecks" /></ScrollViewer>
+          <DockPanel>
+            <Button x:Name="DialogDelete" DockPanel.Dock="Left" Content="{DynamicResource S.Delete}" Foreground="#F07575" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button x:Name="DialogCancel" Content="{DynamicResource S.Cancel}" />
+              <Button x:Name="DialogOk" Classes="primary" />
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>
