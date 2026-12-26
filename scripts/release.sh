@@ -35,6 +35,7 @@ done
 
 s="$TMP/server/roomcast-server"; mkdir -p "$s"
 cp -r "$ROOT/server/." "$s/"
+sed -i "s|^VERSION = \"0.0.0-dev\".*|VERSION = \"$V\"|; s|^REPOSITORY = \"\".*|REPOSITORY = \"$REPO\"|" "$s/roomcast.py"
 cp "$ROOT/LICENSE" "$s/"
 rm -rf "$s/__pycache__"
 chmod +x "$s"/*.sh

@@ -14,7 +14,7 @@ namespace RoomCast;
 [SupportedOSPlatform("windows")]
 class SetupWindow : Window
 {
-    public SetupWindow(IClassicDesktopStyleApplicationLifetime life, bool uninstall)
+    public SetupWindow(IClassicDesktopStyleApplicationLifetime life, bool uninstall, bool automatic = false)
     {
         var it = App.Lang == "it";
         string L(string a, string b) => it ? a : b;
@@ -59,6 +59,8 @@ class SetupWindow : Window
         var options = new StackPanel { Spacing = 4, IsVisible = !uninstall, Children = { desktop, auto, old } };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { cancel, go } };
         DockPanel.SetDock(buttons, Dock.Bottom);
+        // aggiornamento chiesto dall'app: parte da solo, con le scelte di prima
+        if (automatic) Opened += (_, _) => go.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Content = new DockPanel { Margin = new Thickness(28), Children = { buttons, new StackPanel { Spacing = 12, Children = { title, sub, options, note } } } };
     }
 }

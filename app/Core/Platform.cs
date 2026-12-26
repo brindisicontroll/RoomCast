@@ -172,6 +172,11 @@ public static class Hotkeys
     }
 }
 
+/// <summary>Dal meno al più importante.</summary>
+public enum Level { Feature, Fix, Hotfix, Breaking }
+
+public record Release(string Version, Level Level, string Notes, string Setup, string Sums);
+
 public static class Updater
 {
     /// <summary>"utente/repository" su GitHub, inserito dalla build di rilascio (-p:RepoSlug=...).</summary>
@@ -179,24 +184,54 @@ public static class Updater
         .FirstOrDefault(a => a.Key == "Repository")?.Value ?? "";
     public static string Current => typeof(Updater).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    public static async Task<(Version version, string url)?> Check()
+    static HttpClient Client(int seconds)
     {
-        if (Repository.Length == 0) return null;
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(seconds) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("RoomCast");
-        var release = JsonNode.Parse(await http.GetStringAsync($"https://api.github.com/repos/{Repository}/releases/latest"));
-        if (!Version.TryParse(release?["tag_name"]?.ToString().TrimStart('v'), out var v) || v <= Version.Parse(Current)) return null;
-        var asset = release["assets"]?.AsArray().FirstOrDefault(a => a?["name"]?.ToString() == "RoomCast-Setup.exe");
-        return asset == null ? null : (v, asset["browser_download_url"].ToString());
+        return http;
     }
 
-    public static async Task Apply(string url)
+    public static async Task<Release> Check()
     {
-        if (!url.StartsWith($"https://github.com/{Repository}/releases/download/", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("indirizzo di aggiornamento non valido");
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        var file = Path.Combine(Path.GetTempPath(), "RoomCast-Setup.exe");
-        await File.WriteAllBytesAsync(file, await http.GetByteArrayAsync(url));
-        Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+        if (Repository.Length == 0) return null;
+        using var http = Client(15);
+        return Pick(await http.GetStringAsync($"https://api.github.com/repos/{Repository}/releases?per_page=30"), Version.Parse(Current));
+    }
+
+    /// <summary>La versione più nuova; il livello è il più alto tra tutte quelle saltate.</summary>
+    public static Release Pick(string json, Version current)
+    {
+        var newer = JsonNode.Parse(json).AsArray()
+            .Where(r => !(bool)r["draft"] && !(bool)r["prerelease"])
+            .Select(r => (release: r, version: Version.TryParse(r["tag_name"]?.ToString().TrimStart('v'), out var v) ? v : null))
+            .Where(x => x.version != null && x.version > current)
+            .OrderByDescending(x => x.version).ToList();
+        if (newer.Count == 0) return null;
+        static Level Of(JsonNode r)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(r["body"]?.ToString() ?? "", @"roomcast:level=(\w+)");
+            return m.Success && Enum.TryParse<Level>(m.Groups[1].Value, true, out var level) && Enum.IsDefined(level) ? level : Level.Fix;
+        }
+        var latest = newer[0].release;
+        string Asset(string name) => latest["assets"]?.AsArray().FirstOrDefault(a => a?["name"]?.ToString() == name)?["browser_download_url"]?.ToString();
+        var notes = System.Text.RegularExpressions.Regex.Replace(latest["body"]?.ToString() ?? "", "<!--.*?-->", "", System.Text.RegularExpressions.RegexOptions.Singleline).Trim();
+        return new Release(newer[0].version.ToString(3), newer.Max(x => Of(x.release)), notes, Asset("RoomCast-Setup.exe"), Asset("SHA256SUMS.txt"));
+    }
+
+    /// <summary>Scarica l'installer, controlla l'impronta e lo avvia in modalità aggiornamento.</summary>
+    public static async Task Apply(Release release)
+    {
+        var prefix = $"https://github.com/{Repository}/releases/download/";
+        if (release.Setup?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) != true || release.Sums?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) != true)
+            throw new InvalidOperationException("rilascio incompleto");
+        using var http = Client(900);
+        var data = await http.GetByteArrayAsync(release.Setup);
+        var sums = await http.GetStringAsync(release.Sums);
+        var hash = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant();
+        if (!sums.Split('\n').Any(l => l.StartsWith(hash) && l.TrimEnd().EndsWith("RoomCast-Setup.exe")))
+            throw new IOException("il file scaricato non è valido");
+        var file = Path.Combine(Path.GetTempPath(), $"RoomCast-Setup-{release.Version}.exe");
+        await File.WriteAllBytesAsync(file, data);
+        Process.Start(new ProcessStartInfo(file, "/UPDATE") { UseShellExecute = true });
     }
 }

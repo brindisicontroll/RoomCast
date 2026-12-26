@@ -3,6 +3,8 @@
 ; makensis -DVERSION=0.1.0 -DSOURCE=<cartella publish> -DOUTFILE=<exe> roomcast.nsi
 Unicode true
 
+!include "FileFunc.nsh"
+
 Name "RoomCast"
 OutFile "${OUTFILE}"
 Icon "app.ico"
@@ -24,7 +26,11 @@ Section
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\app"
   File /r "${SOURCE}\*.*"
-  ExecWait '"$PLUGINSDIR\app\RoomCast.exe" --setup'
+  StrCpy $2 ""
+  ${GetParameters} $0
+  StrCmp $0 "/UPDATE" 0 +2
+  StrCpy $2 " --update"
+  ExecWait '"$PLUGINSDIR\app\RoomCast.exe" --setup$2'
   SetOutPath "$TEMP"
   done:
 SectionEnd

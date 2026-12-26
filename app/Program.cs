@@ -38,7 +38,7 @@ static class Program
 
         if (OperatingSystem.IsWindows())
         {
-            if (arguments.Contains("--setup")) { new SetupWindow(life, false).Show(); return; }
+            if (arguments.Contains("--setup")) { new SetupWindow(life, false, arguments.Contains("--update")).Show(); return; }
             if (arguments.Contains("--uninstall")) { new SetupWindow(life, true).Show(); return; }
         }
 
@@ -79,7 +79,7 @@ static class Program
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         App.SetLanguage(lang);
-        foreach (var page in new[] { "home", "server", "settings", "welcome" })
+        foreach (var page in new[] { "home", "server", "settings", "welcome", "update" })
         {
             var settings = new Settings { Language = lang, Playing = false, Server = server ?? "raspberrypi.local" };
             IBackend backend = server == null ? new DemoBackend() : new SnapcastBackend(server, settings);
@@ -88,8 +88,9 @@ static class Program
             w.Show();
             var task = w.Refresh();
             for (var i = 0; i < 400 && !task.IsCompleted; i++) { Dispatcher.UIThread.RunJobs(); Thread.Sleep(10); }
-            w.Go(page);
+            w.Go(page == "update" ? "home" : page);
             if (server == null) w.ShowDemoAudio();
+            if (page == "update") w.ShowDemoUpdate();
             if (page == "welcome") w.ShowDemoFound();
             Dispatcher.UIThread.RunJobs();
             w.CaptureRenderedFrame().Save(Path.Combine(dir, $"{page}-{lang}.png"));

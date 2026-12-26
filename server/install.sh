@@ -21,6 +21,16 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
+if [ "${1:-}" = "--update" ]; then
+  # aggiorna solo il programma: password, configurazione e Snapcast restano com'erano
+  [ -d "$APP" ] || { echo "RoomCast non è installato."; exit 1; }
+  install -m 755 "$SRC/roomcast.py" "$APP/roomcast.py"
+  install -m 644 "$SRC"/web/* "$APP/web/"
+  systemctl restart roomcast
+  echo "RoomCast aggiornato."
+  exit 0
+fi
+
 # valori: variabili d'ambiente per installare senza domande
 NAME="${ROOMCAST_NAME:-}"
 MODE="${ROOMCAST_MODE:-}"        # password | open

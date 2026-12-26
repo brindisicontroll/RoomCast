@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Aggiornamenti dalle app: Windows e Android scaricano e installano la nuova versione da GitHub, con controllo dell'impronta del file. Il server si aggiorna con un pulsante dal telecomando web o dall'app.
+  *Updates from within the apps: Windows and Android download and install new releases from GitHub after verifying their checksum; the server updates with one button.*
+- Quattro livelli: **breaking** e **hotfix** sono obbligatori, **bug fix** e **novità** si possono rimandare.
+  *Four levels: breaking and hotfix are mandatory, bug fix and feature updates can be postponed.*
+
 ## 0.2.0
 - RoomCast app for Android: server discovery, remote, phone as a speaker
 - One-command RoomCast rooms for Raspberry Pi and Linux

@@ -5,7 +5,9 @@ Solo libreria standard. Configurazione in JSON (vedi CONFIG qui sotto),
 percorso da ROOMCAST_CONFIG (predefinito /etc/roomcast/config.json).
 """
 import base64
+import hashlib
 import hmac
+import io
 import json
 import os
 import platform
@@ -13,13 +15,16 @@ import re
 import shutil
 import socket
 import subprocess
+import tarfile
 import threading
 import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "0.2.0"
+VERSION = "0.0.0-dev"   # scritta da scripts/release.sh
+REPOSITORY = ""           # "utente/repository", scritta da scripts/release.sh
 CONFIG = {
     "bind": "0.0.0.0", "port": 8780,
     "password_hash": "",                      # vuoto = accesso libero in rete locale
@@ -27,6 +32,9 @@ CONFIG = {
     "snapserver_conf": "/etc/snapserver.conf",
     "service": "snapserver",                  # unita' systemd o servizio brew
     "data_dir": "/var/lib/roomcast",
+    "update_repo": "",                        # vuoto = quello del rilascio
+    "update_api": "https://api.github.com",
+    "update_download": "https://github.com",
 }
 CONFIG_PATH = Path(os.environ.get("ROOMCAST_CONFIG", "/etc/roomcast/config.json"))
 if CONFIG_PATH.is_file():
@@ -211,6 +219,76 @@ def save_groups(groups):
     groups_path().write_text(json.dumps(groups))
 
 
+# ---------- aggiornamenti ----------
+LEVELS = ["feature", "fix", "hotfix", "breaking"]   # dal meno al più importante
+_updates = {"t": 0, "v": None}
+
+
+def version_tuple(v):
+    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)", v or "")
+    return tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
+
+
+def fetch(url, limit=80_000_000):
+    req = urllib.request.Request(url, headers={"User-Agent": "RoomCast"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read(limit)
+
+
+def update_info(force=False):
+    """Versioni pubblicate più nuove di questa; il livello è il più alto tra quelle saltate."""
+    repo = CONFIG["update_repo"] or REPOSITORY
+    if not repo:
+        return None
+    if not force and time.time() - _updates["t"] < 3600:
+        return _updates["v"]
+    releases = json.loads(fetch(f"{CONFIG['update_api']}/repos/{repo}/releases?per_page=30", 4_000_000))
+    newer = sorted((r for r in releases if not r.get("draft") and not r.get("prerelease")
+                    and version_tuple(r["tag_name"]) > version_tuple(VERSION)),
+                   key=lambda r: version_tuple(r["tag_name"]), reverse=True)
+    info = None
+    if newer:
+        def level(r):
+            m = re.search(r"roomcast:level=(\w+)", r.get("body") or "")
+            return m.group(1) if m and m.group(1) in LEVELS else "fix"
+        info = {"version": newer[0]["tag_name"].lstrip("v"), "level": max(map(level, newer), key=LEVELS.index),
+                "notes": re.sub(r"<!--.*?-->", "", newer[0].get("body") or "", flags=re.S).strip()[:4000],
+                "assets": {a["name"]: a["browser_download_url"] for a in newer[0].get("assets", [])}}
+    _updates.update(t=time.time(), v=info)
+    return info
+
+
+def apply_update():
+    if MAC_OS:
+        raise RuntimeError("su macOS aggiorna rilanciando install-macos.sh")
+    info = update_info(True)
+    if not info:
+        raise RuntimeError("nessun aggiornamento disponibile")
+    repo = CONFIG["update_repo"] or REPOSITORY
+    name = f"roomcast-server-{info['version']}.tar.gz"
+    prefix = f"{CONFIG['update_download']}/{repo}/releases/download/"
+    urls = [info["assets"].get(name, ""), info["assets"].get("SHA256SUMS.txt", "")]
+    if not all(u.startswith(prefix) for u in urls):
+        raise RuntimeError("rilascio incompleto")
+    data = fetch(urls[0])
+    sums = dict(reversed(line.split()) for line in fetch(urls[1], 100_000).decode().splitlines() if line.strip())
+    if sums.get(name) != hashlib.sha256(data).hexdigest():
+        raise RuntimeError("file scaricato non valido")
+    dest = Path(CONFIG["data_dir"]) / "update"
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        for member in tar.getmembers():
+            parts = Path(member.name).parts
+            if not (member.isfile() or member.isdir()) or member.name.startswith("/") or ".." in parts:
+                raise RuntimeError("archivio non valido")
+        tar.extractall(dest)
+    # in un'unità a parte: l'installazione riavvia questo stesso servizio
+    rc, out = run("systemd-run", "--collect", "--unit=roomcast-update", "bash", str(dest / "roomcast-server" / "install.sh"), "--update")
+    if rc:
+        raise RuntimeError(out[-200:])
+
+
 def state():
     out = {"roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
            "host": server_name(), "running": service_active(), "uptime": uptime(),
@@ -256,6 +334,8 @@ def act(b):
             raise ValueError("nome non valido")
         Path(CONFIG["data_dir"]).mkdir(parents=True, exist_ok=True)
         (Path(CONFIG["data_dir"]) / "name.txt").write_text(name)
+    elif a == "update":
+        apply_update()
     elif a == "device":
         cid, name = str(b.get("id", "")), str(b.get("value", "")).strip()
         if not CID.fullmatch(cid) or not name or not NAME.fullmatch(name) or cid not in [c["id"] for c in clients_of(snap(True))]:
@@ -348,6 +428,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(401, {"error": "password richiesta"})
         if path == "/api/state":
             return self.send(200, state())
+        if path == "/api/update":
+            try:
+                info = update_info("check=1" in self.path)
+            except (OSError, ValueError, KeyError):
+                info = None
+            return self.send(200, {"current": VERSION, "update": info and {k: info[k] for k in ("version", "level", "notes")}})
         if path == "/api/cover":
             try:
                 data, kind = cover_bytes()

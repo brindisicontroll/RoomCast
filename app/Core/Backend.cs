@@ -56,6 +56,15 @@ public class RoomCastBackend : IBackend
             throw new IOException(JsonNode.Parse(await r.Content.ReadAsStringAsync())?["error"]?.ToString() ?? r.ReasonPhrase);
     }
 
+    /// <summary>Aggiornamento disponibile per il server (versione, livello) oppure null.</summary>
+    public async Task<(string version, string level)?> ServerUpdate()
+    {
+        using var r = await http.GetAsync("/api/update");
+        if (!r.IsSuccessStatusCode) return null;
+        var u = JsonNode.Parse(await r.Content.ReadAsStringAsync())?["update"];
+        return u == null ? null : (u["version"].ToString(), u["level"].ToString());
+    }
+
     public async Task<byte[]> Cover()
     {
         using var r = await http.GetAsync("/api/cover");

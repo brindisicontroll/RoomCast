@@ -12,4 +12,13 @@
     <string name="snapcast_only">This is a plain Snapcast server: the phone works as a speaker. Install RoomCast on it to get the remote.</string>
     <string name="channel">Audio playback</string>
     <string name="retry">Search again</string>
+    <string name="update">Update</string>
+    <string name="later">Later</string>
+    <string name="downloading">Downloading the update…</string>
+    <string name="update_failed">Update failed</string>
+    <string name="allow_install">Allow RoomCast to install its updates, then try again</string>
+    <string name="level_breaking">Required update</string>
+    <string name="level_hotfix">Urgent fix</string>
+    <string name="level_fix">Bug fixes</string>
+    <string name="level_feature">New features</string>
 </resources>

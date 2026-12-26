@@ -189,6 +189,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         label(PlayerService.running);
+        // anche al ritorno nell'app: un aggiornamento obbligatorio ricompare finché non è installato
+        Updater.check(this);
     }
 
     @Override

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -31,7 +32,9 @@ public partial class MainWindow : Window
     RoomVm mine;
     Slider active;
     bool refreshing, quitting, loadingDevices, starting, audioError;
-    string page = "home", coverKey, trackKey, groupsKey, updateUrl;
+    string page = "home", coverKey, trackKey, groupsKey;
+    Release update;
+    DateTime nextCheck = DateTime.MinValue;
     string seenAirName, seenName, reportedOs;
     int seenBuffer;
     static readonly string RealOs = !OperatingSystem.IsWindows() ? null : Environment.OSVersion.Version.Build >= 22000 ? "Windows 11" : "Windows 10";
@@ -81,9 +84,13 @@ public partial class MainWindow : Window
         F<Button>("ChangeServer").Click += async (_, _) => await Search();
         F<Button>("UpgradeButton").Click += async (_, _) => await Upgrade(true);
         F<Button>("BackButton").Click += (_, _) => Go("home");
-        F<Button>("UpdateButton").Click += async (_, _) => await CheckUpdate(true);
+        F<Button>("UpdateButton").Click += async (_, _) => { if (update != null) ShowUpdate(); else await CheckUpdate(true); };
+        F<Button>("UpdateBadge").Click += (_, _) => ShowUpdate();
+        F<Button>("UpdateLater").Click += (_, _) => F<Border>("UpdateOverlay").IsVisible = false;
+        F<Button>("UpdateNow").Click += async (_, _) => await InstallUpdate();
+        F<Button>("SrvUpdateButton").Click += (_, _) => Confirm(() => { F<Border>("SrvUpdateCard").IsVisible = false; Do("update", null, null); });
         SetupSettings();
-        timer.Tick += async (_, _) => { await Watch(); await Refresh(); };
+        timer.Tick += async (_, _) => { await Watch(); await Refresh(); if (DateTime.Now >= nextCheck) await CheckUpdate(false); };
         Closing += (_, e) => { if (!quitting && settings.CloseToTray && e.CloseReason == WindowCloseReason.WindowClosing) { e.Cancel = true; Hide(); } else if (!quitting) Quit(); };
         ShowAudio();
         Go("home");
@@ -100,7 +107,6 @@ public partial class MainWindow : Window
         await Refresh();
         await audio;
         await Upgrade(false);
-        await CheckUpdate(false);
     }
 
     void Connect() => backend = settings.Managed
@@ -609,20 +615,73 @@ public partial class MainWindow : Window
         ShowUpdateText();
     }
 
-    void ShowUpdateText() => F<TextBlock>("UpdateText").Text = string.Format(T(Updater.Repository.Length == 0 ? "NoRepo" : "Current"), Updater.Current);
+    void ShowUpdateText()
+    {
+        F<TextBlock>("UpdateText").Text = Updater.Repository.Length == 0 ? string.Format(T("NoRepo"), Updater.Current)
+            : update != null ? string.Format(T("NewVersion"), update.Version) + " · " + T("Level" + update.Level) : string.Format(T("Current"), Updater.Current);
+        F<Button>("UpdateButton").Content = update != null ? T("Details") : T("Check");
+        var badge = F<Button>("UpdateBadge");
+        badge.IsVisible = update != null;
+        if (update != null) badge.Content = T("Level" + update.Level) + " " + update.Version;
+    }
 
     async Task CheckUpdate(bool asked)
     {
+        nextCheck = DateTime.Now.AddHours(6);
         try
         {
-            if (asked && updateUrl != null) { await Updater.Apply(updateUrl); return; }
-            var u = await Updater.Check();
-            if (u == null) { ShowUpdateText(); return; }
-            updateUrl = u.Value.url;
-            F<TextBlock>("UpdateText").Text = string.Format(T("NewVersion"), u.Value.version);
-            F<Button>("UpdateButton").Content = T("InstallUpdate");
+            if (backend is RoomCastBackend rc)
+            {
+                var server = await rc.ServerUpdate();
+                F<Border>("SrvUpdateCard").IsVisible = server != null;
+                if (server is { } u) F<TextBlock>("SrvUpdateText").Text = string.Format(T("ServerNewVersion"), u.version);
+            }
+        }
+        catch (Exception) { /* il server può essere spento: si riprova al prossimo giro */ }
+        try
+        {
+            var found = await Updater.Check();
+            var first = found != null && found.Version != update?.Version;
+            update = found;
+            ShowUpdateText();
+            // ogni versione nuova si presenta con un popup; quelli obbligatori portano anche la finestra in primo piano
+            if (update != null && (first || Mandatory)) { ShowUpdate(); if (Mandatory) ShowUp(); }
         }
         catch (Exception x) { if (asked) Say(x.Message); }
+    }
+
+    bool Mandatory => update is { Level: >= Level.Hotfix };
+
+    public void ShowUpdate()
+    {
+        if (update == null) return;
+        F<TextBlock>("UpdateTagText").Text = T("Level" + update.Level).ToUpperInvariant();
+        F<Border>("UpdateTag").Background = Brush.Parse(update.Level switch { Level.Breaking => "#F07575", Level.Hotfix => "#F2955A", Level.Fix => "#E0AC4C", _ => "#5DBF93" });
+        F<TextBlock>("UpdateTitle").Text = Mandatory ? string.Format(T("Required"), update.Version) : string.Format(T("NewVersion"), update.Version);
+        F<TextBlock>("UpdateNotes").Text = update.Notes;
+        F<Button>("UpdateLater").IsVisible = !Mandatory;
+        F<Button>("UpdateNow").IsEnabled = true;
+        F<Border>("UpdateOverlay").IsVisible = true;
+    }
+
+    /// <summary>Solo per le schermate.</summary>
+    public void ShowDemoUpdate()
+    {
+        update = new Release("0.4.0", Level.Feature, T("DemoNotes"), null, null);
+        ShowUpdateText();
+        ShowUpdate();
+    }
+
+    async Task InstallUpdate()
+    {
+        F<Button>("UpdateNow").IsEnabled = false;
+        F<TextBlock>("UpdateNotes").Text = T("Downloading");
+        try
+        {
+            if (OperatingSystem.IsWindows()) await Updater.Apply(update);
+            else Process.Start(new ProcessStartInfo($"https://github.com/{Updater.Repository}/releases/latest") { UseShellExecute = true });
+        }
+        catch (Exception x) { F<TextBlock>("UpdateNotes").Text = x.Message; F<Button>("UpdateNow").IsEnabled = true; }
     }
 
     public void Go(string name)

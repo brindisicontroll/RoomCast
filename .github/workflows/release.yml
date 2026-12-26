@@ -2,33 +2,67 @@ name: release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, e.g. 0.3.0
+        required: true
+      level:
+        description: Update level
+        type: choice
+        options: [feature, fix, hotfix, breaking]
+        default: fix
+      notes_it:
+        description: Note (italiano)
+      notes_en:
+        description: Notes (English)
+      prerelease:
+        description: Beta (apps ignore it until promoted)
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      # i testi scritti a mano passano da variabili, mai incollati dentro i comandi
+      INPUT_VERSION: ${{ inputs.version }}
+      LEVEL: ${{ inputs.level || 'fix' }}
+      NOTES_IT: ${{ inputs.notes_it }}
+      NOTES_EN: ${{ inputs.notes_en }}
+      PRERELEASE: ${{ inputs.prerelease }}
     steps:
       - uses: actions/checkout@v4
+      - name: Version
+        run: |
+          V="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versione non valida: $V"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Installer compiler
-        run: sudo apt-get update && sudo apt-get install -y nsis
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+      - name: Installer compiler
+        run: sudo apt-get update && sudo apt-get install -y nsis
       - name: Build packages
-        run: bash scripts/release.sh "${GITHUB_REF_NAME#v}" "$GITHUB_REPOSITORY"
+        run: bash scripts/release.sh "$V" "$GITHUB_REPOSITORY"
       - name: Android app
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
-          ANDROID_KEYSTORE="$RUNNER_TEMP/release.p12" android/build.sh "${GITHUB_REF_NAME#v}" release/RoomCast.apk
+          ANDROID_KEYSTORE="$RUNNER_TEMP/release.p12" ROOMCAST_REPO="$GITHUB_REPOSITORY" android/build.sh "$V" release/RoomCast.apk
           (cd release && sha256sum -- $(ls | grep -v SHA256SUMS) > SHA256SUMS.txt)
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --title "RoomCast ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md
+        run: |
+          flags=()
+          [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+          bash scripts/notes.sh > "$RUNNER_TEMP/notes.md"
+          gh release create "v$V" release/* --target "$GITHUB_SHA" --title "RoomCast $V" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"

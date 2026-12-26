@@ -12,4 +12,13 @@
     <string name="snapcast_only">Questo è un server Snapcast senza RoomCast: il telefono fa da cassa. Installa RoomCast sul server per avere il telecomando.</string>
     <string name="channel">Riproduzione audio</string>
     <string name="retry">Cerca di nuovo</string>
+    <string name="update">Aggiorna</string>
+    <string name="later">Più tardi</string>
+    <string name="downloading">Scarico l\'aggiornamento…</string>
+    <string name="update_failed">Aggiornamento non riuscito</string>
+    <string name="allow_install">Consenti a RoomCast di installare i suoi aggiornamenti, poi riprova</string>
+    <string name="level_breaking">Aggiornamento obbligatorio</string>
+    <string name="level_hotfix">Correzione urgente</string>
+    <string name="level_fix">Correzioni</string>
+    <string name="level_feature">Novità</string>
 </resources>

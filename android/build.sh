@@ -19,6 +19,8 @@ unzip -q "$T/engine.apk" 'lib/*/libsnapclient.so' -d "$T/root"
 IFS=. read -r major minor patch <<< "$V"
 CODE=$((major * 10000 + minor * 100 + patch))
 mkdir -p "$T/gen" "$T/classes" "$T/dex"
+mkdir -p "$T/gen/app/roomcast"
+printf 'package app.roomcast;\nfinal class Build_ { static final String VERSION = "%s"; static final String REPOSITORY = "%s"; }\n' "$V" "${ROOMCAST_REPO:-}" > "$T/gen/app/roomcast/Build_.java"
 "$BT/aapt2" compile --dir "$A/res" -o "$T/res.zip"
 "$BT/aapt2" link -o "$T/base.apk" -I "$JAR" --manifest "$A/AndroidManifest.xml" --java "$T/gen" \
   --min-sdk-version 24 --target-sdk-version 34 --version-code "$CODE" --version-name "$V" "$T/res.zip"
