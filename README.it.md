@@ -3,6 +3,7 @@
 <p align="center">
   <a href="../../releases/latest"><img alt="Scarica per Windows" src="https://img.shields.io/badge/⬇%20Scarica-Windows-E0AC4C?style=for-the-badge&labelColor=181B21"></a>
   <a href="#il-server-con-un-comando"><img alt="Installa il server" src="https://img.shields.io/badge/Server-Raspberry%20Pi%20%2F%20Linux-22262E?style=for-the-badge&labelColor=181B21"></a>
+  <a href="https://ko-fi.com/brindisicontroll"><img alt="Offrimi un caffè" src="https://img.shields.io/badge/%E2%98%95%20Ko--fi-Offrimi%20un%20caff%C3%A8-FF5E5B?style=for-the-badge&labelColor=181B21"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>Italiano</b></p>
@@ -78,3 +79,7 @@ RoomCast è pensato per la **rete di casa**. Non esporre su internet le porte 87
 ## Licenza
 
 [GPL-3.0](LICENSE). Motore audio: Snapcast. AirPlay: Shairport Sync. Vedi [NOTICE](NOTICE.md).
+
+## ☕ Offrimi un caffè
+
+RoomCast è gratis. Se ti è utile puoi [offrimi un caffè](https://ko-fi.com/brindisicontroll).

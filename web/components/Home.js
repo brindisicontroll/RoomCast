@@ -74,6 +74,12 @@ export default function Home({ lang }) {
           {t.smart}<br />{t.sec}<br /><a href="/download/checksums">{it ? 'Impronte SHA-256 dei file' : 'SHA-256 checksums'}</a>
         </p>
       </section>
+
+      <section className="coffee">
+        <h2>{it ? 'Ti è utile RoomCast?' : 'Is RoomCast useful to you?'}</h2>
+        <p className="intro">{it ? 'È gratis e resta gratis. Se vuoi dare una mano a portarlo avanti, puoi offrirmi un caffè.' : 'It is free and stays free. If you want to help keep it going, you can buy me a coffee.'}</p>
+        <a className="btn p" href="https://ko-fi.com/brindisicontroll" rel="noopener">{it ? '☕ Offrimi un caffè' : '☕ Buy me a coffee'}</a>
+      </section>
     </main>
   );
 }
