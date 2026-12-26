@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Genera le pagine del sito ufficiale in site/ (italiano in radice, inglese in site/en/).
 Si modifica qui, poi: python3 scripts/site.py"""
+import hashlib
+import re
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
@@ -58,8 +60,8 @@ def page(t, up, other_url, title, body):
 <link rel="icon" href="{up}assets/logo.svg"><link rel="stylesheet" href="{up}style.css">
 </head>
 <body>
-<nav class="wrap"><a class="brand" href="index.html"><img src="{up}assets/logo.svg" alt="">RoomCast</a>
-<a class="hide" href="index.html#how">{t['how']}</a><a class="hide" href="index.html#features">{t['features']}</a><a href="index.html#download">{t['download']}</a>{f'<a href="{GH}">GitHub</a>' if PUBLIC_REPO else ''}<a href="{other_url}">{t['other']}</a></nav>
+<header class="bar"><nav class="wrap"><a class="brand" href="index.html"><img src="{up}assets/logo.svg" alt="">RoomCast</a>
+<a class="hide" href="index.html#how">{t['how']}</a><a class="hide" href="index.html#features">{t['features']}</a><a href="index.html#download">{t['download']}</a>{f'<a href="{GH}">GitHub</a>' if PUBLIC_REPO else ''}<a href="{other_url}">{t['other']}</a></nav></header>
 {body}
 <footer><div class="wrap"><p><a href="privacy.html">{t['privacy']}</a> · {f'<a href="{t["docsurl"]}">{t["docs"]}</a> · ' if PUBLIC_REPO else ''}<a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/snapcast/snapcast">Snapcast</a> · <a href="https://github.com/snapcast/snapdroid/tree/v0.29.0.2">Snapdroid</a></p><p>{t['foot']}</p></div></footer>
 </body>
@@ -98,9 +100,17 @@ def privacy(lang):
     return title, f"<main class='wrap text'><h1 style='font-size:40px'>{title}</h1><p class='mu'>{date}</p>{''.join(out)}</main>"
 
 
+def versioned(html, folder):
+    """?v=impronta su stile e immagini: Cloudflare e i browser li tengono in cache per ore."""
+    def add(m):
+        data = (folder / m.group(2)).resolve().read_bytes()
+        return f"{m.group(1)}{m.group(2)}?v={hashlib.sha256(data).hexdigest()[:8]}{m.group(3)}"
+    return re.sub(r"""((?:href|src)=["'])([./]*(?:assets/)?[\w-]+\.(?:css|png))(["'])""", add, html)
+
+
 for lang, up in (("it", ""), ("en", "../")):
     t, folder = T[lang], SITE if lang == "it" else SITE / "en"
     other = "en/" if lang == "it" else "../"
-    (folder / "index.html").write_text(page(t, up, other + "index.html", t["title"], home(t, up)))
+    (folder / "index.html").write_text(versioned(page(t, up, other + "index.html", t["title"], home(t, up)), folder))
     title, body = privacy(lang)
-    (folder / "privacy.html").write_text(page(t, up, other + "privacy.html", title + " — RoomCast", body))
+    (folder / "privacy.html").write_text(versioned(page(t, up, other + "privacy.html", title + " — RoomCast", body), folder))
