@@ -77,6 +77,11 @@ public partial class MainWindow : Window
         count.IsCheckedChanged += (_, _) => { var on = count.IsChecked == true; if (state != null && on != state.Telemetry) { state.Telemetry = on; Do("telemetry", null, on); } };
         F<Button>("NameApply").Click += (_, _) => Do("serverName", null, F<TextBox>("SrvNameBox").Text ?? "");
         F<Button>("AirApply").Click += (_, _) => Confirm(() => Do("airplayName", null, F<TextBox>("AirName").Text ?? ""));
+        F<Button>("FriendButton").Click += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://musicflow.stuporeh.cloud") { UseShellExecute = true }); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { Say("https://musicflow.stuporeh.cloud"); }
+        };
         F<Button>("DialogOk").Click += (_, _) => CloseDialog(true);
         F<Button>("DialogCancel").Click += (_, _) => { F<Border>("Dialog").IsVisible = false; dialogDone = null; };
         F<Button>("DialogDelete").Click += (_, _) => CloseDialog(false);
