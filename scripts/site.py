@@ -5,8 +5,8 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 GH = "https://github.com/brindisicontroll/roomcast"
-# False finché la repository è privata: niente link a GitHub, i file li serve il sito (cartella downloads/)
-PUBLIC_REPO = False
+# True: link a GitHub e alle guide. I download restano serviti dal sito (cartella downloads/).
+PUBLIC_REPO = True
 
 T = {
  "it": dict(
@@ -17,7 +17,7 @@ T = {
   howt="Premi AirPlay, suona in tutta la casa.", howi="RoomCast trasforma i computer e le casse che hai già in un impianto sincronizzato. Niente abbonamenti, cloud o account: resta tutto nella tua rete.",
   steps=[("Un server", "Un Raspberry Pi o un computer Linux sempre acceso riceve la musica."), ("Le stanze", "Aggiungi PC Windows, telefoni Android o altri Raspberry: ognuno diventa una cassa."), ("La musica", "Scegli il server da AirPlay su iPhone o Mac. Le stanze partono insieme.")],
   featt="Tutta la casa da una finestra.",
-  feats=[("Trova il server da sola", "Nessun indirizzo da scrivere."), ("Stanze a colpo d'occhio", "Volume, muto, nome e un volume di gruppo che mantiene le proporzioni."), ("Zone", "Raggruppa le stanze: zona giorno, zona notte."), ("Brano in riproduzione", "Titolo, artista e copertina."), ("Sincronia", "Buffer e ritardo per stanza, per togliere l'eco."), ("Scorciatoie globali", "Ctrl+Alt con frecce, M e R."), ("Accesso a tua scelta", "Con password, oppure libero nella rete di casa."), ("Telecomando web", "Dal browser di qualsiasi dispositivo di casa.")],
+  feats=[("Trova il server da sola", "Nessun indirizzo da scrivere."), ("Stanze a colpo d'occhio", "Volume, muto, nome e un volume di gruppo che mantiene le proporzioni."), ("Zone", "Raggruppa le stanze: zona giorno, zona notte."), ("Brano in riproduzione", "Titolo, artista e copertina."), ("Sincronia", "Buffer e ritardo per stanza, per togliere l'eco."), ("Scorciatoie globali", "Ctrl+Alt con frecce, M e R."), ("Accesso a tua scelta", "Con password, oppure libero nella rete di casa."), ("Telecomando web", "Dal browser di qualsiasi dispositivo di casa."), ("Aggiornamenti", "L'app avvisa quando esce una versione nuova; quelle urgenti vanno installate.")],
   gal=[("home", "Le stanze"), ("server", "Gestione del server"), ("welcome", "Primo avvio"), ("settings", "Impostazioni")], demo="Le schermate usano dati di esempio.",
   dlt="Scarica RoomCast", dli="Gratuito e a codice aperto (GPL-3.0). Comincia dal server, poi aggiungi le stanze.",
   rows=[("Server", "Raspberry Pi, Debian o Ubuntu. Scarica l'archivio, estrailo e avvia lo script.", "<pre>tar -xzf roomcast-server*.tar.gz\ncd roomcast-server\nsudo ./install.sh</pre>", "downloads/roomcast-server.tar.gz", "Scarica il server"),
@@ -35,7 +35,7 @@ T = {
   howt="Press AirPlay, hear it all over the house.", howi="RoomCast turns the computers and speakers you already own into a synchronized system. No subscriptions, cloud or accounts: everything stays on your network.",
   steps=[("One server", "An always-on Raspberry Pi or Linux computer receives the music."), ("The rooms", "Add Windows PCs, Android phones or more Raspberry Pis: each becomes a speaker."), ("The music", "Pick the server from AirPlay on your iPhone or Mac. All rooms start together.")],
   featt="The whole house in one window.",
-  feats=[("Finds the server itself", "No address to type."), ("Every room at a glance", "Volume, mute, name, and a group volume that keeps the balance."), ("Zones", "Group rooms: downstairs, upstairs."), ("Now playing", "Title, artist and cover art."), ("Sync", "Buffer and per-room delay to remove echo."), ("Global shortcuts", "Ctrl+Alt with arrows, M and R."), ("Your choice of access", "Password protected, or open on your home network."), ("Web remote", "From the browser of any device at home.")],
+  feats=[("Finds the server itself", "No address to type."), ("Every room at a glance", "Volume, mute, name, and a group volume that keeps the balance."), ("Zones", "Group rooms: downstairs, upstairs."), ("Now playing", "Title, artist and cover art."), ("Sync", "Buffer and per-room delay to remove echo."), ("Global shortcuts", "Ctrl+Alt with arrows, M and R."), ("Your choice of access", "Password protected, or open on your home network."), ("Web remote", "From the browser of any device at home."), ("Updates", "The app tells you about new versions; urgent ones are required.")],
   gal=[("home", "Rooms"), ("server", "Server management"), ("welcome", "First run"), ("settings", "Settings")], demo="Screenshots use sample data.",
   dlt="Download RoomCast", dli="Free and open source (GPL-3.0). Start with the server, then add rooms.",
   rows=[("Server", "Raspberry Pi, Debian or Ubuntu. Download the archive, extract it and run the script.", "<pre>tar -xzf roomcast-server*.tar.gz\ncd roomcast-server\nsudo ./install.sh</pre>", "downloads/roomcast-server.tar.gz", "Download the server"),
