@@ -5,7 +5,8 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 GH = "https://github.com/brindisicontroll/roomcast"
-LATEST = GH + "/releases/latest"
+# False finché la repository è privata: niente link a GitHub, i file li serve il sito (cartella downloads/)
+PUBLIC_REPO = False
 
 T = {
  "it": dict(
@@ -16,12 +17,12 @@ T = {
   howt="Premi AirPlay, suona in tutta la casa.", howi="RoomCast trasforma i computer e le casse che hai già in un impianto sincronizzato. Niente abbonamenti, cloud o account: resta tutto nella tua rete.",
   steps=[("Un server", "Un Raspberry Pi o un computer Linux sempre acceso riceve la musica."), ("Le stanze", "Aggiungi PC Windows, telefoni Android o altri Raspberry: ognuno diventa una cassa."), ("La musica", "Scegli il server da AirPlay su iPhone o Mac. Le stanze partono insieme.")],
   featt="Tutta la casa da una finestra.",
-  feats=[("Trova il server da sola", "Nessun indirizzo da scrivere."), ("Stanze a colpo d'occhio", "Volume, muto, nome e un volume di gruppo che mantiene le proporzioni."), ("Zone", "Raggruppa le stanze: zona giorno, zona notte."), ("Brano in riproduzione", "Titolo, artista e copertina."), ("Sincronia", "Buffer e ritardo per stanza, per togliere l'eco."), ("Scorciatoie globali", "Ctrl+Alt con frecce, M e R."), ("Aggiornamenti", "L'app avvisa quando esce una versione nuova; quelle urgenti vanno installate."), ("Accesso a tua scelta", "Con password, oppure libero nella rete di casa.")],
+  feats=[("Trova il server da sola", "Nessun indirizzo da scrivere."), ("Stanze a colpo d'occhio", "Volume, muto, nome e un volume di gruppo che mantiene le proporzioni."), ("Zone", "Raggruppa le stanze: zona giorno, zona notte."), ("Brano in riproduzione", "Titolo, artista e copertina."), ("Sincronia", "Buffer e ritardo per stanza, per togliere l'eco."), ("Scorciatoie globali", "Ctrl+Alt con frecce, M e R."), ("Accesso a tua scelta", "Con password, oppure libero nella rete di casa."), ("Telecomando web", "Dal browser di qualsiasi dispositivo di casa.")],
   gal=[("home", "Le stanze"), ("server", "Gestione del server"), ("welcome", "Primo avvio"), ("settings", "Impostazioni")], demo="Le schermate usano dati di esempio.",
   dlt="Scarica RoomCast", dli="Gratuito e a codice aperto (GPL-3.0). Comincia dal server, poi aggiungi le stanze.",
-  rows=[("Server", "Raspberry Pi, Debian o Ubuntu. Scarica l'archivio, estrailo e avvia lo script.", "<pre>tar -xzf roomcast-server-*.tar.gz\ncd roomcast-server\nsudo ./install.sh</pre>", LATEST, "Vai ai rilasci"),
-        ("Windows", "App completa: telecomando e cassa.", "", LATEST + "/download/RoomCast-Setup.exe", "Scarica il file .exe"),
-        ("Android", "Telecomando e cassa sul telefono. Va consentita l'installazione da origini esterne.", "", LATEST + "/download/RoomCast.apk", "Scarica il file .apk"),
+  rows=[("Server", "Raspberry Pi, Debian o Ubuntu. Scarica l'archivio, estrailo e avvia lo script.", "<pre>tar -xzf roomcast-server*.tar.gz\ncd roomcast-server\nsudo ./install.sh</pre>", "downloads/roomcast-server.tar.gz", "Scarica il server"),
+        ("Windows", "App completa: telecomando e cassa.", "", "downloads/RoomCast-Setup.exe", "Scarica il file .exe"),
+        ("Android", "Telecomando e cassa sul telefono. Va consentita l'installazione da origini esterne.", "", "downloads/RoomCast.apk", "Scarica il file .apk"),
         ("Stanza Raspberry / Linux", "Un comando, mettendo l'indirizzo del tuo server.", "<pre>curl -fsSL http://&lt;server&gt;:8780/room.sh | sudo bash</pre>", "", "")],
   smart="L'installer Windows non è ancora firmato: se compare SmartScreen scegli «Ulteriori informazioni», poi «Esegui comunque».",
   sec="Pensato per la rete di casa: non esporre il server su internet. Da fuori casa usa una VPN.",
@@ -34,12 +35,12 @@ T = {
   howt="Press AirPlay, hear it all over the house.", howi="RoomCast turns the computers and speakers you already own into a synchronized system. No subscriptions, cloud or accounts: everything stays on your network.",
   steps=[("One server", "An always-on Raspberry Pi or Linux computer receives the music."), ("The rooms", "Add Windows PCs, Android phones or more Raspberry Pis: each becomes a speaker."), ("The music", "Pick the server from AirPlay on your iPhone or Mac. All rooms start together.")],
   featt="The whole house in one window.",
-  feats=[("Finds the server itself", "No address to type."), ("Every room at a glance", "Volume, mute, name, and a group volume that keeps the balance."), ("Zones", "Group rooms: downstairs, upstairs."), ("Now playing", "Title, artist and cover art."), ("Sync", "Buffer and per-room delay to remove echo."), ("Global shortcuts", "Ctrl+Alt with arrows, M and R."), ("Updates", "The app tells you about new versions; urgent ones are required."), ("Your choice of access", "Password protected, or open on your home network.")],
+  feats=[("Finds the server itself", "No address to type."), ("Every room at a glance", "Volume, mute, name, and a group volume that keeps the balance."), ("Zones", "Group rooms: downstairs, upstairs."), ("Now playing", "Title, artist and cover art."), ("Sync", "Buffer and per-room delay to remove echo."), ("Global shortcuts", "Ctrl+Alt with arrows, M and R."), ("Your choice of access", "Password protected, or open on your home network."), ("Web remote", "From the browser of any device at home.")],
   gal=[("home", "Rooms"), ("server", "Server management"), ("welcome", "First run"), ("settings", "Settings")], demo="Screenshots use sample data.",
   dlt="Download RoomCast", dli="Free and open source (GPL-3.0). Start with the server, then add rooms.",
-  rows=[("Server", "Raspberry Pi, Debian or Ubuntu. Download the archive, extract it and run the script.", "<pre>tar -xzf roomcast-server-*.tar.gz\ncd roomcast-server\nsudo ./install.sh</pre>", LATEST, "Go to releases"),
-        ("Windows", "The full app: remote control and speaker.", "", LATEST + "/download/RoomCast-Setup.exe", "Download the .exe"),
-        ("Android", "Remote control and speaker on your phone. Allow installs from unknown sources.", "", LATEST + "/download/RoomCast.apk", "Download the .apk"),
+  rows=[("Server", "Raspberry Pi, Debian or Ubuntu. Download the archive, extract it and run the script.", "<pre>tar -xzf roomcast-server*.tar.gz\ncd roomcast-server\nsudo ./install.sh</pre>", "downloads/roomcast-server.tar.gz", "Download the server"),
+        ("Windows", "The full app: remote control and speaker.", "", "downloads/RoomCast-Setup.exe", "Download the .exe"),
+        ("Android", "Remote control and speaker on your phone. Allow installs from unknown sources.", "", "downloads/RoomCast.apk", "Download the .apk"),
         ("Raspberry / Linux room", "One command, with your server's address.", "<pre>curl -fsSL http://&lt;server&gt;:8780/room.sh | sudo bash</pre>", "", "")],
   smart="The Windows installer is not signed yet: if SmartScreen appears choose “More info”, then “Run anyway”.",
   sec="Made for your home network: do not expose the server to the internet. Use a VPN when away.",
@@ -58,9 +59,9 @@ def page(t, up, other_url, title, body):
 </head>
 <body>
 <nav class="wrap"><a class="brand" href="index.html"><img src="{up}assets/logo.svg" alt="">RoomCast</a>
-<a class="hide" href="index.html#how">{t['how']}</a><a class="hide" href="index.html#features">{t['features']}</a><a href="index.html#download">{t['download']}</a><a href="{GH}">GitHub</a><a href="{other_url}">{t['other']}</a></nav>
+<a class="hide" href="index.html#how">{t['how']}</a><a class="hide" href="index.html#features">{t['features']}</a><a href="index.html#download">{t['download']}</a>{f'<a href="{GH}">GitHub</a>' if PUBLIC_REPO else ''}<a href="{other_url}">{t['other']}</a></nav>
 {body}
-<footer><div class="wrap"><p><a href="privacy.html">{t['privacy']}</a> · <a href="{t['docsurl']}">{t['docs']}</a> · <a href="{GH}/blob/main/LICENSE">GPL-3.0</a></p><p>{t['foot']}</p></div></footer>
+<footer><div class="wrap"><p><a href="privacy.html">{t['privacy']}</a> · {f'<a href="{t["docsurl"]}">{t["docs"]}</a> · ' if PUBLIC_REPO else ''}<a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/snapcast/snapcast">Snapcast</a> · <a href="https://github.com/snapcast/snapdroid/tree/v0.29.0.2">Snapdroid</a></p><p>{t['foot']}</p></div></footer>
 </body>
 </html>
 """
@@ -71,10 +72,10 @@ def home(t, up):
     steps = "".join(f"<li><h3>{h}</h3><p class='mu'>{p}</p></li>" for h, p in t["steps"])
     feats = "".join(f"<div><dt>{h}</dt><dd>{p}</dd></div>" for h, p in t["feats"])
     gal = "".join(f"<figure><img src='{a}{n}-{lang}.png' alt='{c}' width='1080' height='720' loading='lazy'><figcaption>{c}</figcaption></figure>" for n, c in t["gal"])
-    rows = "".join(f"<div class='row'><h3>{n}</h3><div><span class='mu'>{d}</span>{code}</div>" + (f"<a class='btn{' p' if n == 'Windows' else ''}' href='{u}'>{b}</a>" if u else "<span></span>") + "</div>" for n, d, code, u, b in t["rows"])
+    rows = "".join(f"<div class='row'><h3>{n}</h3><div><span class='mu'>{d}</span>{code}</div>" + (f"<a class='btn{' p' if n == 'Windows' else ''}' href='{up}{u}'>{b}</a>" if u else "<span></span>") + "</div>" for n, d, code, u, b in t["rows"])
     return f"""<main class="wrap">
 <div class="hero"><div><div class="bars" aria-hidden="true"><i></i><i></i><i></i></div><h1>RoomCast</h1><p class="claim">{t['claim']}</p><p class="lead">{t['lead']}</p>
-<div class="btns"><a class="btn p" href="{LATEST}/download/RoomCast-Setup.exe">{t['getwin']}</a><a class="btn" href="#download">{t['server']}</a></div></div>
+<div class="btns"><a class="btn p" href="{up}downloads/RoomCast-Setup.exe">{t['getwin']}</a><a class="btn" href="#download">{t['server']}</a></div></div>
 <div class="shots"><img src="{a}server-{lang}.png" alt="" width="1080" height="720"><img src="{a}home-{lang}.png" alt="RoomCast" width="1080" height="720"></div></div>
 <section id="how"><h2>{t['howt']}</h2><p class="intro">{t['howi']}</p><ol class="flow">{steps}</ol></section>
 <section id="features"><h2>{t['featt']}</h2><dl class="features">{feats}</dl></section>

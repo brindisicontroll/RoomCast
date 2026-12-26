@@ -10,7 +10,9 @@ _Last updated: 26 December 2026_
 - Some installations download the Snapcast audio component from GitHub the first time they play audio.
 
 Uninstalling the app removes it; you can delete its settings folder at any time.
-Questions: open an issue on the project's GitHub page.
+Questions: use the support contact shown on the Microsoft Store listing.
+
+This website is delivered through Cloudflare, which processes visitors' IP addresses to serve the pages. It uses no cookies of its own and no analytics.
 
 **Italiano.** RoomCast non ha account, pubblicità né statistiche e chi lo sviluppa non riceve alcun dato.
 
@@ -20,4 +22,6 @@ Questions: open an issue on the project's GitHub page.
 - Alcune installazioni scaricano da GitHub il componente audio Snapcast al primo utilizzo.
 
 Disinstallando l'app la rimuovi; la cartella delle impostazioni si può cancellare in qualsiasi momento.
-Domande: apri una segnalazione sulla pagina GitHub del progetto.
+Domande: usa il contatto di supporto indicato nella scheda del Microsoft Store.
+
+Questo sito è distribuito tramite Cloudflare, che tratta l'indirizzo IP dei visitatori per consegnare le pagine. Non usa cookie propri né statistiche.
