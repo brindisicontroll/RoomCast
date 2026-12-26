@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 CONFIG = {
     "bind": "0.0.0.0", "port": 8780,
     "password_hash": "",                      # vuoto = accesso libero in rete locale
@@ -337,6 +337,11 @@ class Handler(BaseHTTPRequestHandler):
         if path in STATIC:
             name, kind = STATIC[path]
             return self.send(200, (WEB / name).read_bytes(), kind)
+        if path == "/room.sh":
+            # l'indirizzo è quello con cui è stata chiesta la pagina (già controllato da host_ok)
+            host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+            script = (WEB / "room.sh").read_text().replace("__SERVER__", host, 1)
+            return self.send(200, script.encode(), "text/x-shellscript; charset=utf-8")
         if path == "/api/hello":
             return self.send(200, {"roomcast": VERSION, "host": server_name(), "password": bool(CONFIG["password_hash"])})
         if not self.authorized():

@@ -19,7 +19,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
-          ANDROID_KEYSTORE="$RUNNER_TEMP/release.p12" android/build.sh 0.2.0 RoomCast.apk
+          ANDROID_KEYSTORE="$RUNNER_TEMP/release.p12" android/build.sh 0.0.1 RoomCast.apk
       - uses: actions/upload-artifact@v4
         with:
           name: RoomCast-apk

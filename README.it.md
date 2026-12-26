@@ -59,9 +59,9 @@ Se hai già Snapcast configurato, può tenerlo com'è e aggiungere solo RoomCast
 
 | Dispositivo | Come |
 |---|---|
-| **Windows** | App RoomCast: scarica `RoomCast-Setup.exe` dai [Rilasci](../../releases/latest) e aprilo |
-| **Raspberry Pi / Linux** | `sudo apt install snapclient` |
-| **Android** | [Snapdroid](https://github.com/snapcast/snapdroid) come cassa, la pagina web di RoomCast come telecomando |
+| **Windows** | App RoomCast: `RoomCast-Setup.exe` dai [Rilasci](../../releases/latest) |
+| **Android** | App RoomCast: `RoomCast.apk` dai [Rilasci](../../releases/latest), cassa e telecomando |
+| **Raspberry Pi / Linux** | un comando: `curl -fsSL http://<server>:8780/room.sh \| sudo bash` |
 
 L'installer non è firmato, quindi SmartScreen può avvisarti: *Ulteriori informazioni → Esegui comunque*. Durante l'installazione l'app scarica `snapclient` ufficiale dai rilasci di Snapcast e ne controlla l'impronta.
 
@@ -77,4 +77,4 @@ RoomCast è pensato per la **rete di casa**. Non esporre su internet le porte 87
 
 ## Licenza
 
-[GPL-3.0](LICENSE)
+[GPL-3.0](LICENSE). Motore audio: Snapcast. AirPlay: Shairport Sync. Vedi [NOTICE](NOTICE.md).

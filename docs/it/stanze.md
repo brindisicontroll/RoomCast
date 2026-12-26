@@ -5,21 +5,21 @@ Ogni dispositivo che riproduce è una stanza. Appena si collega compare nell'app
 ## Windows
 Installa [l'app](app.md) e collegala al server.
 
+## Android
+1. Scarica `RoomCast.apk` dai rilasci e aprilo (Android chiede di consentire l'installazione da quella fonte).
+2. L'app cerca il server: tocca quello trovato. La password si scrive una volta.
+3. **Suona su questo telefono** lo trasforma in una cassa, anche a schermo spento. Lo ferma il pulsante o la notifica.
+
+Il volume multimediale del telefono resta il tuo: l'app non lo cambia. Alcuni telefoni chiudono le app in sottofondo: in quel caso escludi RoomCast dal risparmio energetico.
+
 ## Raspberry Pi e Linux
 ```bash
-sudo apt install snapclient
+curl -fsSL http://<server>:8780/room.sh | sudo bash
 ```
-Di norma trova il server da solo. Per indicarlo, in `/etc/default/snapclient`:
-```
-SNAPCLIENT_OPTS="--host 192.168.1.10"
-```
-poi `sudo systemctl restart snapclient`. Uscite audio disponibili: `snapclient -l`, da scegliere con `-s <numero>`.
-
-## Android
-Installa [Snapdroid](https://github.com/snapcast/snapdroid) e scrivi l'indirizzo del server: il telefono diventa una cassa. Per comandare l'impianto apri la pagina web nel browser e usa *Aggiungi a schermata Home*.
+Uscite audio: `snapclient -l`; per sceglierne una aggiungi `-s <numero>` a `SNAPCLIENT_OPTS` in `/etc/default/snapclient`, poi `sudo systemctl restart snapclient`.
 
 ## iPhone e Mac
-Non servono come casse per ascoltare: scegli il nome del server dal menu **AirPlay** e l'audio va nelle stanze. La pagina web fa da telecomando.
+Scegli il nome del server dal menu **AirPlay**. La pagina web fa da telecomando.
 
 ## Sistemare l'eco
-Se una stanza è in ritardo o in anticipo (spesso casse Bluetooth o TV), in **Server → Ritardo per stanza** sposta solo quella, pochi millisecondi alla volta.
+In **Server → Ritardo per stanza** sposta solo la stanza in anticipo o in ritardo, pochi millisecondi alla volta.

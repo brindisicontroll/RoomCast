@@ -2,6 +2,7 @@ app/bin/
 app/obj/
 __pycache__/
 *.pyc
+*.p12
 config.json
 PIANO.md
 release/

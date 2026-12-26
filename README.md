@@ -68,9 +68,9 @@ If you already run a customised Snapcast, it can keep it and add only RoomCast. 
 
 | Device | How |
 |---|---|
-| **Windows** | RoomCast app: download `RoomCast-Setup.exe` from [Releases](../../releases/latest) and run it |
-| **Raspberry Pi / Linux** | `sudo apt install snapclient` |
-| **Android** | [Snapdroid](https://github.com/snapcast/snapdroid) as the speaker, the RoomCast web page as the remote |
+| **Windows** | RoomCast app: `RoomCast-Setup.exe` from [Releases](../../releases/latest) |
+| **Android** | RoomCast app: `RoomCast.apk` from [Releases](../../releases/latest) – speaker and remote |
+| **Raspberry Pi / Linux** | one command: `curl -fsSL http://<server>:8780/room.sh \| sudo bash` |
 
 The Windows installer is not code-signed, so SmartScreen may warn you: choose *More info → Run anyway*. During setup the app downloads the official `snapclient` from the Snapcast releases and verifies its checksum.
 
@@ -92,4 +92,4 @@ RoomCast is meant for your **home network**. Do not expose ports 8780, 1704 or 1
 
 ## License
 
-[GPL-3.0](LICENSE)
+[GPL-3.0](LICENSE). Audio engine: Snapcast. AirPlay: Shairport Sync. See [NOTICE](NOTICE.md).

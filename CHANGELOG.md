@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+- RoomCast app for Android: server discovery, remote, phone as a speaker
+- One-command RoomCast rooms for Raspberry Pi and Linux
+- Faster Windows startup, smaller installer
+
 ## 0.1.0
 First release.
 

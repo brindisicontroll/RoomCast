@@ -124,5 +124,6 @@ echo "  Pagina web:  http://$IP:8780"
 if [ "$CONFIGURE" = "keep" ] && [ "$MODE" = "password" ] && ss -ltnH 'sport = :1705' | grep -qv '127.0.0.1'; then
   echo "  Attenzione: la porta di controllo Snapcast 1705 resta aperta senza password, come nella tua configurazione."
 fi
-echo "  App e client: trovano il server da soli sulla stessa rete"
+echo "  App: trovano il server da soli sulla stessa rete"
+echo "  Stanze Raspberry/Linux: curl -fsSL http://$IP:8780/room.sh | sudo bash"
 exit 0
