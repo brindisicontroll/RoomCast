@@ -22,7 +22,17 @@ const notes = (body, lang) => {
 async function load() {
   const [repo, releases] = await Promise.all([get(''), get('/releases?per_page=30')]);
   const published = releases.filter(r => !r.draft && !r.prerelease);
+  // per ogni piattaforma l'ultima versione che ne contiene il file: un rilascio può non toccarle tutte
+  const latest = name => {
+    const r = published.find(r => r.assets.some(a => name.test(a.name)));
+    return r ? { version: r.tag_name.replace(/^v/, ''), date: (r.published_at || '').slice(0, 10) } : null;
+  };
   return {
+    versions: {
+      server: latest(/^roomcast_.*\.deb$|^roomcast-server-.*\.tar\.gz$/),
+      windows: latest(/^RoomCast-Setup\.exe$/),
+      android: latest(/^RoomCast\.apk$/),
+    },
     stars: repo.stargazers_count,
     forks: repo.forks_count,
     githubDownloads: published.flatMap(r => r.assets).filter(a => a.name !== 'SHA256SUMS.txt').reduce((n, a) => n + a.download_count, 0),

@@ -30,7 +30,11 @@ const ICONS = {
 export default function Downloads({ lang, rows, smart, sec }) {
   const t = L[lang];
   const [sizes, setSizes] = useState({});
-  useEffect(() => { fetch('/api/stats').then(r => r.json()).then(d => setSizes(d.sizes || {})).catch(() => {}); }, []);
+  const [versions, setVersions] = useState({});
+  useEffect(() => { fetch('/api/stats').then(r => r.json()).then(d => { setSizes(d.sizes || {}); setVersions(d.repo?.versions || {}); }).catch(() => {}); }, []);
+  // le stanze Linux usano lo script servito dal server: hanno la sua versione
+  const version = id => versions[id === 'room' ? 'server' : id];
+  const day = d => new Date(d + 'T12:00:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short' });
   const size = (key, fallback) => {
     const n = sizes[key] || fallback;
     const [v, u] = n >= 1e6 ? [n / 1e6, 'MB'] : [n / 1e3, 'KB'];
@@ -66,6 +70,7 @@ export default function Downloads({ lang, rows, smart, sec }) {
             <header>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d={ICONS[c.id]} /></svg>
               <h3>{c.row.name}</h3>
+              {version(c.id) && <span className="ver"><b>v{version(c.id).version}</b> {day(version(c.id).date)}</span>}
             </header>
             <div className="about">
               <p className="mu">{c.row.text}</p>
