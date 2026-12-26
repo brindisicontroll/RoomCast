@@ -11,7 +11,7 @@ export default function Home({ lang }) {
   return (
     <main className="wrap">
       <a className="friend" href="https://musicflow.stuporeh.cloud" rel="noopener" target="_blank">
-        <span className="text"><strong>{it ? 'Stanco dei soliti servizi di musica?' : 'Tired of the usual music services?'}</strong> <span className="mu">{it ? 'Prova MusicFlow: testi a tempo, Jam con gli amici, PC e telefono collegati. In beta chiusa.' : 'Try MusicFlow: synced lyrics, Jam with friends, PC and phone connected. In closed beta.'}</span></span>
+        <span className="msg"><strong>{it ? 'Stanco dei soliti servizi di musica?' : 'Tired of the usual music services?'}</strong> <span className="mu">{it ? 'Prova MusicFlow: testi a tempo, Jam con gli amici, PC e telefono collegati. In beta chiusa.' : 'Try MusicFlow: synced lyrics, Jam with friends, PC and phone connected. In closed beta.'}</span></span>
         <span className="go">{it ? 'Scopri' : 'Discover'} →</span>
       </a>
       <div className="hero">
