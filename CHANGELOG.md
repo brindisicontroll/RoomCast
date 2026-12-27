@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+- I cursori agiscono mentre li trascini, nell'app Windows e nella pagina web.
+  *Sliders act while you drag them, in the Windows app and on the web page.*
+- Nella barra laterale dell'app c'è il collegamento al server Discord.
+  *The app sidebar links to the Discord server.*
+
+## 0.3.6
+- App: nella barra laterale c'è il collegamento a MusicFlow, il player musicale di un amico (in beta).
+  *App: the sidebar now links to MusicFlow, a friend's music player (in beta).*
+
+## 0.3.5
+- Android: l'app non scambia più il server per "solo Snapcast" quando risponde in ritardo, e ricontrolla da sola.
+  *Android: the app no longer mistakes a slow or restarting server for "Snapcast only".*
+
+## 0.3.4
+- Conteggio anonimo di stanze collegate e in riproduzione, con avviso e interruttore nella pagina Server.
+  *Anonymous count of connected and playing rooms, with a notice and an off switch on the Server page.*
+
+## 0.3.3
+- Discord: barra di avanzamento del brano; niente più nome dell'album.
+  *Discord: song progress bar; album name removed.*
+
+## 0.3.2
+- Discord: mostra cosa stai ascoltando.
+  *Discord: show what you are listening to.*
+- Server installabile e aggiornabile con apt.
+  *The server can be installed and updated with apt.*
+- Corretti gli aggiornamenti del server e dell'app Android.
+  *Fixed server and Android updates.*
+
+## 0.3.1
+- Sito ufficiale in italiano e inglese e informativa sulla privacy.
+  *Official website in Italian and English, and a privacy policy.*
+
 ## 0.3.0
 
 - Aggiornamenti dalle app: Windows e Android scaricano e installano la nuova versione da GitHub, con controllo dell'impronta del file. Il server si aggiorna con un pulsante dal telecomando web o dall'app.

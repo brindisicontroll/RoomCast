@@ -3,6 +3,7 @@
 <p align="center">
   <a href="../../releases/latest"><img alt="Download for Windows" src="https://img.shields.io/badge/⬇%20Download-Windows-E0AC4C?style=for-the-badge&labelColor=181B21"></a>
   <a href="#server-in-one-command"><img alt="Install the server" src="https://img.shields.io/badge/Server-Raspberry%20Pi%20%2F%20Linux-22262E?style=for-the-badge&labelColor=181B21"></a>
+  <a href="https://discord.gg/CVdWTMRxrd"><img alt="Discord community" src="https://img.shields.io/badge/Discord-Community-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=181B21"></a>
   <a href="https://ko-fi.com/brindisicontroll"><img alt="Buy me a coffee" src="https://img.shields.io/badge/%E2%98%95%20Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&labelColor=181B21"></a>
 </p>
 
@@ -105,5 +106,7 @@ RoomCast is meant for your **home network**. Do not expose ports 8780, 1704 or 1
 [GPL-3.0](LICENSE). Audio engine: Snapcast. AirPlay: Shairport Sync. See [NOTICE](NOTICE.md).
 
 ## ☕ Buy me a coffee
+
+Questions, bugs or ideas? Join the [Discord server](https://discord.gg/CVdWTMRxrd), complete the verification and you will find the RoomCast section.
 
 RoomCast is free. If you find it useful you can [buy me a coffee](https://ko-fi.com/brindisicontroll).

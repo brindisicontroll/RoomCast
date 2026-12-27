@@ -39,7 +39,7 @@ static class Strings
 {
     public static readonly Dictionary<string, (string it, string en)> All = new()
     {
-        ["Friend"] = ("Player musicale, beta", "Music player, beta"), ["Home"] = ("Stanze", "Rooms"), ["Server"] = ("Server", "Server"), ["Settings"] = ("Impostazioni", "Settings"),
+        ["Friend"] = ("Player musicale, beta", "Music player, beta"), ["Discord"] = ("Community Discord", "Discord community"), ["Home"] = ("Stanze", "Rooms"), ["Server"] = ("Server", "Server"), ["Settings"] = ("Impostazioni", "Settings"),
         ["NowPlaying"] = ("In riproduzione da iPhone via AirPlay", "Playing from iPhone over AirPlay"),
         ["AllHome"] = ("Tutta la casa", "Whole home"), ["Day"] = ("Zona giorno", "Living area"), ["Night"] = ("Zona notte", "Bedrooms"),
         ["NewGroup"] = ("Nuovo gruppo", "New group"), ["Rooms"] = ("Stanze", "Rooms"), ["Master"] = ("Volume del gruppo", "Group volume"),

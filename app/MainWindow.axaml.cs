@@ -89,6 +89,11 @@ public partial class MainWindow : Window
             try { Process.Start(new ProcessStartInfo("https://musicflow.stuporeh.cloud") { UseShellExecute = true }); }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { Say("https://musicflow.stuporeh.cloud"); }
         };
+        F<Button>("DiscordButton").Click += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://discord.gg/CVdWTMRxrd") { UseShellExecute = true }); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { Say("https://discord.gg/CVdWTMRxrd"); }
+        };
         F<Button>("DialogOk").Click += (_, _) => CloseDialog(true);
         F<Button>("DialogCancel").Click += (_, _) => { F<Border>("Dialog").IsVisible = false; dialogDone = null; };
         F<Button>("DialogDelete").Click += (_, _) => CloseDialog(false);

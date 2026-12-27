@@ -16,6 +16,7 @@ export default function Shell({ lang, children }) {
           <div className="wrap">
             <p>
               <a href="https://ko-fi.com/brindisicontroll" rel="noopener">{lang === 'it' ? '☕ Offrimi un caffè' : '☕ Buy me a coffee'}</a> ·{' '}
+              <a href="https://discord.gg/CVdWTMRxrd" rel="noopener">Discord</a> ·{' '}
               <a href={`${base}/privacy`}>Privacy</a> ·{' '}
               <a href={`${base}/terms`}>{lang === 'it' ? 'Termini' : 'Terms'}</a> · <a href="https://github.com/brindisicontroll/RoomCast">GitHub</a> ·{' '}
               <a href={`${base}/docs`}>{lang === 'it' ? 'Guide' : 'Guides'}</a> ·{' '}

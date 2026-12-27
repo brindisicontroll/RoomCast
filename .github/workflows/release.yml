@@ -70,6 +70,20 @@ jobs:
           [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
           bash scripts/notes.sh > "$RUNNER_TEMP/notes.md"   # solo le novità: i file sono già elencati sotto il rilascio
           gh release create "v$V" release/* --target "$GITHUB_SHA" --title "RoomCast $V" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+      - name: Announce on Discord
+        if: env.PRERELEASE != 'true'
+        continue-on-error: true   # l'annuncio non deve mai bloccare un rilascio
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "Nessun webhook: annuncio saltato."; exit 0; fi
+          jq -n --arg v "$V" --arg it "${NOTES_IT:-}" --arg en "${NOTES_EN:-}" \
+                --arg url "https://github.com/$GITHUB_REPOSITORY/releases/tag/v$V" \
+            '{allowed_mentions: {parse: []}, embeds: [{title: "RoomCast \($v)", url: $url, color: 14724172,
+              description: ([(if $it != "" then "🇮🇹\n\($it)" else empty end),
+                             (if $en != "" then "🇬🇧\n\($en)" else empty end),
+                             "[Download](https://roomcast.brindisicontroll.eu) · [GitHub](\($url))"] | join("\n\n") | .[:4000])}]}' \
+          | curl -fsS -H 'Content-Type: application/json' --data-binary @- "$WEBHOOK" >/dev/null
   store:
     needs: release
     uses: ./.github/workflows/store.yml
