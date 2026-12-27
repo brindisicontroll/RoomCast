@@ -1,0 +1,46 @@
+# Progetto Xcode generato con XcodeGen:  xcodegen generate --spec ios/project.yml
+name: RoomCast
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  RoomCast:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes: [widget, "*.plist", "*.py", project.yml, "*.xcodeproj", "*.png", icons]
+      - path: easysolutions.png
+        buildPhase: resources
+      - path: icons
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: eu.brindisicontroll.roomcast
+        INFOPLIST_FILE: Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: RoomCastWidget
+    scheme: {}
+  RoomCastWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources: [widget, LiveShared.swift, LiveView.swift, Theme.swift, Api.swift]
+    info:
+      path: widget/Info.plist
+      properties:
+        CFBundleDisplayName: RoomCast
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: eu.brindisicontroll.roomcast.widget

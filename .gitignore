@@ -9,3 +9,6 @@ release/
 web/node_modules
 web/.next
 web/.data
+ios/*.xcodeproj
+ios/icons/
+ios/widget/Info.plist

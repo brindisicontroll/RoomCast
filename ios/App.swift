@@ -29,7 +29,9 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if store.server.isEmpty || store.needsPassword {
+            if Demo.screen == "live" {
+                LivePreview()
+            } else if store.server.isEmpty || store.needsPassword {
                 WelcomeView()
             } else {
                 TabView(selection: $tab) {
@@ -44,11 +46,15 @@ struct RootView: View {
             Button("OK") {}
         }
         .onAppear { if Demo.screen != nil { Demo.fill(store) } }
+        .task { if Demo.screen == "live" { try? await Task.sleep(nanoseconds: 1_000_000_000); await Live.sync(store) } }
+        .onChange(of: phase) { now in if now == .background { Live.requested = false } }
+        .onChange(of: store.server) { _ in Task { await Live.sync(store) } }
         .sheet(isPresented: .constant(Demo.screen == "help")) { HelpView(address: "192.168.1.20") }
         // aggiorna solo mentre l'app è in primo piano
         .task(id: "\(phase == .active) \(store.server)") {
             while phase == .active && !Task.isCancelled {
                 await store.refresh()
+                await Live.sync(store)
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }

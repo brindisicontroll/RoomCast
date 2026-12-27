@@ -11,11 +11,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build unsigned IPA
         run: |
-          mkdir -p out/Payload/RoomCast.app
-          xcrun -sdk iphoneos swiftc -parse-as-library -O -target arm64-apple-ios16.0 ios/*.swift -o out/Payload/RoomCast.app/RoomCast
-          cp ios/Info.plist ios/easysolutions.png out/Payload/RoomCast.app/
-          python3 ios/icons.py out/Payload/RoomCast.app
-          plutil -lint out/Payload/RoomCast.app/Info.plist
+          brew install xcodegen
+          mkdir -p ios/icons && python3 ios/icons.py ios/icons
+          xcodegen generate --spec ios/project.yml
+          xcodebuild -project ios/RoomCast.xcodeproj -scheme RoomCast -configuration Release -destination 'generic/platform=iOS' -derivedDataPath out/dd CODE_SIGNING_ALLOWED=NO -quiet build
+          app=out/dd/Build/Products/Release-iphoneos/RoomCast.app
+          # senza questi i pulsanti della schermata di blocco non funzionano
+          test -d "$app/PlugIns/RoomCastWidget.appex"
+          grep -q RoomCastLiveIntent "$app/Metadata.appintents/extract.actionsdata"
+          test -f "$app/Icon60@2x.png" && test -f "$app/easysolutions.png"
+          mkdir -p out/Payload && cp -R "$app" out/Payload/
           (cd out && zip -qr ../RoomCast-unsigned.ipa Payload)
       - uses: actions/upload-artifact@v4
         with:
@@ -27,24 +32,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run in the simulator and take screenshots
         run: |
-          app=sim/RoomCast.app
-          mkdir -p "$app" shots
-          xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0-simulator ios/*.swift -o "$app/RoomCast"
-          cp ios/Info.plist ios/easysolutions.png "$app/"
-          plutil -replace CFBundleSupportedPlatforms -json '["iPhoneSimulator"]' "$app/Info.plist"
-          python3 ios/icons.py "$app"
-          codesign -s - "$app"
+          brew install xcodegen
+          mkdir -p ios/icons shots && python3 ios/icons.py ios/icons
+          xcodegen generate --spec ios/project.yml
+          xcodebuild -project ios/RoomCast.xcodeproj -scheme RoomCast -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath out/dd ARCHS=arm64 -quiet build
+          app=out/dd/Build/Products/Debug-iphonesimulator/RoomCast.app
           udid=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl ui "$udid" appearance dark
           xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3
           xcrun simctl install "$udid" "$app"
-          for screen in welcome rooms server settings help; do
+          for screen in welcome rooms server settings help live; do
             xcrun simctl launch --terminate-running-process "$udid" eu.brindisicontroll.roomcast -demo "$screen" -AppleLanguages "(it)"
             sleep 8
             xcrun simctl io "$udid" screenshot "shots/$screen.png"
           done
+          # con un'altra app davanti si vede la scheda vera nella Dynamic Island
+          xcrun simctl launch "$udid" com.apple.Preferences
+          sleep 6
+          xcrun simctl io "$udid" screenshot shots/island.png
       - uses: actions/upload-artifact@v4
         with:
           name: RoomCast-screenshots

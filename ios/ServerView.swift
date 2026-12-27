@@ -111,6 +111,9 @@ struct ServerView: View {
 struct SettingsView: View {
     @EnvironmentObject var store: Store
     @State private var help = false
+    #if os(iOS)
+    @AppStorage("live") private var live = true
+    #endif
 
     var body: some View {
         Page {
@@ -120,6 +123,13 @@ struct SettingsView: View {
                 Text(store.server).foregroundStyle(Color.muted)
                 Button(L("Cambia server", "Change server")) { store.forget() }.buttonStyle(Pill())
             }
+            #if os(iOS)
+            Card {
+                Toggle(isOn: $live) { Text(L("Schermata di blocco", "Lock screen")).font(.headline) }
+                    .onChange(of: live) { _ in Task { await Live.sync(store) } }
+                Text(L("Volume e muto delle stanze senza aprire l'app.", "Room volume and mute without opening the app.")).font(.footnote).foregroundStyle(Color.muted)
+            }
+            #endif
             Card {
                 Text(L("Problemi di connessione", "Connection problems")).font(.headline)
                 Button(L("Apri", "Open")) { help = true }.buttonStyle(Pill())
