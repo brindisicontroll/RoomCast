@@ -23,4 +23,5 @@
     <string name="level_feature">Novità</string>
     <string name="my_address">Indirizzo di questo telefono: %1$s</string>
     <string name="same_network">Il telefono e il server devono stare sulla stessa rete Wi-Fi.</string>
+    <string name="trouble">Problemi di connessione</string>
 </resources>

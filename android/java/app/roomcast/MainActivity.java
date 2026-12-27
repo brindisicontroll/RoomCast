@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private Button play;
     private int generation;
+    private Help help;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -77,6 +78,7 @@ public class MainActivity extends Activity {
     private void showSearch() {
         int mine = ++generation;
         web = null;
+        help = null;
         LinearLayout root = column();
         root.setPadding(dp(24), dp(24), dp(24), dp(24));
         root.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -106,6 +108,23 @@ public class MainActivity extends Activity {
         root.addView(manual, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(connect);
         root.addView(again);
+        Button trouble = button(getString(R.string.trouble), false);
+        trouble.setOnClickListener(v -> {
+            generation++;   // la ricerca in corso non deve più toccare lo schermo
+            String typed = manual.getText().toString().trim();
+            help = new Help(this, typed.isEmpty() ? prefs.getString("server", "") : typed, new Help.Done() {
+                @Override
+                public void close() {
+                    showSearch();
+                }
+
+                @Override
+                public void use(String host) {
+                    MainActivity.this.use(host, true);
+                }
+            });
+        });
+        root.addView(trouble);
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
         scroll.setFillViewport(true);
@@ -137,6 +156,7 @@ public class MainActivity extends Activity {
 
     private void showHome() {
         generation++;
+        help = null;
         String host = prefs.getString("server", "");
         LinearLayout root = column();
         web = null;
@@ -217,7 +237,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web == null && !prefs.getString("server", "").isEmpty()) showHome();
+        if (help != null) help.back();
+        else if (web == null && !prefs.getString("server", "").isEmpty()) showHome();
         else moveTaskToBack(true);
     }
 }

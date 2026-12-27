@@ -23,4 +23,5 @@
     <string name="level_feature">New features</string>
     <string name="my_address">This phone\'s address: %1$s</string>
     <string name="same_network">The phone and the server must be on the same Wi-Fi network.</string>
+    <string name="trouble">Connection problems</string>
 </resources>
