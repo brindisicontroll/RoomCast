@@ -7,6 +7,8 @@
   <a href="https://ko-fi.com/brindisicontroll"><img alt="Offrimi un caffè" src="https://img.shields.io/badge/%E2%98%95%20Ko--fi-Offrimi%20un%20caff%C3%A8-FF5E5B?style=for-the-badge&labelColor=181B21"></a>
 </p>
 
+<p align="center">RoomCast è un progetto di <a href="https://easysolutions.brindisicontroll.eu/roomcast"><b>brindisicontroll × EasySolutions</b></a></p>
+
 <p align="center"><a href="README.md">English</a> · <b>Italiano</b></p>
 
 **RoomCast trasforma i computer e le casse che hai già in un impianto multiroom sincronizzato.**

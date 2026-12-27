@@ -7,6 +7,8 @@
   <a href="https://ko-fi.com/brindisicontroll"><img alt="Buy me a coffee" src="https://img.shields.io/badge/%E2%98%95%20Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&labelColor=181B21"></a>
 </p>
 
+<p align="center">RoomCast is a project by <a href="https://easysolutions.brindisicontroll.eu/roomcast"><b>brindisicontroll × EasySolutions</b></a></p>
+
 <p align="center"><b>English</b> · <a href="README.it.md">Italiano</a></p>
 
 **RoomCast turns the computers and speakers you already own into a synchronized multiroom system.**

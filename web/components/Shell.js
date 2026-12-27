@@ -23,6 +23,7 @@ export default function Shell({ lang, children }) {
               <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/snapcast/snapcast">Snapcast</a> ·{' '}
               <a href="https://github.com/snapcast/snapdroid/tree/v0.29.0.2">Snapdroid</a>
             </p>
+            <p>{lang === 'it' ? 'Un progetto di' : 'A project by'} <a href="https://easysolutions.brindisicontroll.eu/roomcast" rel="noopener">brindisicontroll × EasySolutions</a></p>
             <p>{t.foot}</p>
             <Consent lang={lang} />
           </div>
