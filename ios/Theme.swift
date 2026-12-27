@@ -1,4 +1,41 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+typealias PlatformImage = NSImage
+extension Image { init(platform image: PlatformImage) { self.init(nsImage: image) } }
+#else
+typealias PlatformImage = UIImage
+extension Image { init(platform image: PlatformImage) { self.init(uiImage: image) } }
+#endif
+
+enum Device {
+    static func copy(_ text: String) {
+        #if os(macOS)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #else
+        UIPasteboard.general.string = text
+        #endif
+    }
+    #if os(macOS)
+    static let name = "Mac"
+    static let system = "macOS " + ProcessInfo.processInfo.operatingSystemVersionString
+    #else
+    static let name = "iPhone"
+    static var system: String { "iOS " + UIDevice.current.systemVersion }
+    #endif
+}
+
+extension View {
+    /// Tastiera numerica su iPhone; sul Mac non serve.
+    @ViewBuilder func addressKeyboard() -> some View {
+        #if os(iOS)
+        keyboardType(.numbersAndPunctuation)
+        #else
+        self
+        #endif
+    }
+}
 
 // stessi colori dell'app Windows e del sito
 extension Color {
@@ -41,7 +78,12 @@ struct Field: ViewModifier {
         content.padding(12)
             .background(Color.bg, in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.line))
-            .autocorrectionDisabled().textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            #if os(iOS)
+            .textInputAutocapitalization(.never)
+            #else
+            .textFieldStyle(.plain)
+            #endif
     }
 }
 extension View { func field() -> some View { modifier(Field()) } }
@@ -82,7 +124,7 @@ struct LiveSlider: View {
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 8)
+            .gesture(DragGesture(minimumDistance: Device.name == "Mac" ? 1 : 8)
                 .onChanged { drag in
                     if start == nil {
                         guard abs(drag.translation.width) > abs(drag.translation.height) else { return }

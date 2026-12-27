@@ -28,7 +28,9 @@ struct RoomsView: View {
                                onChange: { store.setGroupVolume(Int($0)) }, onEnd: { store.endGroupDrag() })
                 }
             }
-            ForEach(store.rooms) { room in card(room) }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: Device.name == "Mac" ? 300 : 280), spacing: 14)], spacing: 14) {
+                ForEach(store.rooms) { room in card(room) }
+            }
         }
         .alert(L("Nome della stanza", "Room name"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("", text: $name)
@@ -45,7 +47,7 @@ struct RoomsView: View {
         let track = store.state?.track
         return HStack(spacing: 16) {
             if let image = store.cover {
-                Image(uiImage: image).resizable().scaledToFill().frame(width: 96, height: 96).clipShape(RoundedRectangle(cornerRadius: 12))
+                Image(platform: image).resizable().scaledToFill().frame(width: 96, height: 96).clipShape(RoundedRectangle(cornerRadius: 12))
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(track == nil ? L("Niente in riproduzione", "Nothing playing") : L("In riproduzione via AirPlay", "Playing over AirPlay"))
@@ -84,7 +86,7 @@ struct RoomsView: View {
         Card {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Button(room.name) { name = room.name; renaming = room }.font(.headline).foregroundStyle(Color.text)
+                    Button(room.name) { name = room.name; renaming = room }.buttonStyle(.plain).font(.headline).foregroundStyle(Color.text)
                     Text(room.connected ? room.os ?? "" : L("Non collegata", "Offline")).font(.footnote).foregroundStyle(Color.muted)
                 }
                 Spacer()
@@ -130,6 +132,7 @@ struct GroupSheet: View {
                         Image(systemName: picked.contains(room.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(Color.accent)
                     }
                 }
+                .buttonStyle(.plain)
                 .foregroundStyle(Color.text)
                 .padding(14)
                 .background(Color.card, in: RoundedRectangle(cornerRadius: 12))
@@ -144,6 +147,9 @@ struct GroupSheet: View {
             }
         }
         .foregroundStyle(Color.text)
+        #if os(macOS)
+        .frame(width: 420, height: 480)
+        #endif
         .onAppear {
             name = edit.original?.name ?? ""
             picked = Set(edit.original?.rooms ?? [])

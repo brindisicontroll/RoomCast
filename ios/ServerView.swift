@@ -50,6 +50,7 @@ struct ServerView: View {
                     Toggle(L("Conteggio anonimo", "Anonymous count"), isOn: Binding(
                         get: { store.state?.telemetry ?? false },
                         set: { store.state?.telemetry = $0; store.act("telemetry", value: $0) }))
+                    .toggleStyle(.switch)
                     Text(L("Il server invia un codice casuale, la versione e quante stanze sono collegate e in riproduzione. Niente titoli, nomi o password.",
                            "The server sends a random code, its version and how many rooms are connected and playing. No titles, names or passwords."))
                         .font(.footnote).foregroundStyle(Color.muted)

@@ -15,13 +15,26 @@ enum Demo {
                                             room("c", L("Studio", "Office"), "Windows 11", 62), room("d", L("Camera", "Bedroom"), "Android 15", 30)],
                                   track: Track(title: "Sere d'agosto", artist: "Luna Parco", album: "Lungomare", cover: "demo"),
                                   groups: [Zone(name: L("Zona giorno", "Living area"), rooms: ["a", "b"]), Zone(name: L("Zona notte", "Bedrooms"), rooms: ["d"])])
-        store.cover = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 300)).image { context in
-            UIColor(Color(0x6B3F5C)).setFill(); context.fill(CGRect(x: 0, y: 0, width: 300, height: 300))
-            UIColor(Color(0xF5CE7A)).setFill(); UIBezierPath(ovalIn: CGRect(x: 95, y: 110, width: 110, height: 110)).fill()
-            let hills = UIBezierPath()
-            hills.move(to: CGPoint(x: 0, y: 240)); hills.addLine(to: CGPoint(x: 100, y: 160)); hills.addLine(to: CGPoint(x: 180, y: 220))
-            hills.addLine(to: CGPoint(x: 230, y: 180)); hills.addLine(to: CGPoint(x: 300, y: 235)); hills.addLine(to: CGPoint(x: 300, y: 300)); hills.addLine(to: CGPoint(x: 0, y: 300))
-            UIColor(Color(0x1D1430)).setFill(); hills.fill()
+        store.cover = artwork()
+    }
+
+    private static func artwork() -> PlatformImage {
+        // coordinate con l'origine in alto a sinistra
+        let draw = { (context: CGContext) in
+            context.setFillColor(CGColor(red: 0.42, green: 0.25, blue: 0.36, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: 300, height: 300))
+            context.setFillColor(CGColor(red: 0.96, green: 0.81, blue: 0.48, alpha: 1)); context.fillEllipse(in: CGRect(x: 95, y: 110, width: 110, height: 110))
+            context.setFillColor(CGColor(red: 0.11, green: 0.08, blue: 0.19, alpha: 1))
+            context.addLines(between: [CGPoint(x: 0, y: 240), CGPoint(x: 100, y: 160), CGPoint(x: 180, y: 220), CGPoint(x: 230, y: 180),
+                                       CGPoint(x: 300, y: 235), CGPoint(x: 300, y: 300), CGPoint(x: 0, y: 300)])
+            context.fillPath()
         }
+        #if os(macOS)
+        return NSImage(size: NSSize(width: 300, height: 300), flipped: true) { _ in
+            if let context = NSGraphicsContext.current?.cgContext { draw(context) }
+            return true
+        }
+        #else
+        return UIGraphicsImageRenderer(size: CGSize(width: 300, height: 300)).image { draw($0.cgContext) }
+        #endif
     }
 }

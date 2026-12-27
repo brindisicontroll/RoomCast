@@ -2,7 +2,7 @@ name: ios
 on:
   workflow_dispatch:
   push:
-    branches: [main, ios-test]
+    branches: [main, ios-test, mac-test]
     paths: ['ios/**', '.github/workflows/ios.yml']
 jobs:
   ipa:

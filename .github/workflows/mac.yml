@@ -1,0 +1,46 @@
+name: mac
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, mac-test]
+    paths: ['mac/**', 'ios/**', '.github/workflows/mac.yml']
+jobs:
+  app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: mac/build.sh
+      - name: The bundled audio engine connects to a test server
+        run: |
+          engine=out/RoomCast.app/Contents/MacOS/snapclient
+          "$engine" --version
+          mkfifo /tmp/fifo
+          "$(brew --prefix snapcast)/bin/snapserver" --server.datadir=/tmp --stream.source="pipe:///tmp/fifo?name=test" --http.enabled=true --http.doc_root="" &
+          server=$!
+          sleep 3
+          "$engine" --logsink stdout --mixer software --hostID roomcast-mac-test --player file:filename=null tcp://127.0.0.1:1704 &
+          client=$!
+          sleep 6
+          curl -s -d '{"id":1,"jsonrpc":"2.0","method":"Server.GetStatus"}' http://127.0.0.1:1780/jsonrpc | tee status.json
+          kill $client $server
+          grep -q '"roomcast-mac-test"' status.json
+          grep -q '"connected":true' status.json
+      - name: Screenshots
+        run: |
+          mkdir shots
+          for screen in welcome rooms server settings help; do
+            out/RoomCast.app/Contents/MacOS/RoomCast -demo "$screen" -shot "$PWD/shots/$screen.png" -AppleLanguages "(it)" &
+            pid=$!
+            sleep 12
+            kill $pid 2>/dev/null || true
+          done
+          ls -l shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoomCast-mac
+          path: out/RoomCast-mac-arm64.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoomCast-mac-screenshots
+          path: shots

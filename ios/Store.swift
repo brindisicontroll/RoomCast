@@ -4,7 +4,7 @@ import SwiftUI
 final class Store: ObservableObject {
     @AppStorage("server") var server = ""
     @Published var state: ServerState?
-    @Published var cover: UIImage?
+    @Published var cover: PlatformImage?
     @Published var needsPassword = false
     @Published var offline = false
     @Published var message: String?
@@ -44,7 +44,7 @@ final class Store: ObservableObject {
             state = next
             if next.track?.cover != coverKey {
                 coverKey = next.track?.cover
-                cover = coverKey == nil ? nil : UIImage(data: (try? await api.cover()) ?? Data())
+                cover = coverKey == nil ? nil : PlatformImage(data: (try? await api.cover()) ?? Data())
             }
         } catch ApiError.password {
             needsPassword = true

@@ -36,7 +36,7 @@ struct WelcomeView: View {
                 .animation(.easeInOut(duration: 1).repeatForever(autoreverses: true), value: pulse)
                 Text(searching ? L("Cerco il tuo server…", "Looking for your server…") : found.isEmpty ? L("Non trovo il server", "I can't find the server") : L("Trovato", "Found"))
                     .font(.title2.bold())
-                Text(L("Questo iPhone e il server devono stare sulla stessa rete di casa.", "This iPhone and the server must be on the same home network."))
+                Text(L("Questo \(Device.name) e il server devono stare sulla stessa rete di casa.", "This \(Device.name) and the server must be on the same home network."))
                     .font(.subheadline).foregroundStyle(Color.muted).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -59,8 +59,8 @@ struct WelcomeView: View {
                     Text(L("Password del server", "Server password")).font(.headline)
                     SecureField("Password", text: $password).field()
                     Button(L("Collega", "Connect")) { check(server) }.buttonStyle(Pill(primary: true))
-                    Text(L("Resta nel portachiavi dell'iPhone. Viaggia senza cifratura nella rete di casa: usala solo su una rete di cui ti fidi.",
-                           "It stays in the iPhone keychain. It travels unencrypted on your home network: only use it on a network you trust."))
+                    Text(L("Resta nel portachiavi del \(Device.name). Viaggia senza cifratura nella rete di casa: usala solo su una rete di cui ti fidi.",
+                           "It stays in the \(Device.name) keychain. It travels unencrypted on your home network: only use it on a network you trust."))
                         .font(.footnote).foregroundStyle(Color.muted)
                 }
             }
@@ -70,13 +70,13 @@ struct WelcomeView: View {
             if !searching {
                 Card {
                     Text(L("Inserisci l'indirizzo a mano", "Enter the address manually")).font(.headline)
-                    TextField("192.168.1.10", text: $typed).keyboardType(.numbersAndPunctuation).field()
+                    TextField("192.168.1.10", text: $typed).addressKeyboard().field()
                     HStack {
                         Button(L("Collega", "Connect")) { manual() }.buttonStyle(Pill())
                         Button(L("Cerca di nuovo", "Search again")) { Task { await search() } }.buttonStyle(Pill())
                     }
                 }
-                Button(L("Non trovo il server?", "Server not found?")) { help = true }.frame(maxWidth: .infinity)
+                Button(L("Non trovo il server?", "Server not found?")) { help = true }.buttonStyle(.plain).frame(maxWidth: .infinity)
             }
         }
         .sheet(isPresented: $help) { HelpView(address: typed.isEmpty ? store.server : typed) }
@@ -161,19 +161,19 @@ struct HelpView: View {
             HStack {
                 Text(L("Non trovo il server", "Server not found")).font(.title.bold())
                 Spacer()
-                Button(L("Chiudi", "Close")) { dismiss() }
+                Button(L("Chiudi", "Close")) { dismiss() }.buttonStyle(Pill())
             }
             step(1, L("Stessa rete", "Same network"),
-                 L("Indirizzo di questo iPhone: ", "This iPhone's address: ") + (mine.isEmpty ? L("nessuno, accendi il Wi-Fi", "none, turn on Wi-Fi") : mine.joined(separator: ", ")))
+                 L("Indirizzo di questo \(Device.name): ", "This \(Device.name)'s address: ") + (mine.isEmpty ? L("nessuno, accendi il Wi-Fi", "none, turn on Wi-Fi") : mine.joined(separator: ", ")))
             if let theirs = Network.subnet(address), !mine.isEmpty, !mine.compactMap(Network.subnet).contains(theirs) {
                 Text(L("Il server \(address) sembra su una rete diversa. Collega entrambi allo stesso router.", "The server \(address) looks like it is on a different network. Connect both to the same router."))
                     .foregroundStyle(Color.bad)
             }
             step(2, L("Ospiti e VPN", "Guests and VPN"), L("Spegni la VPN. Non usare la rete ospiti né un ripetitore con rete separata.", "Turn off the VPN. Do not use the guest network or a repeater with a separate network."))
-            step(3, L("Rete locale", "Local network"), L("In Impostazioni > RoomCast, il permesso Rete locale deve essere acceso.", "In Settings > RoomCast, the Local Network permission must be on."))
+            step(3, L("Rete locale", "Local network"), Device.name == "Mac" ? L("In Impostazioni di Sistema > Privacy e sicurezza > Rete locale, RoomCast deve essere acceso.", "In System Settings > Privacy & Security > Local Network, RoomCast must be on.") : L("In Impostazioni > RoomCast, il permesso Rete locale deve essere acceso.", "In Settings > RoomCast, the Local Network permission must be on."))
             Card {
                 Text(L("Prova l'indirizzo", "Test the address")).font(.headline)
-                TextField("192.168.1.10", text: $address).keyboardType(.numbersAndPunctuation).field()
+                TextField("192.168.1.10", text: $address).addressKeyboard().field()
                 Button(L("Prova", "Test")) {
                     Task {
                         result = L("Provo…", "Testing…"); good = false
@@ -187,15 +187,18 @@ struct HelpView: View {
                 Text(L("Sul server", "On the server")).font(.headline)
                 Text(L("Se Snapcast è fermo, esegui questo comando. Non farlo mentre qualcuno ascolta.", "If Snapcast is stopped, run this command. Not while someone is listening.")).foregroundStyle(Color.muted)
                 Text(restart).font(.system(.footnote, design: .monospaced)).textSelection(.enabled)
-                Button(L("Copia il comando", "Copy the command")) { UIPasteboard.general.string = restart }.buttonStyle(Pill())
+                Button(L("Copia il comando", "Copy the command")) { Device.copy(restart) }.buttonStyle(Pill())
                 Text(L("Con un firewall, lascia aperte le porte 8780, 1704 e 1705 nella rete di casa.", "With a firewall, keep ports 8780, 1704 and 1705 open on your home network.")).font(.footnote).foregroundStyle(Color.muted)
             }
             Button(L("Copia diagnostica", "Copy diagnostics")) {
                 let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-                UIPasteboard.general.string = "RoomCast \(version)\niOS \(UIDevice.current.systemVersion)\niPhone: \(mine.joined(separator: ", "))\nServer: \(Api.valid(address) ? address : "-")\n\(result)"
+                Device.copy("RoomCast \(version)\n\(Device.system)\n\(Device.name): \(mine.joined(separator: ", "))\nServer: \(Api.valid(address) ? address : "-")\n\(result)")
             }.buttonStyle(Pill())
         }
         .foregroundStyle(Color.text)
+        #if os(macOS)
+        .frame(width: 520, height: 620)
+        #endif
     }
 
     private func step(_ n: Int, _ title: String, _ text: String) -> some View {
