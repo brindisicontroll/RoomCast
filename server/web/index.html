@@ -55,31 +55,40 @@ const store={get(){try{return localStorage.getItem('rc-pw')||''}catch{return ''}
 let pw=store.get(),S=null,group=null,busyUntil=0,lastCover='';
 const head=()=>pw?{'X-RoomCast-Password':btoa(String.fromCharCode(...new TextEncoder().encode(pw)))}:{};
 function say(m){$('msg').textContent=m;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,3500)}
-async function send(action,extra){busyUntil=Date.now()+1200;try{const r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json',...head()},body:JSON.stringify({action,...extra})});const j=await r.json();if(!r.ok)say(j.error)}catch{say('Errore di rete')}setTimeout(load,700)}
+async function send(action,extra){busyUntil=Date.now()+1200;try{const r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json',...head()},body:JSON.stringify({action,...extra})});const j=await r.json();if(!r.ok)say(j.error)}catch{say('Errore di rete')}clearTimeout(send.l);send.l=setTimeout(load,700)}
 async function cover(k){if(k===lastCover)return;lastCover=k;if(!k){$('cover').hidden=true;return}const r=await fetch('/api/cover',{headers:head()});if(r.ok){URL.revokeObjectURL($('cover').src);$('cover').src=URL.createObjectURL(await r.blob());$('cover').hidden=false}}
 const inGroup=c=>!group||group.rooms.includes(c.id);
 function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
-function range(value,onset,min=0,max=100){const i=el('input',{type:'range',min,max,value});i.oninput=()=>busyUntil=Date.now()+3000;i.onchange=()=>onset(+i.value);return i}
+// il cursore agisce mentre lo trascini: una richiesta per volta, sempre con l'ultimo valore
+let dragging=false;
+addEventListener('pointerup',()=>dragging=false);addEventListener('pointercancel',()=>dragging=false);
+function live(fn){let next,has=false,busy=false;return async v=>{next=v;has=true;if(busy)return;busy=true;while(has){has=false;await fn(next);await new Promise(r=>setTimeout(r,60))}busy=false}}
+function wire(i,onset,show,start){const go=live(onset);let last=null;const run=()=>{busyUntil=Date.now()+3000;show&&show(+i.value);if(i.value!==last){last=i.value;go(+i.value)}};i.onpointerdown=()=>{dragging=true;last=i.value;start&&start()};i.oninput=run;i.onchange=()=>{dragging=false;run()}}
+function range(value,onset,min=0,max=100,show){const i=el('input',{type:'range',min,max,value});wire(i,onset,show);return i}
 function render(){
  $('count').hidden=!S.telemetryNotice;$('countok').onclick=()=>send('telemetry',{value:true});$('countoff').onclick=()=>send('telemetry',{value:false});$('countsw').checked=S.telemetry;$('countsw').onchange=e=>send('telemetry',{value:e.target.checked});
  $('host').textContent=S.host;const tr=S.track;
  $('src').textContent=tr?t('from'):'';$('title').textContent=tr?tr.title||'—':t('idle');$('artist').textContent=tr?[tr.artist,tr.album].filter(Boolean).join(' — '):t('idleSub');cover(tr&&tr.cover);
  $('state').textContent=(S.running?t('run'):t('stopped'))+(S.snapcast?' · Snapcast '+S.snapcast:'');
- if(Date.now()<busyUntil)return;
+ if(dragging||Date.now()<busyUntil)return;
  group=group&&S.groups.find(g=>g.name===group.name)||null;
  const gb=(label,g)=>{const b=el('button',{textContent:label,className:(g?group&&g.name===group.name:!group)?'on':''});b.onclick=()=>{group=g;render()};if(g)b.ondblclick=()=>{if(confirm(t('del')+' «'+g.name+'»?'))send('groups',{value:S.groups.filter(x=>x.name!==g.name)})};return b};
  const add=el('button',{textContent:t('newg')});add.onclick=newGroup;
  $('groups').replaceChildren(gb(t('all'),null),...S.groups.map(g=>gb(g.name,g)),add);
  const up=S.clients.filter(c=>c.connected&&inGroup(c)),avg=up.length?Math.round(up.reduce((a,c)=>a+c.volume,0)/up.length):0;
  $('master').value=avg;$('masterv').textContent=avg+'%';
- $('master').onchange=()=>{const d=+$('master').value-avg;if(d)up.forEach(c=>send('volume',{id:c.id,value:Math.max(0,Math.min(100,c.volume+d))}))};
+ // i valori di partenza si leggono quando afferri il cursore
+ const mean=()=>up.length?Math.round(up.reduce((a,c)=>a+c.volume,0)/up.length):0;
+ let base,from;const grab=()=>{base=up.map(c=>c.volume);from=mean()};grab();
+ wire($('master'),v=>Promise.all(up.map((c,i)=>{const n=Math.max(0,Math.min(100,base[i]+v-from));if(n===c.volume)return;c.volume=n;return send('volume',{id:c.id,value:n})})),v=>$('masterv').textContent=v+'%',grab);
  $('rooms').replaceChildren(...S.clients.filter(inGroup).map(c=>{
+  const pc=el('span',{className:'mu',style:'margin-left:auto',textContent:c.connected?c.volume+'%':t('offline')});
   const n=el('button',{className:'name',textContent:c.name,title:t('rename')});n.onclick=()=>{const v=prompt(t('rename'),c.name);if(v!==null)send('rename',{id:c.id,value:v})};
   const m=el('button',{textContent:c.muted?t('unmute'):t('mute'),className:c.muted?'on':''});m.onclick=()=>send('mute',{id:c.id,value:!c.muted});
-  return el('section',{className:'card'+(c.connected?'':' off')},el('div',{className:'row'},n,el('span',{className:'mu',style:'margin-left:auto',textContent:c.connected?c.volume+'%':t('offline')})),el('div',{className:'row'},range(c.volume,v=>send('volume',{id:c.id,value:v})),m))}));
+  return el('section',{className:'card'+(c.connected?'':' off')},el('div',{className:'row'},n,pc),el('div',{className:'row'},range(c.volume,v=>send('volume',{id:c.id,value:v}),0,100,v=>{if(!c.connected)return;c.volume=v;pc.textContent=v+'%';$('master').value=mean();$('masterv').textContent=mean()+'%'}),m))}));
  if(document.activeElement!==$('srvname'))$('srvname').value=S.host;
  if(document.activeElement!==$('buf'))$('buf').value=S.buffer;if(document.activeElement!==$('air'))$('air').value=S.airplayName||'';
- $('delays').replaceChildren(...S.clients.filter(c=>c.connected).map(c=>el('div',{className:'row'},el('span',{textContent:c.name,style:'width:150px'}),range(c.latency,v=>send('latency',{id:c.id,value:v}),-200,200),el('span',{textContent:c.latency+' ms'}))));
+ $('delays').replaceChildren(...S.clients.filter(c=>c.connected).map(c=>{const ms=el('span',{textContent:c.latency+' ms'});return el('div',{className:'row'},el('span',{textContent:c.name,style:'width:150px'}),range(c.latency,v=>send('latency',{id:c.id,value:v}),-200,200,v=>ms.textContent=v+' ms'),ms)}));
 }
 function newGroup(){const list=S.clients.map((c,i)=>(i+1)+'. '+c.name).join('\n');const name=prompt(t('gname'));if(!name)return;const pick=prompt(t('gwhich')+'\n'+list);if(!pick)return;const rooms=pick.split(',').map(x=>S.clients[+x-1]).filter(Boolean).map(c=>c.id);if(rooms.length)send('groups',{value:[...S.groups,{name,rooms}]})}
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s==='start'||confirm(t('confirm')))send('service',{value:b.dataset.s})});

@@ -31,6 +31,12 @@ public partial class MainWindow : Window
     ServerState state;
     RoomVm mine;
     Slider active;
+    // mentre trascini, il valore del cursore parte ogni 80 ms
+    readonly DispatcherTimer liveTimer = new() { Interval = TimeSpan.FromMilliseconds(80) };
+    int liveSent, groupAvg;
+    Dictionary<string, int> groupBase;
+    readonly Dictionary<string, object> queued = new();
+    readonly HashSet<string> sending = new();
     bool refreshing, quitting, loadingDevices, starting, audioError;
     string page = "home", coverKey, trackKey, groupsKey;
     Release update;
@@ -60,8 +66,9 @@ public partial class MainWindow : Window
             F<Button>("Nav" + p).Click += (_, _) => Go(p.ToLower());
 
         // i cursori mandano comandi solo quando è l'utente a muoverli, mai per un aggiornamento dal server
-        AddHandler(PointerPressedEvent, (_, e) => { active = SliderOf(e.Source); Hold(active); }, RoutingStrategies.Tunnel, true);
-        AddHandler(PointerReleasedEvent, (_, _) => { var x = active; active = null; if (x != null) Dispatcher.UIThread.Post(() => Commit(x)); }, RoutingStrategies.Tunnel, true);
+        AddHandler(PointerPressedEvent, (_, e) => { active = SliderOf(e.Source); Hold(active); StartLive(); }, RoutingStrategies.Tunnel, true);
+        liveTimer.Tick += (_, _) => Live();
+        AddHandler(PointerReleasedEvent, (_, _) => { var x = active; active = null; liveTimer.Stop(); if (x != null) Dispatcher.UIThread.Post(() => { Commit(x); groupBase = null; }); }, RoutingStrategies.Tunnel, true);
         AddHandler(KeyUpEvent, (_, e) => { if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down && SliderOf(e.Source) is { } x) Commit(x); }, RoutingStrategies.Tunnel, true);
         AddHandler(Button.ClickEvent, RoomClick, RoutingStrategies.Bubble);
         F<Slider>("BufferSlider").ValueChanged += (_, e) => F<TextBlock>("BufferLabel").Text = $"{Math.Round(e.NewValue / 50) * 50} ms";
@@ -361,6 +368,24 @@ public partial class MainWindow : Window
         else if (s?.DataContext is RoomVm r) r.HoldUntil = DateTime.Now.AddMinutes(1);
     }
 
+    void StartLive()
+    {
+        groupBase = null;
+        if (active == null) return;
+        liveSent = (int)Math.Round(active.Value);
+        liveTimer.Start();
+    }
+
+    void Live()
+    {
+        if (active == null) { liveTimer.Stop(); return; }
+        var v = (int)Math.Round(active.Value);
+        if (v == liveSent) return;
+        liveSent = v;
+        Commit(active);
+        Hold(active); // finché il tasto è giù, il server non deve riportare indietro il cursore
+    }
+
     void Commit(Slider s)
     {
         var v = (int)Math.Round(s.Value);
@@ -372,8 +397,15 @@ public partial class MainWindow : Window
                 // sposta tutte della stessa quantità: le differenze tra le stanze restano
                 var up = rooms.Where(r => r.Connected).ToList();
                 if (up.Count == 0) break;
-                var delta = v - (int)Math.Round(up.Average(r => r.Volume));
-                if (delta != 0) foreach (var r in up) Send("volume", r, Math.Clamp(r.Volume + delta, 0, 100));
+                // i valori di partenza restano fissi per tutto il trascinamento, anche arrivando a 0 o 100
+                if (groupBase == null) { groupBase = up.ToDictionary(r => r.Id, r => r.Volume); groupAvg = (int)Math.Round(up.Average(r => r.Volume)); }
+                foreach (var r in up)
+                {
+                    if (!groupBase.TryGetValue(r.Id, out var from)) continue;
+                    var to = Math.Clamp(from + v - groupAvg, 0, 100);
+                    if (to != r.Volume) Send("volume", r, to);
+                }
+                if (active == null) groupBase = null;
                 break;
             case "pc" when mine != null: Send("volume", mine, v); break;
             case "room" when s.DataContext is RoomVm r: Send("volume", r, v); break;
@@ -391,11 +423,16 @@ public partial class MainWindow : Window
         Do(action, r.Id, value);
     }
 
+    // una richiesta per volta per ogni comando: se ne arrivano altre, parte solo l'ultima
     async void Do(string action, string id, object value)
     {
         if (backend == null) return;
-        try { await backend.Act(action, id, value); }
-        catch (Exception x) { Say(x.Message); }
+        var key = action + "/" + id;
+        queued[key] = value;
+        if (!sending.Add(key)) return;
+        try { while (queued.Remove(key, out var next)) await backend.Act(action, id, next); }
+        catch (Exception x) { queued.Remove(key); Say(x.Message); }
+        finally { sending.Remove(key); }
     }
 
     void Server(string op, bool confirm)
