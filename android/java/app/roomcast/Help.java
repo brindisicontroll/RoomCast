@@ -163,6 +163,7 @@ final class Help {
         EditText host = field(address, "192.168.1.10", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         EditText pw = field(password, l("Password, se il server ne ha una", "Password, if the server has one"),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        say(l("La password viaggia senza cifratura nella tua rete di casa: usala solo su una rete di cui ti fidi.", "The password travels unencrypted on your home network: only use it on a network you trust."), MUTED).setTextSize(12);
         Button go = button(l("Prova", "Test"), () -> { });
         TextView result = say("", MUTED);
         Button use = button(l("Usa questo server", "Use this server"), () -> done.use(address));

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Guida "Non trovo il server?" in Windows e Android, con prova dell'indirizzo e diagnostica da copiare.
+  *A "Server not found?" guide on Windows and Android, with an address test and copyable diagnostics.*
+- La pagina web mostra l'indirizzo del server; la ricerca guarda solo gli indirizzi privati.
+  *The web page shows the server address; discovery only looks at private addresses.*
 - I cursori agiscono mentre li trascini, nell'app Windows e nella pagina web.
   *Sliders act while you drag them, in the Windows app and on the web page.*
 - Nella barra laterale dell'app c'è il collegamento al server Discord.

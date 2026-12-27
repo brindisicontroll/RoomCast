@@ -127,6 +127,7 @@ public class TroubleWindow : Window
         password.Watermark = L("Password, se il server ne ha una", "Password, if the server has one");
         body.Children.Add(address);
         body.Children.Add(password);
+        Say(L("La password viaggia senza cifratura nella tua rete di casa: usala solo su una rete di cui ti fidi.", "The password travels unencrypted on your home network: only use it on a network you trust."), "#98A1B0").FontSize = 12;
         Button test = null;
         var result = new TextBlock { TextWrapping = TextWrapping.Wrap };
         var useIt = new Button { Content = L("Usa questo server", "Use this server"), IsVisible = false, Classes = { "primary" } };

@@ -182,7 +182,10 @@ public static class Discovery
     static IEnumerable<IPAddress> Local() => NetworkInterface.GetAllNetworkInterfaces()
         .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
         .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-        .Select(a => a.Address).Where(a => a.AddressFamily == AddressFamily.InterNetwork && a.GetAddressBytes()[0] is 192 or 10 or 172);
+        .Select(a => a.Address).Where(a => a.AddressFamily == AddressFamily.InterNetwork && IsPrivate(a.GetAddressBytes()));
+
+    // solo gli indirizzi di casa: 10/8, 172.16/12, 192.168/16
+    public static bool IsPrivate(byte[] b) => b[0] == 10 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168);
 
     public static string MyAddresses() => string.Join(", ", Local().Select(a => a.ToString()).Distinct().Take(4));
 
