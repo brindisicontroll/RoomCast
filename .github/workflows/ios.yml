@@ -13,7 +13,7 @@ jobs:
         run: |
           mkdir -p out/Payload/RoomCast.app
           xcrun -sdk iphoneos swiftc -parse-as-library -O -target arm64-apple-ios16.0 ios/*.swift -o out/Payload/RoomCast.app/RoomCast
-          cp ios/Info.plist out/Payload/RoomCast.app/
+          cp ios/Info.plist ios/easysolutions.png out/Payload/RoomCast.app/
           python3 ios/icons.py out/Payload/RoomCast.app
           plutil -lint out/Payload/RoomCast.app/Info.plist
           (cd out && zip -qr ../RoomCast-unsigned.ipa Payload)
@@ -30,7 +30,7 @@ jobs:
           app=sim/RoomCast.app
           mkdir -p "$app" shots
           xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0-simulator ios/*.swift -o "$app/RoomCast"
-          cp ios/Info.plist "$app/"
+          cp ios/Info.plist ios/easysolutions.png "$app/"
           plutil -replace CFBundleSupportedPlatforms -json '["iPhoneSimulator"]' "$app/Info.plist"
           python3 ios/icons.py "$app"
           codesign -s - "$app"

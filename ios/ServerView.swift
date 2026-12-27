@@ -125,7 +125,7 @@ struct SettingsView: View {
                 Button(L("Apri", "Open")) { help = true }.buttonStyle(Pill())
             }
             Card {
-                link("Discord", L("Community Discord", "Discord community"), "https://discord.gg/CVdWTMRxrd")
+                link("EasySolutions", nil, "https://discord.gg/CVdWTMRxrd", logo: true)
                 link("MusicFlow", L("Player musicale, beta", "Music player, beta"), "https://musicflow.stuporeh.cloud")
                 link(L("Offrimi un caffè", "Buy me a coffee"), "Ko-fi", "https://ko-fi.com/brindisicontroll")
             }
@@ -138,12 +138,13 @@ struct SettingsView: View {
         .sheet(isPresented: $help) { HelpView(address: store.server) }
     }
 
-    private func link(_ title: String, _ subtitle: String, _ address: String) -> some View {
+    private func link(_ title: String, _ subtitle: String?, _ address: String, logo: Bool = false) -> some View {
         Link(destination: URL(string: address)!) {
             HStack {
+                if logo { PartnerLogo() }
                 VStack(alignment: .leading) {
                     Text(title).fontWeight(.semibold).foregroundStyle(Color.text)
-                    Text(subtitle).font(.footnote).foregroundStyle(Color.muted)
+                    if let subtitle { Text(subtitle).font(.footnote).foregroundStyle(Color.muted) }
                 }
                 Spacer()
                 Image(systemName: "arrow.up.right.square").foregroundStyle(Color.muted)

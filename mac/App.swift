@@ -97,7 +97,7 @@ struct RootView: View {
             nav(1, "Server", "server.rack")
             nav(2, L("Impostazioni", "Settings"), "slider.horizontal.3")
             Spacer()
-            external("Discord", L("Community Discord", "Discord community"), "https://discord.gg/CVdWTMRxrd")
+            external("EasySolutions", nil, "https://discord.gg/CVdWTMRxrd", logo: true)
             external("MusicFlow", L("Player musicale, beta", "Music player, beta"), "https://musicflow.stuporeh.cloud")
             HStack(spacing: 8) {
                 Circle().fill(store.offline ? Color.bad : Color.ok).frame(width: 8, height: 8)
@@ -124,12 +124,13 @@ struct RootView: View {
         .buttonStyle(.plain)
     }
 
-    private func external(_ title: String, _ subtitle: String, _ address: String) -> some View {
+    private func external(_ title: String, _ subtitle: String?, _ address: String, logo: Bool = false) -> some View {
         Link(destination: URL(string: address)!) {
             HStack {
+                if logo { PartnerLogo() }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).fontWeight(.semibold).foregroundStyle(Color.text)
-                    Text(subtitle).font(.caption).foregroundStyle(Color.muted)
+                    if let subtitle { Text(subtitle).font(.caption).foregroundStyle(Color.muted) }
                 }
                 Spacer()
                 Image(systemName: "arrow.up.right.square").foregroundStyle(Color.muted)

@@ -88,6 +88,15 @@ struct Field: ViewModifier {
 }
 extension View { func field() -> some View { modifier(Field()) } }
 
+/// Il logo di EasySolutions, piccolo.
+struct PartnerLogo: View {
+    var body: some View {
+        if let image = PlatformImage(named: "easysolutions") {
+            Image(platform: image).resizable().frame(width: 22, height: 22).clipShape(RoundedRectangle(cornerRadius: 6)).accessibilityHidden(true)
+        }
+    }
+}
+
 /// Le tre barre del logo.
 struct Logo: View {
     var scale: CGFloat = 1

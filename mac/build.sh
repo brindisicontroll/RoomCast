@@ -6,6 +6,7 @@ rm -rf out; mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Conte
 xcrun swiftc -parse-as-library -O -target arm64-apple-macos13.0 \
   ios/{Theme,Api,Store,Demo,Rooms,ServerView,Welcome}.swift mac/*.swift -o "$app/Contents/MacOS/RoomCast"
 cp mac/Info.plist "$app/Contents/"
+cp ios/easysolutions.png "$app/Contents/Resources/"
 
 # motore audio: snapclient di Homebrew (GPL-3.0) con le sue librerie dentro l'app
 brew list snapcast >/dev/null 2>&1 || brew install snapcast

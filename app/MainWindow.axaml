@@ -37,9 +37,9 @@
         <Button x:Name="DiscordButton" DockPanel.Dock="Bottom" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,8" Padding="12,10">
           <DockPanel>
             <PathIcon DockPanel.Dock="Right" Width="12" Height="12" Data="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3z M5 5h6v2H7v10h10v-4h2v6H5V5z" Foreground="{StaticResource Muted}" />
-            <StackPanel Spacing="1">
-              <TextBlock Text="Discord" FontWeight="SemiBold" />
-              <TextBlock Classes="muted" FontSize="11" Text="{DynamicResource S.Discord}" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="9">
+              <Border Width="22" Height="22" CornerRadius="6" ClipToBounds="True"><Image Source="/Assets/easysolutions.png" /></Border>
+              <TextBlock Text="EasySolutions" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
           </DockPanel>
         </Button>
