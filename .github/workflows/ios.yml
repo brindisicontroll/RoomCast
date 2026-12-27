@@ -1,0 +1,51 @@
+name: ios
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, ios-test]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned IPA
+        run: |
+          mkdir -p out/Payload/RoomCast.app
+          xcrun -sdk iphoneos swiftc -parse-as-library -O -target arm64-apple-ios16.0 ios/*.swift -o out/Payload/RoomCast.app/RoomCast
+          cp ios/Info.plist out/Payload/RoomCast.app/
+          python3 ios/icons.py out/Payload/RoomCast.app
+          plutil -lint out/Payload/RoomCast.app/Info.plist
+          (cd out && zip -qr ../RoomCast-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoomCast-ipa
+          path: RoomCast-unsigned.ipa
+  screenshots:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run in the simulator and take screenshots
+        run: |
+          app=sim/RoomCast.app
+          mkdir -p "$app" shots
+          xcrun -sdk iphonesimulator swiftc -parse-as-library -target arm64-apple-ios16.0-simulator ios/*.swift -o "$app/RoomCast"
+          cp ios/Info.plist "$app/"
+          plutil -replace CFBundleSupportedPlatforms -json '["iPhoneSimulator"]' "$app/Info.plist"
+          python3 ios/icons.py "$app"
+          codesign -s - "$app"
+          udid=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl ui "$udid" appearance dark
+          xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3
+          xcrun simctl install "$udid" "$app"
+          for screen in welcome rooms server settings help; do
+            xcrun simctl launch --terminate-running-process "$udid" eu.brindisicontroll.roomcast -demo "$screen" -AppleLanguages "(it)"
+            sleep 8
+            xcrun simctl io "$udid" screenshot "shots/$screen.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoomCast-screenshots
+          path: shots
