@@ -6,7 +6,7 @@ on:
     paths: ['mac/**', 'ios/**', '.github/workflows/mac.yml']
 jobs:
   app:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Build

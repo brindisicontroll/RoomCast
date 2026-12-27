@@ -8,6 +8,8 @@ struct RoomsView: View {
 
     var body: some View {
         Page {
+            // sul Mac logo e stato del server sono già nella barra laterale
+            #if os(iOS)
             HStack(spacing: 10) {
                 Logo()
                 Text("RoomCast").font(.title3.bold())
@@ -15,6 +17,7 @@ struct RoomsView: View {
                 Circle().fill(store.offline ? Color.bad : Color.ok).frame(width: 8, height: 8)
                 Text(store.offline ? L("Server non raggiungibile", "Server unreachable") : store.state?.host ?? "").font(.footnote).foregroundStyle(Color.muted)
             }
+            #endif
             nowPlaying
             groups
             if !store.rooms.filter(\.connected).isEmpty {
