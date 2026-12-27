@@ -92,7 +92,7 @@ extension View { func field() -> some View { modifier(Field()) } }
 struct PartnerLogo: View {
     var body: some View {
         if let image = PlatformImage(named: "easysolutions") {
-            Image(platform: image).resizable().frame(width: 22, height: 22).clipShape(RoundedRectangle(cornerRadius: 6)).accessibilityHidden(true)
+            Image(platform: image).resizable().interpolation(.high).frame(width: 20, height: 20).accessibilityHidden(true)
         }
     }
 }

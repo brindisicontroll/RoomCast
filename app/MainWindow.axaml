@@ -38,7 +38,7 @@
           <DockPanel>
             <PathIcon DockPanel.Dock="Right" Width="12" Height="12" Data="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3z M5 5h6v2H7v10h10v-4h2v6H5V5z" Foreground="{StaticResource Muted}" />
             <StackPanel Orientation="Horizontal" Spacing="9">
-              <Border Width="22" Height="22" CornerRadius="6" ClipToBounds="True"><Image Source="/Assets/easysolutions.png" /></Border>
+              <Image Source="/Assets/easysolutions.png" Width="20" Height="20" />
               <TextBlock Text="EasySolutions" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
           </DockPanel>
