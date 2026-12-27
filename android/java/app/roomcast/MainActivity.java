@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView title = text(getString(R.string.searching), 22, TEXT);
         LinearLayout list = column();
+        TextView hint = text(getString(R.string.same_network), 14, MUTED);
         EditText manual = new EditText(this);
         manual.setHint(R.string.manual);
         manual.setHintTextColor(MUTED);
@@ -100,6 +101,7 @@ public class MainActivity extends Activity {
         Button again = button(getString(R.string.retry), false);
         again.setOnClickListener(v -> showSearch());
         root.addView(title);
+        root.addView(hint);
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(manual, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(connect);
@@ -117,7 +119,11 @@ public class MainActivity extends Activity {
                 list.addView(b, roomcast ? 0 : list.getChildCount());
             }));
             runOnUiThread(() -> {
-                if (mine == generation && list.getChildCount() == 0) title.setText(R.string.not_found);
+                if (mine == generation && list.getChildCount() == 0) {
+                    title.setText(R.string.not_found);
+                    String ip = Discovery.myAddresses();
+                    hint.setText(ip.isEmpty() ? getString(R.string.same_network) : getString(R.string.my_address, ip));
+                }
             });
         }).start();
     }

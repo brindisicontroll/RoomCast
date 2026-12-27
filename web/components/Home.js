@@ -49,6 +49,16 @@ export default function Home({ lang }) {
         <p className="mu small" style={{ marginTop: 16 }}>{t.demo}</p>
       </section>
 
+      <section id="before">
+        <h2>{it ? 'Prima di iniziare' : 'Before you start'}</h2>
+        <p className="intro">{it ? 'Perché tutto si trovi, controlla queste tre cose.' : 'For everything to find each other, check these three things.'}</p>
+        <dl className="features">
+          <div><dt>{it ? 'Stessa rete' : 'Same network'}</dt><dd>{it ? 'Server, stanze e dispositivi (iPhone, Mac, telefono, PC) sullo stesso router, via Wi-Fi o cavo.' : 'Server, rooms and devices (iPhone, Mac, phone, PC) on the same router, over Wi-Fi or cable.'}</dd></div>
+          <div><dt>{it ? 'Stessa subnet' : 'Same subnet'}</dt><dd>{it ? 'Gli indirizzi devono iniziare allo stesso modo, per esempio tutti 192.168.1.x. Con 192.168.2.x non si trovano. Sul telefono l’indirizzo è nelle impostazioni Wi-Fi.' : 'Addresses must start the same way, for example all 192.168.1.x. With 192.168.2.x they will not find each other. A phone shows its address in the Wi-Fi settings.'}</dd></div>
+          <div><dt>{it ? 'Attenzione a' : 'Watch out for'}</dt><dd>{it ? 'Rete ospiti, ripetitori con una rete separata e VPN attive.' : 'Guest networks, repeaters with a separate network and active VPNs.'}</dd></div>
+        </dl>
+      </section>
+
       <section id="download">
         <h2>{t.dlt}</h2>
         <p className="intro">{t.dli}</p>

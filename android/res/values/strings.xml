@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="searching">Looking for your server…</string>
-    <string name="not_found">No server found. Check it is on, or type the address.</string>
+    <string name="not_found">I can\'t find the server. Check it is on and that the phone is on the same Wi-Fi and the same subnet, with no guest network or VPN.</string>
     <string name="connect">Connect</string>
     <string name="manual">Server address</string>
     <string name="play">Play on this phone</string>
@@ -21,4 +21,6 @@
     <string name="level_hotfix">Urgent fix</string>
     <string name="level_fix">Bug fixes</string>
     <string name="level_feature">New features</string>
+    <string name="my_address">This phone\'s address: %1$s</string>
+    <string name="same_network">The phone and the server must be on the same Wi-Fi network.</string>
 </resources>

@@ -319,6 +319,16 @@ def service(op):
     return run("systemctl", op, CONFIG["service"])
 
 
+def lan_ip():
+    """Indirizzo del server nella rete di casa. Il connect UDP non invia niente: sceglie solo l'interfaccia."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+    except OSError:
+        return ""
+
+
 def uptime():
     """Da quanto gira Snapcast (su macOS: da quanto gira RoomCast)."""
     if not MAC_OS:
@@ -458,7 +468,7 @@ def apply_update():
 
 def state():
     out = {"telemetry": telemetry_enabled(), "telemetryNotice": not telemetry_settings(), "roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
-           "host": server_name(), "running": service_active(), "uptime": uptime(),
+           "host": server_name(), "ip": lan_ip(), "running": service_active(), "uptime": uptime(),
            "clients": [], "track": None, "snapcast": None}
     try:
         srv = snap()

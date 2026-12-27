@@ -1,6 +1,6 @@
 # Troubleshooting
 
-- **Server not found** – same network (not a guest network); open `http://<server-ip>:8780`; check `systemctl status roomcast`; enter the address manually (search covers local networks, not VPNs).
+- **Server not found** – same network (not a guest network) and same subnet (`192.168.1.x` will not find `192.168.2.x`); turn off VPNs; keep ports 8780, 1704 and 1705 open on the home network; open `http://<server-ip>:8780`; check `systemctl status roomcast`; enter the address manually (search covers local networks, not VPNs).
 - **AirPlay missing** – `systemctl status snapserver avahi-daemon`, `journalctl -u snapserver -n 50`. VMs/containers need bridged networking. Disable the standalone `shairport-sync` service.
 - **Room offline** – device off or `snapclient` not running.
 - **No sound** – check mute, volume and output device.

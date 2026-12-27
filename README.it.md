@@ -40,6 +40,24 @@ Si basa su [Snapcast](https://github.com/snapcast/snapcast) e [Shairport Sync](h
 
 <sub>Le schermate usano dati di esempio.</sub>
 
+## Prima di iniziare
+
+1. **Stessa rete:** server, stanze e dispositivi (iPhone, Mac, telefono, PC) sullo stesso router, via Wi-Fi o cavo.
+2. **Stessa subnet:** gli indirizzi devono iniziare allo stesso modo, per esempio tutti `192.168.1.x`. Un dispositivo su `192.168.2.x` non trova un server su `192.168.1.x`.
+3. **Attenzione a:** rete ospiti, ripetitori che creano una rete separata, VPN attive.
+
+L'indirizzo di un telefono si legge nelle impostazioni Wi-Fi, toccando la rete a cui è collegato. *AirPlay* è la funzione di iPhone e Mac che manda l'audio a un altro dispositivo.
+
+## Se non trovo il server
+
+1. Controlla rete e subnet (vedi sopra).
+2. Spegni VPN e rete ospiti, poi riprova.
+3. Apri `http://<indirizzo-del-server>:8780` nel browser. Se si apre, scrivi quell'indirizzo a mano nell'app.
+4. Se non si apre, controlla che il server sia acceso: `systemctl status roomcast`.
+5. Se c'è un firewall, lascia aperte le porte 8780, 1704 e 1705 nella rete di casa.
+
+Altri casi nella [guida ai problemi](docs/it/problemi.md).
+
 ## Il server con un comando
 
 Su Raspberry Pi, Debian o Ubuntu:

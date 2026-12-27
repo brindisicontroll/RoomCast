@@ -47,6 +47,19 @@ final class Discovery {
     }
 
     /** Blocca fino alla fine della scansione: chiamare da un thread di lavoro. */
+    static String myAddresses() {
+        List<String> out = new ArrayList<>();
+        try {
+            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!n.isUp() || n.isLoopback()) continue;
+                for (InetAddress a : Collections.list(n.getInetAddresses()))
+                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) out.add(a.getHostAddress());
+            }
+        } catch (IOException ignored) {
+        }
+        return String.join(", ", out);
+    }
+
     static void scan(Listener listener) {
         Set<String> bases = new LinkedHashSet<>();
         try {

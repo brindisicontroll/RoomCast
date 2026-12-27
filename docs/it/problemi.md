@@ -1,7 +1,8 @@
 # Risoluzione dei problemi
 
 ## L'app non trova il server
-- PC e server sulla stessa rete (non una rete ospiti).
+- PC e server sulla stessa rete (non una rete ospiti) e sulla stessa subnet: `192.168.1.x` non trova `192.168.2.x`.
+- Spegni le VPN e, se c'è un firewall, lascia aperte le porte 8780, 1704 e 1705 nella rete di casa.
 - Apri `http://<ip-server>:8780` nel browser. Se non si apre, sul server: `systemctl status roomcast`.
 - Usa **Inserisci l'indirizzo a mano**. La ricerca automatica controlla solo le reti locali, non le VPN.
 

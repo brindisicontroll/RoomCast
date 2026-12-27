@@ -49,6 +49,24 @@ It is built on the excellent [Snapcast](https://github.com/snapcast/snapcast) an
                                    └── control: desktop app or web page
 ```
 
+## Before you start
+
+1. **Same network:** server, rooms and devices (iPhone, Mac, phone, PC) on the same router, over Wi-Fi or cable.
+2. **Same subnet:** addresses must start the same way, for example all `192.168.1.x`. A device on `192.168.2.x` will not find a server on `192.168.1.x`.
+3. **Watch out for:** guest networks, repeaters that create a separate network, active VPNs.
+
+A phone shows its address in the Wi-Fi settings, when you tap the network it is on. *AirPlay* is how an iPhone or Mac sends audio to another device.
+
+## If the server is not found
+
+1. Check network and subnet (see above).
+2. Turn off VPNs and guest networks, then try again.
+3. Open `http://<server-address>:8780` in a browser. If it loads, type that address into the app.
+4. If it does not load, check the server is running: `systemctl status roomcast`.
+5. With a firewall, keep ports 8780, 1704 and 1705 open on your home network.
+
+More cases in the [troubleshooting guide](docs/en/troubleshooting.md).
+
 ## Server in one command
 
 On a Raspberry Pi, Debian or Ubuntu machine:

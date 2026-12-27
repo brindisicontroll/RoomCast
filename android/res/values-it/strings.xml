@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="searching">Cerco il tuo server…</string>
-    <string name="not_found">Nessun server trovato. Controlla che sia acceso, o scrivi l\'indirizzo.</string>
+    <string name="not_found">Non trovo il server. Controlla che sia acceso e che il telefono sia sullo stesso Wi-Fi e sulla stessa subnet, senza rete ospiti o VPN.</string>
     <string name="connect">Collega</string>
     <string name="manual">Indirizzo del server</string>
     <string name="play">Suona su questo telefono</string>
@@ -21,4 +21,6 @@
     <string name="level_hotfix">Correzione urgente</string>
     <string name="level_fix">Correzioni</string>
     <string name="level_feature">Novità</string>
+    <string name="my_address">Indirizzo di questo telefono: %1$s</string>
+    <string name="same_network">Il telefono e il server devono stare sulla stessa rete Wi-Fi.</string>
 </resources>
