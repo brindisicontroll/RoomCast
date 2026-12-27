@@ -202,6 +202,12 @@
           </Border>
           <Border Classes="card">
             <DockPanel>
+              <Button x:Name="TroubleSettings" DockPanel.Dock="Right" Content="{DynamicResource S.Open}" />
+              <StackPanel><TextBlock Classes="h2" Text="{DynamicResource S.Connection}" /><TextBlock Classes="muted" Text="{DynamicResource S.Trouble}" /></StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="card">
+            <DockPanel>
               <Button x:Name="ChangeServer" DockPanel.Dock="Right" Content="{DynamicResource S.ChangeServer}" />
               <StackPanel><TextBlock Classes="h2" Text="{DynamicResource S.Server}" /><TextBlock x:Name="SettingsServer" Classes="muted" /></StackPanel>
             </DockPanel>
@@ -259,7 +265,7 @@
           <PathIcon Width="28" Height="28" Data="{StaticResource I.vol}" Foreground="#1B1405" />
         </Panel>
         <TextBlock x:Name="WelcomeTitle" Classes="h1" Text="{DynamicResource S.Welcome}" HorizontalAlignment="Center" Margin="0,36,0,0" />
-        <TextBlock Classes="muted" Text="{DynamicResource S.WelcomeSub}" TextAlignment="Center" />
+        <TextBlock x:Name="WelcomeSub" Classes="muted" TextWrapping="Wrap" MaxWidth="460" Text="{DynamicResource S.WelcomeSub}" TextAlignment="Center" />
         <StackPanel x:Name="FoundList" Spacing="8" Margin="0,12,0,0" />
         <Border x:Name="PasswordCard" Classes="card" IsVisible="False">
           <StackPanel Spacing="10"><TextBlock Classes="h2" Text="{DynamicResource S.Password}" />
@@ -269,6 +275,7 @@
         </Border>
         <Button x:Name="BackButton" HorizontalAlignment="Center" Content="{DynamicResource S.Cancel}" IsVisible="False" />
         <Button x:Name="ManualToggle" HorizontalAlignment="Center" Background="Transparent" Foreground="{StaticResource Muted}" Content="{DynamicResource S.Manual}" />
+        <Button x:Name="TroubleButton" HorizontalAlignment="Center" Content="{DynamicResource S.Trouble}" IsVisible="False" />
         <DockPanel x:Name="ManualRow" IsVisible="False"><Button x:Name="ManualOk" DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Content="{DynamicResource S.Connect}" /><TextBox x:Name="ManualBox" Watermark="192.168.1.10" /></DockPanel>
       </StackPanel>
     </Border>

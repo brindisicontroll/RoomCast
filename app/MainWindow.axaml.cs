@@ -99,6 +99,8 @@ public partial class MainWindow : Window
             try { Process.Start(new ProcessStartInfo("https://easysolutions.brindisicontroll.eu/roomcast") { UseShellExecute = true }); }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { Say("https://easysolutions.brindisicontroll.eu/roomcast"); }
         };
+        F<Button>("TroubleButton").Click += (_, _) => Trouble();
+        F<Button>("TroubleSettings").Click += (_, _) => Trouble();
         F<Button>("DialogOk").Click += (_, _) => CloseDialog(true);
         F<Button>("DialogCancel").Click += (_, _) => { F<Border>("Dialog").IsVisible = false; dialogDone = null; };
         F<Button>("DialogDelete").Click += (_, _) => CloseDialog(false);
@@ -171,10 +173,24 @@ public partial class MainWindow : Window
         var title = F<TextBlock>("WelcomeTitle");
         radar.Searching = true;
         title.Text = T("Welcome");
+        F<Button>("TroubleButton").IsVisible = false;
+        F<TextBlock>("WelcomeSub").Text = T("WelcomeSub");
         var found = await Task.Run(() => Discovery.Scan(f => Dispatcher.UIThread.Post(() => AddFound(f))));
         radar.Searching = false;
         if (found.Count > 0) title.Text = T("Found");
-        if (found.Count == 0) { Say(T("NotFound")); F<DockPanel>("ManualRow").IsVisible = true; }
+        if (found.Count == 0)
+        {
+            var mine = Discovery.MyAddresses();
+            F<TextBlock>("WelcomeSub").Text = T("NotFound") + (mine == "" ? "" : "\n" + string.Format(T("MyAddress"), mine));
+            F<DockPanel>("ManualRow").IsVisible = true;
+            F<Button>("TroubleButton").IsVisible = true;
+        }
+    }
+
+    void Trouble()
+    {
+        var typed = (F<TextBox>("ManualBox").Text ?? "").Trim();
+        new TroubleWindow(typed != "" ? typed : settings.Server, (host, password) => UseServer(host, true, password)).ShowDialog(this);
     }
 
     void AddFound(Found f)

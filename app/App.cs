@@ -52,7 +52,7 @@ static class Strings
         ["Rename"] = ("Nome della stanza", "Room name"), ["GroupName"] = ("Nome del gruppo", "Group name"), ["GroupRooms"] = ("Scegli le stanze. Doppio clic su un gruppo per modificarlo.", "Pick the rooms. Double-click a group to edit it."),
         ["Save"] = ("Salva", "Save"), ["Cancel"] = ("Annulla", "Cancel"), ["Delete"] = ("Elimina", "Delete"),
         ["Password"] = ("Password del server", "Server password"), ["WrongPassword"] = ("Password errata", "Wrong password"), ["ChangeServer"] = ("Cambia server", "Change server"),
-        ["NotFound"] = ("Nessun server trovato. Controlla che sia acceso, o scrivi l'indirizzo.", "No server found. Check it is on, or type the address."),
+        ["NotFound"] = ("Non trovo il server. Controlla che sia acceso e che questo dispositivo sia sulla stessa rete Wi-Fi o via cavo e sulla stessa subnet, senza rete ospiti o VPN.", "I can't find the server. Check it is on and that this device is on the same Wi-Fi or cable network and the same subnet, with no guest network or VPN."), ["Trouble"] = ("Non trovo il server?", "Server not found?"), ["Connection"] = ("Problemi di connessione", "Connection problems"), ["MyAddress"] = ("Indirizzo di questo dispositivo: {0}", "This device's address: {0}"),
         ["NoRepo"] = ("Disponibili dopo la pubblicazione su GitHub · versione {0}", "Available once published on GitHub · version {0}"), ["Current"] = ("Versione {0}: sei aggiornato", "Version {0}: you're up to date"), ["NewVersion"] = ("Disponibile la versione {0}", "Version {0} is available"), ["InstallUpdate"] = ("Installa", "Install"),
         ["TrayOpen"] = ("Apri RoomCast", "Open RoomCast"), ["TrayQuit"] = ("Esci", "Quit"),
         ["DayShort"] = ("g", "d"),
@@ -78,7 +78,7 @@ static class Strings
         ["Lang"] = ("Lingua", "Language"), ["Shortcuts"] = ("Scorciatoie da tastiera", "Keyboard shortcuts"), ["ShortcutsHelp"] = ("Funzionano anche con l'app ridotta.", "They work while the app is in the background."),
         ["VolUp"] = ("Volume su", "Volume up"), ["VolDown"] = ("Volume giù", "Volume down"), ["MuteKey"] = ("Muto", "Mute"), ["ShowKey"] = ("Mostra la finestra", "Show window"),
         ["Updates"] = ("Aggiornamenti", "Updates"), ["UpToDate"] = ("Hai l'ultima versione", "You're up to date"), ["Check"] = ("Controlla", "Check now"),
-        ["Welcome"] = ("Cerco il tuo server…", "Looking for your server…"), ["WelcomeSub"] = ("Non serve scrivere indirizzi: RoomCast controlla la rete di casa.", "No addresses to type: RoomCast scans your home network."),
+        ["Welcome"] = ("Cerco il tuo server…", "Looking for your server…"), ["WelcomeSub"] = ("Non serve scrivere indirizzi. Questo dispositivo e il server devono stare sulla stessa rete di casa.", "No addresses to type. This device and the server must be on the same home network."),
         ["Found"] = ("Trovato", "Found"), ["Connect"] = ("Collega", "Connect"), ["Manual"] = ("Inserisci l'indirizzo a mano", "Enter the address manually"),
     };
 }

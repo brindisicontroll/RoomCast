@@ -179,13 +179,16 @@ public record Found(string Address, string Name, bool Managed, bool Password);
 /// <summary>Cerca il server sulle sottoreti locali: prima RoomCast (8780), poi Snapcast (1705).</summary>
 public static class Discovery
 {
+    static IEnumerable<IPAddress> Local() => NetworkInterface.GetAllNetworkInterfaces()
+        .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
+        .Select(a => a.Address).Where(a => a.AddressFamily == AddressFamily.InterNetwork && a.GetAddressBytes()[0] is 192 or 10 or 172);
+
+    public static string MyAddresses() => string.Join(", ", Local().Select(a => a.ToString()).Distinct().Take(4));
+
     public static async Task<List<Found>> Scan(Action<Found> found)
     {
-        var bases = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-            .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-            .Select(a => a.Address).Where(a => a.AddressFamily == AddressFamily.InterNetwork)
-            .Select(a => a.GetAddressBytes()).Where(b => b[0] == 192 || b[0] == 10 || b[0] == 172)
+        var bases = Local().Select(a => a.GetAddressBytes())
             .Select(b => $"{b[0]}.{b[1]}.{b[2]}.").Distinct().Take(4).ToList();
         var results = new List<Found>();
         using var gate = new SemaphoreSlim(128);
