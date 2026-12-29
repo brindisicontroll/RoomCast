@@ -3,6 +3,10 @@ import Gallery from './Gallery';
 import Stats from './Stats';
 import DownloadButton from './DownloadButton';
 import Downloads from './Downloads';
+import FloorPlan from './FloorPlan';
+import Timeline from './Timeline';
+import Faq from './Faq';
+import { Network, Privacy, Status } from './Extra';
 
 export default function Home({ lang }) {
   const t = content[lang];
@@ -10,6 +14,7 @@ export default function Home({ lang }) {
   return (
     <main className="wrap">
       <div className="hero">
+        <div className="waves" aria-hidden="true"><i /><i /><i /><i /></div>
         <div>
           <div className="bars" aria-hidden="true"><i /><i /><i /></div>
           <h1>RoomCast</h1>
@@ -37,17 +42,22 @@ export default function Home({ lang }) {
         <h2>{t.howt}</h2>
         <p className="intro">{t.howi}</p>
         <ol className="flow">{t.steps.map(([h, p]) => <li key={h}><h3>{h}</h3><p className="mu">{p}</p></li>)}</ol>
+        <Network lang={lang} />
       </section>
+
+      <FloorPlan lang={lang} />
 
       <section id="features">
         <h2>{t.featt}</h2>
-        <dl className="features">{t.feats.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl>
+        <dl className="bento">{t.feats.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl>
       </section>
 
       <section>
         <Gallery className="gallery" captions items={t.gal.map(([n, c]) => ({ src: `/shots/${n}-${lang}.png`, alt: c }))} />
         <p className="mu small" style={{ marginTop: 16 }}>{t.demo}</p>
       </section>
+
+      <Privacy lang={lang} />
 
       <section id="before">
         <h2>{it ? 'Prima di iniziare' : 'Before you start'}</h2>
@@ -65,9 +75,17 @@ export default function Home({ lang }) {
         <Downloads lang={lang} rows={t.rows} smart={t.smart} sec={t.sec} />
       </section>
 
+      <Status lang={lang} />
+
+      <Timeline lang={lang} />
+
+      <Faq lang={lang} />
+
       <section className="coffee">
-        <h2>{it ? 'Ti è utile RoomCast?' : 'Is RoomCast useful to you?'}</h2>
-        <p className="intro">{it ? 'È gratis e resta gratis. Se vuoi dare una mano a portarlo avanti, puoi offrirmi un caffè.' : 'It is free and stays free. If you want to help keep it going, you can buy me a coffee.'}</p>
+        <div>
+          <h2>{it ? 'Sempre gratis.' : 'Always free.'}</h2>
+          <p className="intro">{it ? 'Niente versioni a pagamento, niente funzioni bloccate, niente pubblicità. Il codice è tutto pubblico. Se vuoi dare una mano a portarlo avanti, puoi offrirmi un caffè.' : 'No paid edition, no locked features, no ads. All the code is public. If you want to help keep it going, you can buy me a coffee.'}</p>
+        </div>
         <a className="btn p" href="https://ko-fi.com/brindisicontroll" rel="noopener">{it ? '☕ Offrimi un caffè' : '☕ Buy me a coffee'}</a>
       </section>
     </main>

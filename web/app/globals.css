@@ -134,3 +134,44 @@ nav a.panelbtn{border:1px solid var(--ac);border-radius:9px;padding:6px 14px;col
 @media(max-width:760px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.docnav{position:static;max-height:none}
 .docnav .toggle{display:block;width:100%;margin-top:8px;font:inherit;color:var(--tx);background:var(--raised);border:1px solid var(--line);border-radius:9px;min-height:40px}
 .docnav .list{display:none}.docnav.open .list,.docnav input:not(:placeholder-shown)~.list{display:block}}
+.hero{position:relative;isolation:isolate}
+.waves{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.waves i{position:absolute;left:68%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;border:1px solid var(--ac);opacity:0;animation:wave 8s linear infinite}
+.waves i:nth-child(2){animation-delay:2s}.waves i:nth-child(3){animation-delay:4s}.waves i:nth-child(4){animation-delay:6s}
+@keyframes wave{0%{transform:scale(.25);opacity:.45}100%{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.waves i{animation:none;opacity:.12}.waves i:nth-child(1){transform:scale(.45)}.waves i:nth-child(2){transform:scale(.65)}.waves i:nth-child(3){transform:scale(.85)}}
+.net{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1.2fr) 48px minmax(0,1fr);align-items:center;margin:48px 0 0;border:1px dashed var(--line);border-radius:18px;padding:28px}
+.net ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;text-align:center}.node span{color:var(--mu);font-size:14px}.node.main{border-color:var(--ac);padding:28px 16px}
+.wire{height:2px;background:repeating-linear-gradient(90deg,var(--ac) 0 6px,transparent 6px 12px);animation:wire 1s linear infinite}@keyframes wire{to{background-position:12px 0}}
+.net figcaption{grid-column:1/-1;text-align:center;margin-top:18px}
+.plan{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"living living living kitchen kitchen kitchen" "living living living study study bath" "bed bed bed study study bath";grid-auto-rows:112px;gap:4px;padding:4px;background:var(--line);border-radius:14px;max-width:760px}
+.plan button{border:0;background:var(--card);border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:8px;transition:background .2s}
+.plan button[aria-pressed=true]{background:#3a2f17}.plan small{color:var(--mu);font-size:13px}.plan [aria-pressed=true] small{color:var(--ac)}
+.plan .living{grid-area:living}.plan .kitchen{grid-area:kitchen}.plan .bed{grid-area:bed}.plan .study{grid-area:study}.plan .bath{grid-area:bath}
+.spk{position:relative;width:14px;height:14px;border-radius:50%;background:var(--mu);margin-bottom:8px}
+[aria-pressed=true] .spk{background:var(--ac)}.spk i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);opacity:0}
+[aria-pressed=true] .spk i{animation:ring 1.8s ease-out infinite}[aria-pressed=true] .spk i+i{animation-delay:.9s}
+@keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(3);opacity:0}}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0}
+.bento div{grid-column:span 2;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.bento div:nth-child(-n+2){grid-column:span 3;background:linear-gradient(150deg,#2a2314,var(--card) 65%)}
+.bento div:last-child{grid-column:span 6}
+.bento dt{font-weight:600;font-size:19px}.bento dd{margin:6px 0 0;color:var(--mu)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box{border:1px solid var(--line);border-radius:16px;padding:22px}.box.home{background:var(--card);border-color:var(--ac)}.box ul{margin:8px 0 0;padding-left:20px}.box li{margin:6px 0}
+.status{list-style:none;margin:0;padding:0;max-width:760px}.status li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.status b{font-weight:600;font-size:14px;text-align:right}.status .tested{color:var(--ok)}.status .untested{color:var(--ac)}.status .experimental{color:var(--mu)}
+.timeline{list-style:none;margin:32px 0 24px;padding:0 0 0 24px;border-left:2px solid var(--line);max-width:760px}
+.timeline li{position:relative;padding-bottom:20px}.timeline li::before{content:"";position:absolute;left:-31px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--ac)}
+.timeline p{margin:0 0 4px}.timeline .notes{white-space:pre-line}
+.search{width:100%;max-width:520px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0 20px}
+.faq{max-width:760px}.faq details{border-top:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:600;padding:14px 0}.faq p{margin:0 0 16px}
+.coffee{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}.coffee .intro{margin:0}
+.tree{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 24px;overflow-wrap:anywhere}.tree .ask{font-size:21px;font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:32px;margin-bottom:24px}.cols ul{list-style:none;margin:0;padding:0}.cols li{padding:4px 0}
+.cols .brand{display:inline-flex;margin:0 0 12px;text-decoration:none}
+@media(max-width:760px){.net{grid-template-columns:minmax(0,1fr);padding:20px}.wire{width:2px;height:28px;justify-self:center;background:repeating-linear-gradient(var(--ac) 0 6px,transparent 6px 12px);animation:none}
+.bento{grid-template-columns:minmax(0,1fr)}.bento div,.bento div:nth-child(n){grid-column:auto}.two{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cols>div{grid-column:1/-1}
+.plan{grid-template-areas:"living living" "kitchen kitchen" "bed study" "bed bath";grid-template-columns:repeat(2,minmax(0,1fr))}.waves i{left:50%;top:70%}}
+@media(prefers-reduced-motion:reduce){.wire,[aria-pressed=true] .spk i{animation:none}}

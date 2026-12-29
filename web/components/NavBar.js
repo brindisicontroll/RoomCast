@@ -13,7 +13,8 @@ export default function NavBar({ lang, home, base, t }) {
   const names = { stanze: 'rooms', uso: 'usage', problemi: 'troubleshooting', sicurezza: 'security', sviluppo: 'development' };
   const swap = lang === 'it' ? names : Object.fromEntries(Object.entries(names).map(([a, b]) => [b, a]));
   const moved = rest.replace(/^\/docs\/([a-z]+)$/, (m, s) => `/docs/${swap[s] ?? s}`);
-  const other = lang === 'it' ? `/en${moved === '/' ? '' : moved}` : moved;
+  const page = { '/aiuto': '/help', '/help': '/aiuto' }[moved] ?? moved;
+  const other = lang === 'it' ? `/en${page === '/' ? '' : page}` : page;
   return (
     <header className="bar">
       <nav className="wrap">
