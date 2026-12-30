@@ -91,6 +91,48 @@ A third-party app that only controls rooms uses `volume` and `mute`. Change volu
 {"action": "volume", "id": "aa:bb:cc:00:00:01", "value": 40}
 ```
 
+## Casting from an app (since 0.3.8)
+
+Your app becomes a source: the user picks the server in the player, as with Spotify Connect, and music plays in the rooms instead of the computer. No AirPlay, no Bluetooth: the app sends audio to the server over the home network.
+
+**1. Is it supported?** `/api/hello` answers `"cast": true`. If the field is missing (servers up to 0.3.7) or `false`, hide the option.
+
+**2. Send the audio** with one request that stays open while playing:
+
+```
+POST /api/cast?format=s16le&rate=44100&channels=2
+X-RoomCast-Password: <base64>
+Content-Type: application/octet-stream
+Transfer-Encoding: chunked
+```
+
+The body is 16-bit little-endian interleaved PCM (`rate`: 44100, 48000, 88200 or 96000). **Send at playback speed**, in blocks of about 100 ms and at most 200 ms ahead: if you push everything at once, pause and skip react late.
+
+Alternatively, with no `format` and `Content-Type: audio/...` you can send a whole file (MP3, FLAC, AAC, Ogg...). Handy for testing, but you cannot seek.
+
+**3. Title and cover** with `POST /api/action`, **before** opening the stream and on every track change or seek:
+
+```json
+{"action": "castInfo", "title": "August Evenings", "artist": "Luna Parco", "album": "Seafront", "position": 0, "duration": 214, "cover": "<base64 JPEG or PNG, up to 300 kB>"}
+```
+
+**4. Pause and stop:** `{"action": "castStop"}` and close the request. To resume, or after a seek, open a new one from the right point.
+
+**The response** arrives when the stream ends: `200` played to the end; `409` stopped (`castStop` or someone else casting: **stop and tell the user**, do not reopen on your own); `401` password; `400` bad audio or format; `503` the server cannot (reason in `error`).
+
+One caster at a time, the latest wins; AirPlay has priority. The very first time the server sets itself up and room audio pauses for about 3 seconds. Room volume is left as it is: **never raise it on your own**. Delay is about the server `buffer` plus the network.
+
+## Radio and Bluetooth (since 0.3.8)
+
+| Request | Effect |
+|---|---|
+| `GET /api/radio/search?q=deejay` | TuneIn stations: `{"stations": [{"name", "url": "tunein:s114685", "info"}]}` |
+| `{"action": "radioPlay", "value": url, "name": name}` | play a found or saved station |
+| `{"action": "radioStop"}` | stop |
+| `{"action": "stations", "value": [{"name", "url"}]}` | saved list (`tunein:...` or `http(s)://`) |
+| `{"action": "bluetooth", "value": true}` | Bluetooth input on or off |
+| `{"action": "bluetoothPair"}` | the server is discoverable for 2 minutes |
+
 ## Errors
 
 | Code | Meaning |

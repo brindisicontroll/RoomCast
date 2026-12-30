@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Radio TuneIn e Bluetooth in ingresso dal server, comandabili dall'app e dalla pagina web.
+  *TuneIn radio and Bluetooth input on the server, controlled from the app and the web page.*
+- Un'app può trasmettere il suo audio alle stanze (`/api/cast`).
+  *Apps can cast their audio to the rooms (`/api/cast`).*
+
+## Unreleased
 
 ## 0.3.7
 - API: a server audio fermo lo stato lo dice in `error`, `snapcast` è una stringa vuota e i comandi rispondono 503.

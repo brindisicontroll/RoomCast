@@ -91,6 +91,54 @@ Un'app di terzi che regola solo le stanze usa `volume` e `mute`. Il volume si ca
 {"action": "volume", "id": "aa:bb:cc:00:00:01", "value": 40}
 ```
 
+## Trasmettere da un'app (dalla 0.3.8)
+
+L'app diventa una sorgente: l'utente sceglie il server nel player, come con Spotify Connect, e la musica esce nelle stanze invece che dal computer. Niente AirPlay né Bluetooth: l'app manda l'audio al server sulla rete di casa.
+
+**1. Si può?** `/api/hello` risponde con `"cast": true`. Se il campo manca (server fino alla 0.3.7) o è `false`, non mostrare la voce.
+
+**2. Manda l'audio** con un'unica richiesta che resta aperta finché suona:
+
+```
+POST /api/cast?format=s16le&rate=44100&channels=2
+X-RoomCast-Password: <base64>
+Content-Type: application/octet-stream
+Transfer-Encoding: chunked
+```
+
+Il corpo è PCM a 16 bit little-endian, stereo interleaved (`rate`: 44100, 48000, 88200 o 96000). **Manda al passo della musica**, a blocchi di circa 100 ms con al massimo 200 ms di anticipo: se spingi tutto subito, pausa e salto reagiscono in ritardo.
+
+In alternativa senza `format` e con `Content-Type: audio/...` puoi mandare un file intero (MP3, FLAC, AAC, Ogg...): lo legge il server. Comodo per prove, ma non permette di saltare dentro il brano.
+
+**3. Titolo e copertina** con `POST /api/action`, **prima** di aprire il flusso e a ogni cambio di brano o salto:
+
+```json
+{"action": "castInfo", "title": "Sere d'agosto", "artist": "Luna Parco", "album": "Lungomare", "position": 0, "duration": 214, "cover": "<JPEG o PNG in base64, fino a 300 kB>"}
+```
+
+Compaiono in tutte le app e nella pagina web. Senza `cover` resta quella di prima; con `"cover": ""` si toglie.
+
+**4. Pausa e stop:** `{"action": "castStop"}` e chiudi la richiesta. Per riprendere, o dopo un salto, ne apri una nuova dal punto giusto.
+
+**La risposta** arriva quando il flusso finisce: `200` se è andata fino in fondo; `409` se è stata fermata (`castStop` o un altro che trasmette: **smetti e avvisa l'utente**, non riaprire da solo); `401` password; `400` audio o formato non validi; `503` il server non può (il motivo è in `error`).
+
+Regole: trasmette uno alla volta e l'ultimo arrivato prende il posto; AirPlay ha la precedenza. La primissima volta il server si prepara e l'audio delle stanze si interrompe per circa 3 secondi. Il volume resta quello delle stanze: **non alzarlo da solo**. Il ritardo è circa il `buffer` del server più la rete, quindi per i video serve compensarlo.
+
+`/api/state` ha `"cast": {"active": true, "unavailable": null}`.
+
+## Radio e Bluetooth (dalla 0.3.8)
+
+| Richiesta | Cosa fa |
+|---|---|
+| `GET /api/radio/search?q=deejay` | stazioni TuneIn: `{"stations": [{"name", "url": "tunein:s114685", "info"}]}` |
+| `{"action": "radioPlay", "value": url, "name": nome}` | suona una stazione trovata o salvata |
+| `{"action": "radioStop"}` | ferma |
+| `{"action": "stations", "value": [{"name", "url"}]}` | elenco salvato (`tunein:...` o `http(s)://`) |
+| `{"action": "bluetooth", "value": true}` | accende o spegne l'ingresso Bluetooth |
+| `{"action": "bluetoothPair"}` | il server si fa trovare per 2 minuti |
+
+Lo stato ha `radio` (`unavailable`, `playing`, `stations`) e `bluetooth` (`unavailable`, `enabled`, `device`, `pairing` in secondi).
+
 ## Errori
 
 | Codice | Significato |
