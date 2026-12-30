@@ -78,6 +78,8 @@ if [ "$CONFIGURE" = "new" ]; then
 echo "==> Installo i pacchetti"
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq snapserver shairport-sync avahi-daemon python3 >/dev/null
+# per app, radio e Bluetooth: se non si installano, il resto funziona lo stesso
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg bluez bluez-alsa-utils >/dev/null || echo "Audio da app, radio e Bluetooth non disponibili: pacchetti non installati."
 # shairport-sync lo avvia snapserver: il servizio a parte darebbe un doppione
 systemctl disable --now shairport-sync >/dev/null 2>&1 || true
 

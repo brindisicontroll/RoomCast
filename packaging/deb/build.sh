@@ -20,6 +20,7 @@ Section: sound
 Priority: optional
 Architecture: all
 Depends: python3, snapserver, shairport-sync, avahi-daemon
+Recommends: ffmpeg, bluez, bluez-alsa-utils
 Maintainer: brindisicontroll <noreply@github.com>
 Homepage: https://roomcast.brindisicontroll.eu
 Description: Synchronized multiroom audio with AirPlay

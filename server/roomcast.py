@@ -21,7 +21,7 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 VERSION = "0.0.0-dev"   # scritta da scripts/release.sh
 REPOSITORY = ""           # "utente/repository", scritta da scripts/release.sh
@@ -264,6 +264,8 @@ def track_of(srv):
 
 
 def cover_bytes():
+    if _cast["art"] and cast_active() and not track_of(snap()):
+        return _cast["art"]
     for st in snap().get("streams", []):
         ad = ((st.get("properties") or {}).get("metadata") or {}).get("artData") or {}
         if ad.get("data"):
@@ -363,6 +365,373 @@ def write_conf(pattern, replacement):
         raise RuntimeError("impostazione non trovata in snapserver.conf")
     path.write_text(new)
     return service("restart")
+
+
+# ---------- audio in ingresso: app, Bluetooth, radio ----------
+# Ognuna scrive in una sua pipe letta da Snapcast; il flusso "meta" suona la prima attiva,
+# in quest'ordine: AirPlay, app, Bluetooth, radio. La configurazione cambia solo al primo uso.
+FIFO_DIR = Path("/run/roomcast")
+TMPFILES = Path("/etc/tmpfiles.d/roomcast.conf")
+MIX = "RoomCast"
+FIFOS = ("app", "bluetooth", "radio")
+MAX_STATIONS = 30
+URL = re.compile(r"^https?://[^\s\"'<>\\]{4,500}$")
+PAIR_SECONDS = 120
+PCM_RATES = (44100, 48000, 88200, 96000)
+_cast = {"proc": None, "info": {}, "art": None, "at": 0.0}
+_cast_lock = threading.Lock()
+_radio = {"proc": None, "station": None}
+_bt = {"procs": [], "path": None, "name": None, "pair_until": 0.0}
+
+
+def stations_path():
+    return Path(CONFIG["data_dir"]) / "radio.json"
+
+
+def load_stations():
+    try:
+        return json.loads(stations_path().read_text())
+    except (OSError, ValueError):
+        return []
+
+
+def save_stations(items):
+    out = []
+    for item in items[:MAX_STATIONS]:
+        name, url = str(item["name"]).strip(), str(item["url"]).strip()
+        if not name or not NAME.fullmatch(name) or not URL.fullmatch(url):
+            raise ValueError("stazione non valida: servono un nome e un indirizzo http o https")
+        out.append({"name": name, "url": url})
+    stations_path().parent.mkdir(parents=True, exist_ok=True)
+    stations_path().write_text(json.dumps(out))
+
+
+def missing(kind):
+    """Il motivo per cui la sorgente non si può usare qui, oppure None."""
+    if MAC_OS or not Path("/run/systemd/system").is_dir():
+        return "serve un server Linux con systemd"
+    need = ["ffmpeg", "bluetoothctl", "bluealsa-cli"] if kind == "bluetooth" else ["ffmpeg"]
+    lost = [n for n in need if not shutil.which(n)]
+    if lost:
+        return "manca " + ", ".join(lost) + ": sudo apt install ffmpeg bluez bluez-alsa-utils"
+    if kind == "bluetooth" and not any(Path("/sys/class/bluetooth").glob("hci*")):
+        return "questo server non ha il Bluetooth"
+    return None
+
+
+def sources_ready():
+    return bool(re.search(rf"^source\s*=\s*meta:///.*[?&]name={MIX}\b", read_conf(), re.M))
+
+
+def mixed_conf(text):
+    """snapserver.conf con le pipe e il flusso meta dopo la prima sorgente."""
+    m = re.search(r"^source\s*=\s*(\S+).*$", text, re.M)
+    first = m and re.search(r"[?&]name=([^&]+)", m.group(1))
+    if not first:
+        raise RuntimeError("non trovo la sorgente audio in snapserver.conf")
+    extra = ("\n# aggiunte da RoomCast: audio da app, Bluetooth e radio\n"
+             + "".join(f"source = pipe://{FIFO_DIR}/{f}?name={f.capitalize()}&mode=read\n" for f in FIFOS)
+             + f"source = meta:///{first.group(1)}/App/Bluetooth/Radio?name={MIX}")
+    return text[:m.end()] + extra + text[m.end():]
+
+
+def enable_sources():
+    if sources_ready():
+        return
+    TMPFILES.write_text(f"d {FIFO_DIR} 0755 root root -\n" + "".join(f"p {FIFO_DIR}/{f} 0644 root root -\n" for f in FIFOS))
+    rc, out = run("systemd-tmpfiles", "--create", str(TMPFILES))
+    if rc:
+        raise RuntimeError(out[-200:])
+    path = Path(CONFIG["snapserver_conf"])
+    old = read_conf()
+    new = mixed_conf(old)
+    path.with_name(path.name + ".before-sources").write_text(old)
+    path.write_text(new)
+    service("restart")
+    time.sleep(3)
+    if not service_active():      # mai lasciare la casa senza audio
+        path.write_text(old)
+        service("restart")
+        raise RuntimeError("Snapcast non accetta la nuova configurazione: rimessa quella di prima")
+    _status["t"] = 0
+    follow_mix()
+
+
+def follow_mix():
+    """Le stanze (anche quelle nuove) devono ascoltare il flusso che unisce le sorgenti."""
+    if not sources_ready():
+        return
+    for g in snap().get("groups", []):
+        if g.get("stream_id") != MIX:
+            rpc("Group.SetStream", {"id": g["id"], "stream_id": MIX})
+
+
+def open_fifo(name):
+    """Apre la pipe solo se Snapcast la sta leggendo: altrimenti si resterebbe bloccati."""
+    for _ in range(20):
+        try:
+            fd = os.open(FIFO_DIR / name, os.O_WRONLY | os.O_NONBLOCK)
+            os.set_blocking(fd, True)
+            return fd
+        except OSError:
+            time.sleep(0.25)
+    raise RuntimeError("Snapcast non sta leggendo la sorgente: riavvia il server")
+
+
+def stop_proc(p):
+    if p and p.poll() is None:
+        p.terminate()
+        try:
+            p.wait(3)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+
+
+def ffmpeg_cmd(source):
+    return ["ffmpeg", "-nostdin", "-loglevel", "error", *source, "-vn", "-f", "s16le", "-ar", "48000", "-ac", "2", "pipe:1"]
+
+
+def start_into(name, source, stdin):
+    fd = open_fifo(name)
+    try:
+        return subprocess.Popen(ffmpeg_cmd(source), stdin=stdin, stdout=fd, stderr=subprocess.DEVNULL)
+    finally:
+        os.close(fd)
+
+
+# --- audio mandato da un'app (un computer che «trasmette» alle stanze) ---
+def cast_source(query):
+    """Parametri di ffmpeg per il corpo della richiesta: PCM dichiarato oppure un file o flusso riconosciuto da solo."""
+    q = {k: v[0] for k, v in parse_qs(query).items()}
+    if q.get("format") != "s16le":
+        return ["-protocol_whitelist", "pipe", "-i", "pipe:0"]
+    rate, channels = int(q.get("rate", 44100)), int(q.get("channels", 2))
+    if rate not in PCM_RATES or channels not in (1, 2):
+        raise ValueError("formato PCM non valido")
+    return ["-f", "s16le", "-ar", str(rate), "-ac", str(channels), "-i", "pipe:0"]
+
+
+def body_chunks(rfile, headers):
+    """Il corpo a pezzi, chunked o con Content-Length. Se si interrompe a metà solleva ConnectionError."""
+    def exactly(n):
+        while n:
+            data = rfile.read1(min(n, 16384))
+            if not data:
+                raise ConnectionError("trasmissione interrotta")
+            n -= len(data)
+            yield data
+
+    if headers.get("Transfer-Encoding", "").lower() == "chunked":
+        while True:
+            line = rfile.readline(64)
+            if not line.endswith(b"\n"):
+                raise ConnectionError("trasmissione interrotta")
+            size = int(line.split(b";")[0], 16)
+            if not size:
+                return
+            yield from exactly(size)
+            rfile.readline(8)
+    else:
+        yield from exactly(int(headers.get("Content-Length", 0)))
+
+
+def cast_active():
+    return _cast["proc"] is not None and _cast["proc"].poll() is None
+
+
+def cast_stop():
+    with _cast_lock:
+        p = _cast["proc"]
+        _cast.update(proc=None, info={}, art=None)
+    stop_proc(p)
+
+
+def cast_start(source):
+    reason = missing("cast")
+    if reason:
+        raise RuntimeError(reason)
+    enable_sources()
+    radio_stop()
+    cast_stop()           # trasmette uno alla volta: l'ultimo arrivato prende il posto
+    proc = start_into("app", source, subprocess.PIPE)
+    with _cast_lock:
+        _cast["proc"] = proc
+    return proc
+
+
+def cast_info(b):
+    """Titolo e copertina di quello che l'app sta trasmettendo."""
+    info = {k: str(b.get(k) or "")[:200] for k in ("title", "artist", "album")}
+    info["position"] = max(0.0, float(b.get("position") or 0))
+    info["duration"] = max(0.0, float(b.get("duration") or 0))
+    art = None
+    if b.get("cover"):
+        data = base64.b64decode(str(b["cover"]), validate=True)
+        kind = "image/png" if data.startswith(b"\x89PNG") else "image/jpeg" if data.startswith(b"\xff\xd8") else None
+        if not kind or len(data) > 300_000:
+            raise ValueError("copertina: JPEG o PNG fino a 300 kB")
+        art = (data, kind)
+    _cast.update(info=info, art=art if art or "cover" in b else _cast["art"], at=time.monotonic())
+
+
+def cast_track():
+    i = _cast["info"]
+    if not cast_active() or not i.get("title"):
+        return None
+    position = i["position"] + time.monotonic() - _cast["at"] - buffer_ms() / 1000 if i["duration"] else 0
+    art = _cast["art"]
+    return {"position": round(min(max(position, 0), i["duration"]), 1), "duration": i["duration"], "title": i["title"],
+            "album": i["album"], "artist": i["artist"], "cover": f"app-{len(art[0])}-{abs(hash(art[0])) % 10**8}" if art else None}
+
+
+# --- radio ---
+def radio_stop():
+    stop_proc(_radio["proc"])
+    _radio.update(proc=None, station=None)
+
+
+def radio_play(name, url):
+    if not URL.fullmatch(url):
+        raise ValueError("indirizzo della radio non valido")
+    reason = missing("radio")
+    if reason:
+        raise RuntimeError(reason)
+    enable_sources()
+    cast_stop()
+    radio_stop()
+    source = ["-protocol_whitelist", "http,https,tcp,tls,crypto", "-rw_timeout", "15000000", "-i", url]
+    proc = start_into("radio", source, subprocess.DEVNULL)
+    time.sleep(2)
+    if proc.poll() is not None:
+        raise RuntimeError("la radio non risponde o l'indirizzo non è un flusso audio")
+    _radio.update(proc=proc, station={"name": name, "url": url})
+
+
+def radio_state():
+    on = _radio["proc"] is not None and _radio["proc"].poll() is None
+    return {"unavailable": missing("radio"), "playing": _radio["station"] if on else None, "stations": load_stations()}
+
+
+# --- Bluetooth in ingresso ---
+def bt_flag():
+    return Path(CONFIG["data_dir"]) / "bluetooth.on"
+
+
+def bt_stop_audio():
+    for p in _bt["procs"]:
+        stop_proc(p)
+    _bt.update(procs=[], path=None, name=None)
+
+
+def bt_enable(on):
+    if not on:
+        bt_flag().unlink(missing_ok=True)
+        bt_stop_audio()
+        run("bluetoothctl", "discoverable", "off")
+        run("bluetoothctl", "pairable", "off")
+        return
+    reason = missing("bluetooth")
+    if reason:
+        raise RuntimeError(reason)
+    rc, out = run("systemctl", "enable", "--now", "bluetooth", "bluealsa")
+    if rc:
+        raise RuntimeError(out[-200:])
+    rc, out = run("bluetoothctl", "power", "on")
+    if rc:
+        raise RuntimeError("nessun adattatore Bluetooth acceso")
+    enable_sources()
+    bt_flag().parent.mkdir(parents=True, exist_ok=True)
+    bt_flag().write_text("on")
+
+
+def bt_pair():
+    """Per due minuti il server si fa trovare e accetta un telefono. Fuori da lì non accetta nessuno."""
+    if not bt_flag().exists():
+        bt_enable(True)
+    if time.time() < _bt["pair_until"]:
+        return
+    _bt["pair_until"] = time.time() + PAIR_SECONDS
+    threading.Thread(target=pairing_window, daemon=True).start()
+
+
+def pairing_window():
+    p = subprocess.Popen(["bluetoothctl"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+    def say(*lines):
+        try:
+            p.stdin.write("".join(x + "\n" for x in lines).encode())
+            p.stdin.flush()
+        except (OSError, ValueError):
+            pass
+
+    def answer():
+        seen = b""
+        while True:
+            chunk = os.read(p.stdout.fileno(), 4096)
+            if not chunk:
+                return
+            seen = (seen + chunk)[-600:]
+            if b"(yes/no)" in seen:
+                say("yes")
+                seen = b""
+            for mac in re.findall(rb"Device ((?:[0-9A-F]{2}:){5}[0-9A-F]{2}) Paired: yes", seen):
+                say("trust " + mac.decode())
+                seen = b""
+
+    threading.Thread(target=answer, daemon=True).start()
+    try:
+        say("agent off", "agent NoInputNoOutput", "default-agent", f"system-alias {MIX} {server_name()}"[:60],
+            "pairable on", "discoverable on")
+        time.sleep(PAIR_SECONDS)
+        say("discoverable off", "pairable off", "quit")
+        p.wait(5)
+    finally:
+        stop_proc(p)
+
+
+def parse_bt_pcm(listing):
+    """Il primo telefono che sta mandando audio (A2DP) tra i percorsi di bluealsa-cli."""
+    for line in listing.split():
+        m = re.fullmatch(r"/org/bluealsa/hci\d+/dev_([0-9A-F_]{17})/a2dpsnk/source", line)
+        if m:
+            return line, m.group(1).replace("_", ":")
+    return None, None
+
+
+def bt_follow():
+    """Collega l'audio del telefono alla pipe, e stacca quando se ne va."""
+    path, mac = parse_bt_pcm(run("bluealsa-cli", "list-pcms")[1])
+    alive = _bt["procs"] and all(p.poll() is None for p in _bt["procs"])
+    if alive and path == _bt["path"]:
+        return
+    bt_stop_audio()
+    if not path:
+        return
+    info = run("bluealsa-cli", "info", path)[1]
+    rate = re.search(r"^(?:Rate|Sampling):\s*(\d+)", info, re.M)
+    src = subprocess.Popen(["bluealsa-cli", "open", path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    out = start_into("bluetooth", ["-f", "s16le", "-ar", rate.group(1) if rate else "44100", "-ac", "2", "-i", "pipe:0"], src.stdout)
+    src.stdout.close()
+    name = re.search(r"^\s*Name:\s*(.+)$", run("bluetoothctl", "info", mac)[1], re.M)
+    _bt.update(procs=[out, src], path=path, name=name.group(1) if name else mac)
+
+
+def bt_state():
+    return {"unavailable": missing("bluetooth"), "enabled": bt_flag().exists(), "device": _bt["name"],
+            "pairing": max(0, int(_bt["pair_until"] - time.time()))}
+
+
+def sources_loop():
+    while True:
+        try:
+            with LOCK:
+                if bt_flag().exists() and not missing("bluetooth"):
+                    bt_follow()
+                follow_mix()
+        except (OSError, RuntimeError, ValueError) as e:
+            print(f"sorgenti: {e}", flush=True)
+        time.sleep(3)
 
 
 # ---------- gruppi (zone) ----------
@@ -470,13 +839,14 @@ def state():
     running = service_active()
     out = {"telemetry": telemetry_enabled(), "telemetryNotice": not telemetry_settings(), "roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
            "host": server_name(), "ip": lan_ip(), "running": running, "uptime": uptime() if running else 0,
-           "clients": [], "track": None, "snapcast": ""}
+           "clients": [], "track": None, "snapcast": "", "radio": radio_state(), "bluetooth": bt_state(),
+           "cast": {"unavailable": missing("cast"), "active": cast_active()}, "sourcesReady": sources_ready()}
     try:
         srv = snap()
         known, clients = load_devices(), clients_of(srv)
         for c in clients:
             c["os"] = os_name(c["id"], c["os"], known)
-        out.update(clients=clients, track=track_of(srv),
+        out.update(clients=clients, track=track_of(srv) or cast_track(),
                    snapcast=(srv.get("server", {}).get("snapserver") or {}).get("version") or "")
     except (OSError, RuntimeError, ValueError):
         # snapcast resta una stringa: un client che se l'aspetta non deve rompersi a server fermo
@@ -542,6 +912,23 @@ def act(b):
         if not re.fullmatch(r"[A-Za-z0-9 _.-]{1,30}", name):
             raise ValueError("nome AirPlay: lettere, numeri, spazio . _ -")
         write_conf(r"^(source\s*=\s*airplay://.*?[?&]devicename=)[^&\n]*", lambda m: m.group(1) + name)
+    elif a == "castInfo":
+        cast_info(b)
+    elif a == "castStop":
+        cast_stop()
+    elif a == "radioPlay":
+        station = next((x for x in load_stations() if x["url"] == b.get("value")), None)
+        if not station:
+            raise ValueError("stazione non trovata")
+        radio_play(station["name"], station["url"])
+    elif a == "radioStop":
+        radio_stop()
+    elif a == "stations":
+        save_stations(b.get("value", []))
+    elif a == "bluetooth":
+        bt_enable(bool(b.get("value")))
+    elif a == "bluetoothPair":
+        bt_pair()
     elif a == "groups":
         groups = [{"name": str(g["name"])[:30], "rooms": [c for c in g["rooms"] if CID.fullmatch(c)]}
                   for g in b.get("value", [])[:12]]
@@ -605,7 +992,7 @@ class Handler(BaseHTTPRequestHandler):
             script = (WEB / "room.sh").read_text().replace("__SERVER__", host, 1)
             return self.send(200, script.encode(), "text/x-shellscript; charset=utf-8")
         if path == "/api/hello":
-            return self.send(200, {"roomcast": VERSION, "host": server_name(), "password": bool(CONFIG["password_hash"])})
+            return self.send(200, {"roomcast": VERSION, "host": server_name(), "password": bool(CONFIG["password_hash"]), "cast": missing("cast") is None})
         if not self.authorized():
             return self.send(401, {"error": "password richiesta"})
         if path == "/api/state":
@@ -624,7 +1011,51 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, data, kind) if data else self.send(404, {"error": "nessuna copertina"})
         self.send(404, {"error": "non trovato"})
 
+    def cast(self, query):
+        """L'app manda l'audio nel corpo della richiesta: la risposta arriva quando la trasmissione finisce."""
+        self.close_connection = True
+        # il tipo audio obbliga il browser al preflight, come il JSON dei comandi
+        kind = (self.headers.get("Content-Type") or "").lower()
+        if not self.host_ok() or not (kind.startswith("audio/") or kind == "application/octet-stream"):
+            return self.send(403, {"error": "non consentito"})
+        if not self.authorized():
+            return self.send(401, {"error": "password richiesta"})
+        proc = None
+        try:
+            source = cast_source(query)
+            # poco margine in rete: chi trasmette va al passo della musica e la pausa è pronta
+            self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
+            self.connection.settimeout(60)
+            if (self.headers.get("Expect") or "").lower() == "100-continue":
+                self.wfile.write(b"HTTP/1.1 100 Continue\r\n\r\n")
+            with LOCK:
+                proc = cast_start(source)
+            for data in body_chunks(self.rfile, self.headers):
+                proc.stdin.write(data)
+                proc.stdin.flush()
+            proc.stdin.close()
+            proc.wait()                   # fine regolare: si suona fino in fondo
+            code, out = (200, {"ok": True}) if proc.returncode == 0 else (400, {"error": "audio non riconosciuto o trasmissione fermata"})
+        except ValueError as e:
+            code, out = 400, {"error": str(e)[:200]}
+        except BrokenPipeError:           # fermata da castStop o da un altro che trasmette
+            code, out = 409, {"error": "trasmissione fermata"}
+        except (RuntimeError, OSError) as e:
+            code, out = 503, {"error": str(e)[:200]}
+        finally:
+            if proc and _cast["proc"] is proc:
+                cast_stop()
+            elif proc:
+                stop_proc(proc)
+        try:
+            self.send(code, out)
+        except OSError:
+            pass
+
     def do_POST(self):
+        url = urlparse(self.path)
+        if url.path == "/api/cast":
+            return self.cast(url.query)
         # il Content-Type JSON obbliga il browser al preflight: niente richieste da altri siti
         if not self.host_ok() or self.headers.get("Content-Type") != "application/json":
             return self.send(403, {"error": "non consentito"})
@@ -632,7 +1063,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(401, {"error": "password richiesta"})
         try:
             size = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(min(size, 16384)) or b"{}")
+            body = json.loads(self.rfile.read(min(size, 524288)) or b"{}")
             with LOCK:
                 act(body)
             self.send(200, {"ok": True})
@@ -645,6 +1076,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     threading.Thread(target=listen_progress, daemon=True).start()
     threading.Thread(target=telemetry_loop, daemon=True).start()
+    threading.Thread(target=sources_loop, daemon=True).start()
     server = ThreadingHTTPServer((CONFIG["bind"], int(CONFIG["port"])), Handler)
     print(f"RoomCast {VERSION} in ascolto su {CONFIG['bind']}:{CONFIG['port']}", flush=True)
     server.serve_forever()
