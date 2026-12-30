@@ -20,7 +20,7 @@ export default function NavBar({ lang, home, base, t }) {
       <nav className="wrap">
         <Link className="brand" href={home}><img src="/logo.svg" alt="" width="30" height="30" />RoomCast</Link>
         <a className="hide" href={`${home}#how`}>{t.how}</a>
-        <a className="hide" href={`${home}#features`}>{t.features}</a>
+        <a className="hide" href={`${home}#app`}>{lang === 'it' ? 'L’app' : 'The app'}</a>
         <Link href={`${base}/demo`}>Demo</Link>
         <Link href={`${base}/docs`}>Docs</Link>
         <a href={`${home}#download`}>{t.download}</a>

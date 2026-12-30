@@ -112,7 +112,7 @@
     "button": "Scarica il file .apk"
    },
    {
-    "name": "Stanza Raspberry / Linux",
+    "name": "Stanza Linux",
     "text": "Un comando, mettendo l'indirizzo del tuo server.",
     "code": "curl -fsSL http://<server>:8780/room.sh | sudo bash",
     "file": "",
@@ -233,7 +233,7 @@
     "button": "Download the .apk"
    },
    {
-    "name": "Raspberry / Linux room",
+    "name": "Linux room",
     "text": "One command, with your server's address.",
     "code": "curl -fsSL http://<server>:8780/room.sh | sudo bash",
     "file": "",

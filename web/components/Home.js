@@ -3,7 +3,9 @@ import Gallery from './Gallery';
 import Stats from './Stats';
 import DownloadButton from './DownloadButton';
 import Downloads from './Downloads';
-import FloorPlan from './FloorPlan';
+import Showcase from './Showcase';
+import Needs from './Needs';
+import Before from './Before';
 import Timeline from './Timeline';
 import Faq from './Faq';
 import { Network, Privacy, Status } from './Extra';
@@ -45,29 +47,13 @@ export default function Home({ lang }) {
         <Network lang={lang} />
       </section>
 
-      <FloorPlan lang={lang} />
-
-      <section id="features">
-        <h2>{t.featt}</h2>
-        <dl className="bento">{t.feats.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl>
-      </section>
-
-      <section>
-        <Gallery className="gallery" captions items={t.gal.map(([n, c]) => ({ src: `/shots/${n}-${lang}.png`, alt: c }))} />
-        <p className="mu small" style={{ marginTop: 16 }}>{t.demo}</p>
-      </section>
+      <Showcase lang={lang} shots={t.gal} note={t.demo} />
 
       <Privacy lang={lang} />
 
-      <section id="before">
-        <h2>{it ? 'Prima di iniziare' : 'Before you start'}</h2>
-        <p className="intro">{it ? 'Perché tutto si trovi, controlla queste tre cose.' : 'For everything to find each other, check these three things.'}</p>
-        <dl className="features">
-          <div><dt>{it ? 'Stessa rete' : 'Same network'}</dt><dd>{it ? 'Server, stanze e dispositivi (iPhone, Mac, telefono, PC) sullo stesso router, via Wi-Fi o cavo.' : 'Server, rooms and devices (iPhone, Mac, phone, PC) on the same router, over Wi-Fi or cable.'}</dd></div>
-          <div><dt>{it ? 'Stessa subnet' : 'Same subnet'}</dt><dd>{it ? 'Gli indirizzi devono iniziare allo stesso modo, per esempio tutti 192.168.1.x. Con 192.168.2.x non si trovano. Sul telefono l’indirizzo è nelle impostazioni Wi-Fi.' : 'Addresses must start the same way, for example all 192.168.1.x. With 192.168.2.x they will not find each other. A phone shows its address in the Wi-Fi settings.'}</dd></div>
-          <div><dt>{it ? 'Attenzione a' : 'Watch out for'}</dt><dd>{it ? 'Rete ospiti, ripetitori con una rete separata e VPN attive.' : 'Guest networks, repeaters with a separate network and active VPNs.'}</dd></div>
-        </dl>
-      </section>
+      <Needs lang={lang} />
+
+      <Before lang={lang} />
 
       <section id="download">
         <h2>{t.dlt}</h2>

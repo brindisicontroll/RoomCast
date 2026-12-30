@@ -5,18 +5,18 @@ import { useEffect, useState } from 'react';
 // Misure del 26/12/2026: server su mini PC (AMD Ryzen 7 6800H, un core assegnato), pacchetto Windows 0.3.0.
 const L = {
   it: {
-    real: 'misurato', guess: 'stima', down: 'Da scaricare', disk: 'Spazio occupato', ram: 'Memoria', cpu: 'Processore', speed: 'Reattività',
+    guess: 'stima', step1: 'Installa il server', step2: 'Aggiungi le stanze', more: 'Consumi e dimensioni', what: 'Voce', copy: 'Copia', copied: 'Copiato', down: 'Da scaricare', disk: 'Spazio occupato', ram: 'Memoria', cpu: 'Processore', speed: 'Reattività',
     win: 'Scarica per Windows', andr: 'Scarica per Android', srv: 'Scarica l’archivio', sums: 'Impronte SHA-256 dei file',
     winSpeed: 'stato aggiornato ogni 2 s', srvSpeed: 'risposta in 0,5 ms (sul server)', buffer: 'audio con buffer di 500 ms, regolabile',
     core: '% di un core', pi: 'Su Raspberry Pi 4', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
-    note: '«Misurato» viene da prove sui file pubblicati e su un server in funzione; «stima» è un’indicazione non ancora verificata su quel dispositivo. I consumi cambiano con l’hardware.',
+    note: 'I numeri senza indicazione sono misurati sui file pubblicati e su un server in funzione; «stima» è un valore non ancora verificato su quel dispositivo. I consumi cambiano con l’hardware.',
   },
   en: {
-    real: 'measured', guess: 'estimate', down: 'Download', disk: 'Disk space', ram: 'Memory', cpu: 'Processor', speed: 'Responsiveness',
+    guess: 'estimate', step1: 'Install the server', step2: 'Add your rooms', more: 'Usage and sizes', what: 'Item', copy: 'Copy', copied: 'Copied', down: 'Download', disk: 'Disk space', ram: 'Memory', cpu: 'Processor', speed: 'Responsiveness',
     win: 'Download for Windows', andr: 'Download for Android', srv: 'Download the archive', sums: 'SHA-256 checksums',
     winSpeed: 'state refreshed every 2 s', srvSpeed: '0.5 ms response (on the server)', buffer: 'audio with a 500 ms buffer, adjustable',
     core: '% of one core', pi: 'On a Raspberry Pi 4', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
-    note: '“Measured” comes from tests on the published files and on a running server; “estimate” is an indication not yet verified on that device. Usage varies with hardware.',
+    note: 'Unmarked figures are measured on the published files and a running server; “estimate” is a value not yet verified on that device. Usage varies with hardware.',
   },
 };
 
@@ -31,6 +31,7 @@ export default function Downloads({ lang, rows, smart, sec }) {
   const t = L[lang];
   const [sizes, setSizes] = useState({});
   const [versions, setVersions] = useState({});
+  const [copied, setCopied] = useState(null);
   useEffect(() => { fetch('/api/stats').then(r => r.json()).then(d => { setSizes(d.sizes || {}); setVersions(d.repo?.versions || {}); }).catch(() => {}); }, []);
   // le stanze Linux usano lo script servito dal server: hanno la sua versione
   const version = id => versions[id === 'room' ? 'server' : id];
@@ -62,33 +63,56 @@ export default function Downloads({ lang, rows, smart, sec }) {
       [t.cpu, lang === 'it' ? '1–5% su Raspberry Pi' : '1–5% on a Raspberry Pi', false], [t.speed, t.buffer, true],
     ] },
   ];
+  const copy = (id, text) => navigator.clipboard?.writeText(text).then(() => { setCopied(id); setTimeout(() => setCopied(null), 1500); });
+  const [srv, ...rooms] = cards;
+  const head = c => (
+    <header>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d={ICONS[c.id]} /></svg>
+      <div>
+        <h4>{c.row.name}</h4>
+        {version(c.id) && <span className="ver">v{version(c.id).version} · {day(version(c.id).date)}</span>}
+      </div>
+    </header>
+  );
+  const code = c => (
+    <div className="cmd">
+      <pre>{c.row.code}</pre>
+      <button type="button" onClick={() => copy(c.id, c.row.code)}>{copied === c.id ? t.copied : t.copy}</button>
+    </div>
+  );
   return (
     <>
+      <h3 className="step"><b>1</b>{t.step1}</h3>
+      <article className="platform server">
+        <div>{head(srv)}<p className="mu">{srv.row.text}</p><a className="btn" href={srv.button.href}>{srv.button.text}</a></div>
+        {code(srv)}
+      </article>
+      <h3 className="step"><b>2</b>{t.step2}</h3>
       <div className="platforms">
-        {cards.map(c => (
-          <article key={c.id} className={`platform${c.wide ? ' wide' : ''}`}>
-            <header>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d={ICONS[c.id]} /></svg>
-              <h3>{c.row.name}</h3>
-              {version(c.id) && <span className="ver"><b>v{version(c.id).version}</b> {day(version(c.id).date)}</span>}
-            </header>
-            <div className="about">
-              <p className="mu">{c.row.text}</p>
-              {c.row.code && <pre>{c.row.code}</pre>}
-              {c.button && <a className={`btn${c.button.primary ? ' p' : ''}`} href={c.button.href}>{c.button.text}</a>}
-            </div>
-            <dl>
-              {c.metrics.map(([name, value, real, extra]) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd><b>{value}</b><span className={`src${real ? ' real' : ''}`}>{real ? t.real : t.guess}</span>{extra && <small>{extra}</small>}</dd>
-                </div>
-              ))}
-            </dl>
+        {rooms.map(c => (
+          <article key={c.id} className="platform">
+            {head(c)}
+            <p className="mu">{c.row.text}</p>
+            {c.row.code ? code(c) : <a className={`btn${c.button.primary ? ' p' : ''}`} href={c.button.href}>{c.button.text}</a>}
           </article>
         ))}
       </div>
-      <p className="mu small" style={{ marginTop: 20 }}>{t.note}<br />{smart}<br />{sec}<br /><a href="/download/checksums">{t.sums}</a></p>
+      <details className="specs">
+        <summary>{t.more}</summary>
+        {cards.map(c => (
+          <dl key={c.id}>
+            <h4>{c.row.name}</h4>
+            {c.metrics.map(([name, value, real, extra]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd><b>{value}</b>{!real && <span className="src">{t.guess}</span>}{extra && <small>{extra}</small>}</dd>
+              </div>
+            ))}
+          </dl>
+        ))}
+        <p className="mu small">{t.note}</p>
+      </details>
+      <p className="mu small" style={{ marginTop: 20 }}>{smart}<br />{sec}<br /><a href="/download/checksums">{t.sums}</a></p>
     </>
   );
 }
