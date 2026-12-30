@@ -5,14 +5,14 @@ import { useEffect, useState } from 'react';
 // Misure del 26/12/2026: server su mini PC (AMD Ryzen 7 6800H, un core assegnato), pacchetto Windows 0.3.0.
 const L = {
   it: {
-    guess: 'stima', step1: 'Installa il server', step2: 'Aggiungi le stanze', more: 'Consumi e dimensioni', what: 'Voce', copy: 'Copia', copied: 'Copiato', down: 'Da scaricare', disk: 'Spazio occupato', ram: 'Memoria', cpu: 'Processore', speed: 'Reattività',
+    guess: 'stima', step1: 'Installa il server', step2: 'Aggiungi le stanze', usage: 'Consumi e prestazioni', copy: 'Copia', copied: 'Copiato', down: 'Da scaricare', disk: 'Spazio occupato', ram: 'Memoria', cpu: 'Processore', speed: 'Reattività',
     win: 'Scarica per Windows', andr: 'Scarica per Android', srv: 'Scarica l’archivio', sums: 'Impronte SHA-256 dei file',
     winSpeed: 'stato aggiornato ogni 2 s', srvSpeed: 'risposta in 0,5 ms (sul server)', buffer: 'audio con buffer di 500 ms, regolabile',
     core: '% di un core', pi: 'Su Raspberry Pi 4', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
     note: 'I numeri senza indicazione sono misurati sui file pubblicati e su un server in funzione; «stima» è un valore non ancora verificato su quel dispositivo. I consumi cambiano con l’hardware.',
   },
   en: {
-    guess: 'estimate', step1: 'Install the server', step2: 'Add your rooms', more: 'Usage and sizes', what: 'Item', copy: 'Copy', copied: 'Copied', down: 'Download', disk: 'Disk space', ram: 'Memory', cpu: 'Processor', speed: 'Responsiveness',
+    guess: 'estimate', step1: 'Install the server', step2: 'Add your rooms', usage: 'Usage and performance', copy: 'Copy', copied: 'Copied', down: 'Download', disk: 'Disk space', ram: 'Memory', cpu: 'Processor', speed: 'Responsiveness',
     win: 'Download for Windows', andr: 'Download for Android', srv: 'Download the archive', sums: 'SHA-256 checksums',
     winSpeed: 'state refreshed every 2 s', srvSpeed: '0.5 ms response (on the server)', buffer: 'audio with a 500 ms buffer, adjustable',
     core: '% of one core', pi: 'On a Raspberry Pi 4', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
@@ -47,8 +47,8 @@ export default function Downloads({ lang, rows, smart, sec }) {
       [t.down, size('server', 30000), true],
       [t.ram, '≈ 70 MB', true, t.part],
       [t.cpu, `≈ 3,4${t.core}`.replace('3,4', lang === 'it' ? '3,4' : '3.4'), true],
-      [t.speed, t.srvSpeed, true, t.buffer],
       [t.pi, lang === 'it' ? '5–15% di un core' : '5–15% of one core', false],
+      [t.speed, t.srvSpeed, true, t.buffer],
     ] },
     { id: 'windows', row: windows, button: { href: '/download/windows', text: t.win, primary: true }, metrics: [
       [t.down, size('windows', 35425866), true], [t.disk, '≈ 140 MB', true], [t.ram, '100–160 MB', false],
@@ -74,6 +74,16 @@ export default function Downloads({ lang, rows, smart, sec }) {
       </div>
     </header>
   );
+  const metrics = c => (
+    <dl className="meter" aria-label={t.usage}>
+      {c.metrics.map(([name, value, real, extra]) => (
+        <div key={name} className={name === t.speed ? 'full' : undefined}>
+          <dt>{name}</dt>
+          <dd>{value}{!real && <span className="src">{t.guess}</span>}{extra && <small>{extra}</small>}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   const code = c => (
     <div className="cmd">
       <pre>{c.row.code}</pre>
@@ -84,8 +94,11 @@ export default function Downloads({ lang, rows, smart, sec }) {
     <>
       <h3 className="step"><b>1</b>{t.step1}</h3>
       <article className="platform server">
-        <div>{head(srv)}<p className="mu">{srv.row.text}</p><a className="btn" href={srv.button.href}>{srv.button.text}</a></div>
+        {head(srv)}
+        <p className="mu">{srv.row.text}</p>
+        {metrics(srv)}
         {code(srv)}
+        <a className="btn" href={srv.button.href}>{srv.button.text}</a>
       </article>
       <h3 className="step"><b>2</b>{t.step2}</h3>
       <div className="platforms">
@@ -93,25 +106,12 @@ export default function Downloads({ lang, rows, smart, sec }) {
           <article key={c.id} className="platform">
             {head(c)}
             <p className="mu">{c.row.text}</p>
+            {metrics(c)}
             {c.row.code ? code(c) : <a className={`btn${c.button.primary ? ' p' : ''}`} href={c.button.href}>{c.button.text}</a>}
           </article>
         ))}
       </div>
-      <details className="specs">
-        <summary>{t.more}</summary>
-        {cards.map(c => (
-          <dl key={c.id}>
-            <h4>{c.row.name}</h4>
-            {c.metrics.map(([name, value, real, extra]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd><b>{value}</b>{!real && <span className="src">{t.guess}</span>}{extra && <small>{extra}</small>}</dd>
-              </div>
-            ))}
-          </dl>
-        ))}
-        <p className="mu small">{t.note}</p>
-      </details>
+      <p className="mu small" style={{ marginTop: 16 }}>{t.note}</p>
       <p className="mu small" style={{ marginTop: 20 }}>{smart}<br />{sec}<br /><a href="/download/checksums">{t.sums}</a></p>
     </>
   );

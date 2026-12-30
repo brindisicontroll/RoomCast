@@ -68,11 +68,19 @@ export default function Home({ lang }) {
       <Faq lang={lang} />
 
       <section className="coffee">
-        <div>
+        <div className="card">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path className="steam" d="M23 6c-5 6 5 8 0 15M33 6c-5 6 5 8 0 15M43 6c-5 6 5 8 0 15" />
+            <path d="M12 28h40v14a14 14 0 01-14 14H26a14 14 0 01-14-14zM52 32h2a7 7 0 010 14h-3" />
+          </svg>
           <h2>{it ? 'Sempre gratis.' : 'Always free.'}</h2>
-          <p className="intro">{it ? 'Niente versioni a pagamento, niente funzioni bloccate, niente pubblicità. Il codice è tutto pubblico. Se vuoi dare una mano a portarlo avanti, puoi offrirmi un caffè.' : 'No paid edition, no locked features, no ads. All the code is public. If you want to help keep it going, you can buy me a coffee.'}</p>
+          <p className="mu">{it ? 'Se vuoi dare una mano a portarlo avanti, puoi offrirmi un caffè.' : 'If you want to help keep it going, you can buy me a coffee.'}</p>
+          <ul>{(it ? ['Nessuna versione a pagamento', 'Nessuna funzione bloccata', 'Nessuna pubblicità', 'Codice tutto pubblico'] : ['No paid edition', 'No locked features', 'No ads', 'All code public']).map(x => <li key={x}>{x}</li>)}</ul>
+          <div className="btns">
+            <a className="btn p" href="https://ko-fi.com/brindisicontroll" rel="noopener">{it ? 'Offrimi un caffè' : 'Buy me a coffee'}</a>
+            <a className="btn" href="https://github.com/brindisicontroll/RoomCast" rel="noopener">{it ? 'Guarda il codice' : 'See the code'}</a>
+          </div>
         </div>
-        <a className="btn p" href="https://ko-fi.com/brindisicontroll" rel="noopener">{it ? '☕ Offrimi un caffè' : '☕ Buy me a coffee'}</a>
       </section>
     </main>
   );

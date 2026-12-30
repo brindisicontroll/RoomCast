@@ -43,12 +43,16 @@ export default function Faq({ lang }) {
   const words = plain(q).split(/\s+/).filter(Boolean);
   const found = t.list.filter(([a, b]) => words.every(w => plain(a + ' ' + b).includes(w)));
   return (
-    <section id="faq">
-      <h2>{t.title}</h2>
-      <input className="search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
-      <div className="faq">{found.map(([a, b]) => <details key={a}><summary>{a}</summary><p className="mu">{b}</p></details>)}</div>
-      <p className="mu" role="status">{found.length ? '' : t.none}</p>
-      <p><a href={lang === 'it' ? '/aiuto' : '/en/help'}>{t.help}</a></p>
+    <section id="faq" className="faqgrid">
+      <div className="faqside">
+        <h2>{t.title}</h2>
+        <input className="search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
+        <a className="helpbox" href={lang === 'it' ? '/aiuto' : '/en/help'}><span>{t.help}</span><b aria-hidden="true">→</b></a>
+      </div>
+      <div className="faq">
+        {found.map(([a, b]) => <details key={a}><summary>{a}</summary><p>{b}</p></details>)}
+        <p className="mu" role="status">{found.length ? '' : t.none}</p>
+      </div>
     </section>
   );
 }

@@ -6,6 +6,7 @@ const L = {
     stays: 'Resta in casa', staysList: ['La musica', 'Titoli, artisti e copertine', 'Nomi delle stanze e impostazioni', 'La password del server'],
     goes: 'Esce, e solo questo', goesList: [['Ricerca degli aggiornamenti', 'verso GitHub'], ['Download di Snapcast', 'solo dove manca'], ['Conteggio anonimo delle stanze', 'si spegne con un interruttore'], ['Titolo e artista su Discord', 'spento finché non lo accendi']],
     privMore: 'Informativa completa', statT: 'Cosa è provato e cosa no.', statI: 'RoomCast è giovane. Meglio saperlo prima di iniziare.',
+    report: 'L’hai provato su qualcosa che manca?', reportLink: 'Raccontalo su GitHub',
     tested: 'Provato', untested: 'Non ancora provato', experimental: 'Sperimentale, mai eseguito',
     stat: [['Server su Debian 13 (x86-64)', 'tested'], ['App per Windows', 'tested'], ['App per Android', 'tested'], ['Server su Raspberry Pi OS e Ubuntu', 'untested'], ['Server su macOS', 'experimental'], ['Server su Windows con WSL2', 'experimental']],
   },
@@ -15,6 +16,7 @@ const L = {
     stays: 'Stays home', staysList: ['The music', 'Titles, artists and cover art', 'Room names and settings', 'The server password'],
     goes: 'Leaves, and only this', goesList: [['Update check', 'to GitHub'], ['Snapcast download', 'only where it is missing'], ['Anonymous count of rooms', 'one switch turns it off'], ['Title and artist on Discord', 'off until you turn it on']],
     privMore: 'Full privacy policy', statT: 'What is tested and what is not.', statI: 'RoomCast is young. Better to know before you start.',
+    report: 'Tried it on something that is missing?', reportLink: 'Tell us on GitHub',
     tested: 'Tested', untested: 'Not tested yet', experimental: 'Experimental, never run',
     stat: [['Server on Debian 13 (x86-64)', 'tested'], ['Windows app', 'tested'], ['Android app', 'tested'], ['Server on Raspberry Pi OS and Ubuntu', 'untested'], ['Server on macOS', 'experimental'], ['Server on Windows with WSL2', 'experimental']],
   },
@@ -61,7 +63,18 @@ export function Status({ lang }) {
     <section id="status">
       <h2>{t.statT}</h2>
       <p className="intro">{t.statI}</p>
-      <ul className="status">{t.stat.map(([name, s]) => <li key={name}><span>{name}</span><b className={s}>{t[s]}</b></li>)}</ul>
+      <div className="status">
+        {['tested', 'untested', 'experimental'].map(group => {
+          const names = t.stat.filter(([, st]) => st === group).map(([name]) => name);
+          return (
+            <div key={group} className={group}>
+              <h3><i aria-hidden="true">{{ tested: '✓', untested: '?', experimental: '!' }[group]}</i>{t[group]}<b>{names.length}</b></h3>
+              <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+            </div>
+          );
+        })}
+      </div>
+      <p className="small mu" style={{ marginTop: 16 }}>{t.report} <a href="https://github.com/brindisicontroll/RoomCast/issues" rel="noopener">{t.reportLink}</a></p>
     </section>
   );
 }
