@@ -118,7 +118,7 @@ Alternatively, with no `format` and `Content-Type: audio/...` you can send a who
 
 **4. Pause and stop:** `{"action": "castStop"}` and close the request. To resume, or after a seek, open a new one from the right point.
 
-**The response** arrives when the stream ends: `200` played to the end; `409` stopped (`castStop` or someone else casting: **stop and tell the user**, do not reopen on your own); `401` password; `400` bad audio or format; `503` the server cannot (reason in `error`).
+**The response** arrives when the stream ends (if the server stops the cast while you are still writing, you may only see a network error: treat it as `409`): `200` played to the end; `409` stopped (`castStop` or someone else casting: **stop and tell the user**, do not reopen on your own); `401` password; `400` bad audio or format; `503` the server cannot (reason in `error`).
 
 One caster at a time, the latest wins; AirPlay has priority. The very first time the server sets itself up and room audio pauses for about 3 seconds. Room volume is left as it is: **never raise it on your own**. Delay is about the server `buffer` plus the network.
 

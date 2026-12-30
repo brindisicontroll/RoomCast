@@ -569,7 +569,7 @@ def cast_active():
 def cast_stop():
     with _cast_lock:
         p = _cast["proc"]
-        _cast.update(proc=None, info={}, art=None)
+        _cast["proc"] = None           # titolo e copertina restano: l'app li manda prima del flusso
     stop_proc(p)
 
 

@@ -120,7 +120,7 @@ Compaiono in tutte le app e nella pagina web. Senza `cover` resta quella di prim
 
 **4. Pausa e stop:** `{"action": "castStop"}` e chiudi la richiesta. Per riprendere, o dopo un salto, ne apri una nuova dal punto giusto.
 
-**La risposta** arriva quando il flusso finisce: `200` se è andata fino in fondo; `409` se è stata fermata (`castStop` o un altro che trasmette: **smetti e avvisa l'utente**, non riaprire da solo); `401` password; `400` audio o formato non validi; `503` il server non può (il motivo è in `error`).
+**La risposta** arriva quando il flusso finisce (se il server ferma la trasmissione mentre stai ancora scrivendo, puoi vedere solo un errore di rete: trattalo come `409`): `200` se è andata fino in fondo; `409` se è stata fermata (`castStop` o un altro che trasmette: **smetti e avvisa l'utente**, non riaprire da solo); `401` password; `400` audio o formato non validi; `503` il server non può (il motivo è in `error`).
 
 Regole: trasmette uno alla volta e l'ultimo arrivato prende il posto; AirPlay ha la precedenza. La primissima volta il server si prepara e l'audio delle stanze si interrompe per circa 3 secondi. Il volume resta quello delle stanze: **non alzarlo da solo**. Il ritardo è circa il `buffer` del server più la rete, quindi per i video serve compensarlo.
 
