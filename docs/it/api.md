@@ -126,6 +126,8 @@ Regole: trasmette uno alla volta e l'ultimo arrivato prende il posto; AirPlay ha
 
 `/api/state` ha `"cast": {"active": true, "unavailable": null}`.
 
+**Esempio pronto:** [`cast.py`](https://github.com/brindisicontroll/RoomCast/blob/main/docs/examples/cast.py) fa tutti i passaggi (ricerca del server, password, titolo, flusso al passo, stop) con la sola libreria di Python.
+
 ## Radio e Bluetooth (dalla 0.3.8)
 
 | Richiesta | Cosa fa |

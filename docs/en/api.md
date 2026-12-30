@@ -122,6 +122,8 @@ Alternatively, with no `format` and `Content-Type: audio/...` you can send a who
 
 One caster at a time, the latest wins; AirPlay has priority. The very first time the server sets itself up and room audio pauses for about 3 seconds. Room volume is left as it is: **never raise it on your own**. Delay is about the server `buffer` plus the network.
 
+**Working example:** [`cast.py`](https://github.com/brindisicontroll/RoomCast/blob/main/docs/examples/cast.py) does every step (finding the server, password, title, paced stream, stop) with Python's standard library only.
+
 ## Radio and Bluetooth (since 0.3.8)
 
 | Request | Effect |
