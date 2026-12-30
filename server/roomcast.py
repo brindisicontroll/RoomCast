@@ -500,15 +500,8 @@ def follow_mix():
 
 
 def open_fifo(name):
-    """Apre la pipe solo se Snapcast la sta leggendo: altrimenti si resterebbe bloccati."""
-    for _ in range(20):
-        try:
-            fd = os.open(FIFO_DIR / name, os.O_WRONLY | os.O_NONBLOCK)
-            os.set_blocking(fd, True)
-            return fd
-        except OSError:
-            time.sleep(0.25)
-    raise RuntimeError("Snapcast non sta leggendo la sorgente: riavvia il server")
+    """Snapcast apre la pipe solo a tratti: in lettura e scrittura non si resta bloccati né si riceve SIGPIPE."""
+    return os.open(FIFO_DIR / name, os.O_RDWR)
 
 
 def stop_proc(p):
