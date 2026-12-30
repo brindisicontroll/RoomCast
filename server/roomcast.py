@@ -304,9 +304,9 @@ def os_name(cid, reported, known):
 
 
 # ---------- servizio e configurazione ----------
-def run(*cmd):
+def run(*cmd, env=None):
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=40)
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=40, env=env)
         return p.returncode, (p.stdout + p.stderr).strip()
     except (OSError, subprocess.TimeoutExpired) as e:
         return 1, str(e)
@@ -641,6 +641,23 @@ def radio_state():
 
 
 # --- Bluetooth in ingresso ---
+def bt_env():
+    """"bluetooth_dbus": il Bluetooth è di un'altra macchina (es. l'host di un container) e si usa dal suo D-Bus."""
+    bus = CONFIG.get("bluetooth_dbus")
+    return {**os.environ, "DBUS_SYSTEM_BUS_ADDRESS": bus} if bus else None
+
+
+def bt_run(*cmd):
+    return run(*cmd, env=bt_env())
+
+
+def bt_takeover(op):
+    """"bluetooth_takeover": ricevitori Bluetooth già presenti, fermi finché il Bluetooth di RoomCast è acceso."""
+    for unit in CONFIG.get("bluetooth_takeover", []):
+        if op == "start" or run("systemctl", "is-active", unit)[1] == "active":
+            run("systemctl", op, unit)
+
+
 def bt_flag():
     return Path(CONFIG["data_dir"]) / "bluetooth.on"
 
@@ -653,26 +670,31 @@ def bt_stop_audio():
 
 def bt_enable(on):
     if not on:
+        was_on = bt_flag().exists()
         bt_flag().unlink(missing_ok=True)
         bt_stop_audio()
-        run("bluetoothctl", "discoverable", "off")
-        run("bluetoothctl", "pairable", "off")
+        bt_run("bluetoothctl", "discoverable", "off")
+        bt_run("bluetoothctl", "pairable", "off")
+        if was_on:
+            bt_takeover("start")
         return
     reason = missing("bluetooth")
     if reason:
         raise RuntimeError(reason)
-    rc, out = run("systemctl", "enable", "--now", "bluetooth", "bluealsa")
-    if rc:
-        run("systemctl", "disable", "--now", "bluetooth", "bluealsa")   # non lasciare servizi che falliscono a ogni avvio
-        print(f"bluetooth: {out}", flush=True)
-        raise RuntimeError("Il Bluetooth non parte su questo server: serve un adattatore usabile dal sistema "
-                           "(in un container o in una macchina virtuale di solito non lo è)")
-    rc, out = run("bluetoothctl", "power", "on")
+    if not CONFIG.get("bluetooth_dbus"):       # Bluetooth di questa macchina: si accendono i suoi servizi
+        rc, out = run("systemctl", "enable", "--now", "bluetooth", "bluealsa")
+        if rc:
+            run("systemctl", "disable", "--now", "bluetooth", "bluealsa")   # non lasciare servizi che falliscono a ogni avvio
+            print(f"bluetooth: {out}", flush=True)
+            raise RuntimeError("Il Bluetooth non parte su questo server: serve un adattatore usabile dal sistema "
+                               "(in un container o in una macchina virtuale di solito non lo è)")
+    rc, out = bt_run("bluetoothctl", "power", "on")
     if rc:
         raise RuntimeError("nessun adattatore Bluetooth acceso")
     enable_sources()
     bt_flag().parent.mkdir(parents=True, exist_ok=True)
     bt_flag().write_text("on")
+    bt_takeover("stop")
 
 
 def bt_pair():
@@ -686,7 +708,7 @@ def bt_pair():
 
 
 def pairing_window():
-    p = subprocess.Popen(["bluetoothctl"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    p = subprocess.Popen(["bluetoothctl"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=bt_env())
 
     def say(*lines):
         try:
@@ -731,19 +753,20 @@ def parse_bt_pcm(listing):
 
 def bt_follow():
     """Collega l'audio del telefono alla pipe, e stacca quando se ne va."""
-    path, mac = parse_bt_pcm(run("bluealsa-cli", "list-pcms")[1])
+    path, mac = parse_bt_pcm(bt_run("bluealsa-cli", "list-pcms")[1])
     alive = _bt["procs"] and all(p.poll() is None for p in _bt["procs"])
     if alive and path == _bt["path"]:
         return
     bt_stop_audio()
     if not path:
         return
-    info = run("bluealsa-cli", "info", path)[1]
+    bt_run("bluealsa-cli", "soft-volume", path, "y")      # vale il volume scelto sul telefono, non il massimo
+    info = bt_run("bluealsa-cli", "info", path)[1]
     rate = re.search(r"^(?:Rate|Sampling):\s*(\d+)", info, re.M)
-    src = subprocess.Popen(["bluealsa-cli", "open", path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    src = subprocess.Popen(["bluealsa-cli", "open", path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=bt_env())
     out = start_into("bluetooth", ["-f", "s16le", "-ar", rate.group(1) if rate else "44100", "-ac", "2", "-i", "pipe:0"], src.stdout)
     src.stdout.close()
-    name = re.search(r"^\s*Name:\s*(.+)$", run("bluetoothctl", "info", mac)[1], re.M)
+    name = re.search(r"^\s*Name:\s*(.+)$", bt_run("bluetoothctl", "info", mac)[1], re.M)
     _bt.update(procs=[out, src], path=path, name=name.group(1) if name else mac)
 
 
@@ -757,6 +780,7 @@ def sources_loop():
         try:
             with LOCK:
                 if bt_flag().exists() and not missing("bluetooth"):
+                    bt_takeover("stop")     # dopo un riavvio ripartirebbero insieme a noi
                     bt_follow()
                 follow_mix()
         except (OSError, RuntimeError, ValueError) as e:

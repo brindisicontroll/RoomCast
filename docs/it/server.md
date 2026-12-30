@@ -82,3 +82,14 @@ powershell -ExecutionPolicy Bypass -File .\install-windows-wsl.ps1
 | 1705/TCP | controllo Snapcast |
 | 5000/TCP, 6001-6011/UDP | AirPlay |
 | 5353/UDP | scoperta AirPlay (mDNS) |
+
+## Bluetooth di un'altra macchina (container)
+
+In un container il Bluetooth è quello dell'host. Se il D-Bus di sistema dell'host è montato nel container, in `/etc/roomcast/config.json` si può scrivere:
+
+```json
+"bluetooth_dbus": "unix:path=/percorso/system_bus_socket",
+"bluetooth_takeover": ["mio-ricevitore.service"]
+```
+
+`bluetooth_takeover` è facoltativo: elenca i ricevitori Bluetooth già presenti, che RoomCast ferma quando accendi il suo Bluetooth e riavvia quando lo spegni.
