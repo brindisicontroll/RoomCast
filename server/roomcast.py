@@ -663,7 +663,10 @@ def bt_enable(on):
         raise RuntimeError(reason)
     rc, out = run("systemctl", "enable", "--now", "bluetooth", "bluealsa")
     if rc:
-        raise RuntimeError(out[-200:])
+        run("systemctl", "disable", "--now", "bluetooth", "bluealsa")   # non lasciare servizi che falliscono a ogni avvio
+        print(f"bluetooth: {out}", flush=True)
+        raise RuntimeError("Il Bluetooth non parte su questo server: serve un adattatore usabile dal sistema "
+                           "(in un container o in una macchina virtuale di solito non lo è)")
     rc, out = run("bluetoothctl", "power", "on")
     if rc:
         raise RuntimeError("nessun adattatore Bluetooth acceso")
