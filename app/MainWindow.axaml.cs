@@ -110,6 +110,12 @@ public partial class MainWindow : Window
         F<Button>("ChangeServer").Click += async (_, _) => await Search();
         F<Button>("UpgradeButton").Click += async (_, _) => await Upgrade(true);
         F<Button>("BackButton").Click += (_, _) => Go("home");
+        F<Button>("NavSources").Click += (_, _) => Go("sources");
+        F<Button>("RadioFind").Click += (_, _) => FindRadio();
+        F<TextBox>("RadioQuery").KeyDown += (_, e) => { if (e.Key == Key.Enter) FindRadio(); };
+        F<Button>("RadioStop").Click += (_, _) => Do("radioStop", null, null);
+        F<Button>("BtSwitch").Click += (_, _) => Do("bluetooth", null, !(state?.Bluetooth?.Enabled ?? false));
+        F<Button>("BtPair").Click += (_, _) => Do("bluetoothPair", null, null);
         F<Button>("UpdateButton").Click += async (_, _) => { if (update != null) ShowUpdate(); else await CheckUpdate(true); };
         F<Button>("UpdateBadge").Click += (_, _) => ShowUpdate();
         F<Button>("UpdateLater").Click += (_, _) => F<Border>("UpdateOverlay").IsVisible = false;
@@ -302,16 +308,19 @@ public partial class MainWindow : Window
         F<TextBlock>("SettingsServer").Text = $"{s.Host} · {settings.Server}";
 
         var t = s.Track;
-        F<TextBlock>("Source").Text = t == null ? "" : T("Playing");
+        var casting = s.Cast?.Active == true;
+        var other = t != null ? null : casting ? T("FromApp") : s.Bluetooth?.Device != null ? T("FromBt") : s.Radio?.Playing != null ? T("FromRadio") : null;
+        F<TextBlock>("Source").Text = t == null ? other ?? "" : T(casting ? "FromApp" : "Playing");
         F<Canvas>("CoverArt").IsVisible = t != null;
         F<PathIcon>("IdleIcon").IsVisible = t == null;
-        F<TextBlock>("TrackTitle").Text = t == null ? T("Idle") : t.Title ?? "—";
-        F<TextBlock>("TrackArtist").Text = t == null ? string.Format(T("IdleSub"), s.AirplayName ?? "RoomCast") : string.Join(" — ", new[] { t.Artist, t.Album }.Where(x => !string.IsNullOrEmpty(x)));
+        F<TextBlock>("TrackTitle").Text = t != null ? t.Title ?? "—" : other == null ? T("Idle") : s.Bluetooth?.Device ?? s.Radio?.Playing?.Name ?? "—";
+        F<TextBlock>("TrackArtist").Text = t == null ? other != null ? "" : string.Format(T("IdleSub"), s.AirplayName ?? "RoomCast") : string.Join(" — ", new[] { t.Artist, t.Album }.Where(x => !string.IsNullOrEmpty(x)));
         var key = t?.Title + "|" + t?.Artist;
         if (t?.Title != null && trackKey != null && key != trackKey && settings.Notify && !IsActive) Toast.Show(t.Title, t.Artist, F<Image>("CoverImage").Source as Bitmap);
         trackKey = key;
 
         ShowPresence();
+        ShowSources();
         RenderGroups();
         var zone = s.Groups.FirstOrDefault(z => z.Name == settings.Group);
         var shown = s.Clients.Where(c => zone == null || zone.Rooms.Contains(c.Id)).ToList();
@@ -459,6 +468,68 @@ public partial class MainWindow : Window
         try { while (queued.Remove(key, out var next)) await backend.Act(action, id, next); }
         catch (Exception x) { queued.Remove(key); Say(x.Message); }
         finally { sending.Remove(key); }
+    }
+
+    string seenSources;
+
+    void ShowSources()
+    {
+        var s = state;
+        var has = backend.Managed && s.Radio != null;
+        F<Button>("NavSources").IsVisible = has;
+        if (!has) { if (page == "sources") Go("home"); return; }
+        var radio = s.Radio; var bt = s.Bluetooth ?? new BluetoothState();
+        F<TextBlock>("RadioNow").Text = radio.Unavailable ?? radio.Playing?.Name ?? T("RadioIdle");
+        F<Button>("RadioStop").IsVisible = radio.Playing != null;
+        F<DockPanel>("RadioSearchRow").IsVisible = radio.Unavailable == null;
+        F<TextBlock>("BtStatus").Text = bt.Unavailable ?? (bt.Pairing > 0 ? $"{T("Pairing")} ({bt.Pairing} s)" : !bt.Enabled ? T("Off") : bt.Device ?? T("BtWait"));
+        F<Button>("BtPair").IsVisible = F<Button>("BtSwitch").IsVisible = bt.Unavailable == null;
+        F<Button>("BtSwitch").Content = bt.Enabled ? T("TurnOff") : T("TurnOn");
+        var key = App.Lang + radio.Playing?.Url + "|" + string.Join("|", radio.Stations.Select(x => x.Url + x.Name));
+        if (key == seenSources) return;      // i pulsanti si rifanno solo se è cambiato qualcosa
+        seenSources = key;
+        var list = F<WrapPanel>("Favorites");
+        list.Children.Clear();
+        foreach (var station in radio.Stations)
+        {
+            var b = new Button { Content = station.Name, Margin = new Thickness(0, 0, 8, 8) };
+            if (station.Url == radio.Playing?.Url) b.Classes.Add("primary");
+            b.Click += (_, _) => Play(station);
+            var remove = new MenuItem { Header = T("Remove") };
+            remove.Click += (_, _) => Do("stations", null, state.Radio.Stations.Where(x => x.Url != station.Url).Select(x => new { name = x.Name, url = x.Url }).ToList());
+            b.ContextMenu = new ContextMenu { Items = { remove } };
+            list.Children.Add(b);
+        }
+    }
+
+    async void Play(Station station)
+    {
+        if (backend is not RoomCastBackend server) return;
+        if (!state.SourcesReady) Say(T("FirstUse"));
+        try { await server.Play(station); }
+        catch (Exception x) { Say(x.Message); }
+    }
+
+    async void FindRadio()
+    {
+        if (backend is not RoomCastBackend server) return;
+        var results = F<StackPanel>("RadioResults");
+        try
+        {
+            var found = await server.SearchRadio(F<TextBox>("RadioQuery").Text ?? "");
+            results.Children.Clear();
+            if (found.Count == 0) results.Children.Add(new TextBlock { Text = T("NoStation") });
+            foreach (var station in found)
+            {
+                var play = new Button { Content = station.Name, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+                play.Click += (_, _) => Play(station);
+                var keep = new Button { Content = T("Save"), Margin = new Thickness(8, 0, 0, 0) };
+                keep.Click += (_, _) => { keep.IsEnabled = false; Do("stations", null, state.Radio.Stations.Where(x => x.Url != station.Url).Append(station).Select(x => new { name = x.Name, url = x.Url }).ToList()); };
+                DockPanel.SetDock(keep, Dock.Right);
+                results.Children.Add(new DockPanel { Children = { keep, play } });
+            }
+        }
+        catch (Exception x) { Say(x.Message); }
     }
 
     void Server(string op, bool confirm)
@@ -801,7 +872,7 @@ public partial class MainWindow : Window
         page = name;
         F<Radar>("Radar").Active = name == "welcome";
         F<Button>("BackButton").IsVisible = name == "welcome" && settings.Server != "";
-        foreach (var p in new[] { "Home", "Server", "Settings", "Welcome" })
+        foreach (var p in new[] { "Home", "Sources", "Server", "Settings", "Welcome" })
         {
             F<Control>("Page" + p).IsVisible = p.ToLower() == name;
             this.FindControl<Button>("Nav" + p)?.Classes.Set("on", p.ToLower() == name);

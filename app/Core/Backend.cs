@@ -56,6 +56,23 @@ public class RoomCastBackend : IBackend
             throw new IOException(JsonNode.Parse(await r.Content.ReadAsStringAsync())?["error"]?.ToString() ?? r.ReasonPhrase);
     }
 
+    public async Task<List<Station>> SearchRadio(string query)
+    {
+        using var r = await http.GetAsync("/api/radio/search?q=" + Uri.EscapeDataString(query));
+        var text = await r.Content.ReadAsStringAsync();
+        if (!r.IsSuccessStatusCode) throw new IOException(JsonNode.Parse(text)?["error"]?.ToString() ?? r.ReasonPhrase);
+        return JsonNode.Parse(text)["stations"].Deserialize<List<Station>>(Json);
+    }
+
+    public async Task Play(Station s)
+    {
+        var body = new StringContent(JsonSerializer.Serialize(new { action = "radioPlay", value = s.Url, name = s.Name }), Encoding.UTF8);
+        body.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+        using var r = await http.PostAsync("/api/action", body);
+        if (!r.IsSuccessStatusCode)
+            throw new IOException(JsonNode.Parse(await r.Content.ReadAsStringAsync())?["error"]?.ToString() ?? r.ReasonPhrase);
+    }
+
     /// <summary>Aggiornamento disponibile per il server (versione, livello) oppure null.</summary>
     public async Task<(string version, string level)?> ServerUpdate()
     {
@@ -161,6 +178,8 @@ public class DemoBackend : IBackend
     public Task<byte[]> Cover() => Task.FromResult<byte[]>(null);
     public Task<ServerState> State() => Task.FromResult(new ServerState
     {
+        Radio = new RadioState { Stations = new() { new Station { Name = "Radio Deejay", Url = "tunein:s114685" }, new Station { Name = "Rai Radio 2", Url = "tunein:s25596" } } },
+        Bluetooth = new BluetoothState(),
         Roomcast = "0.1.0", Host = "raspberrypi", Snapcast = "0.35.0", AirplayName = "RoomCast", Buffer = 500, Running = true, Uptime = 273600,
         Track = new Track { Title = L("Sere d'agosto", "August Evenings"), Artist = "Luna Parco", Album = L("Lungomare", "Seafront") },
         Groups = new() { new Zone { Name = App.T("Day"), Rooms = new() { "a", "b" } }, new Zone { Name = App.T("Night"), Rooms = new() { "d" } } },

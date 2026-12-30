@@ -79,7 +79,7 @@ static class Program
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         App.SetLanguage(lang);
-        foreach (var page in new[] { "home", "server", "settings", "welcome", "update" })
+        foreach (var page in new[] { "home", "sources", "server", "settings", "welcome", "update" })
         {
             var settings = new Settings { Language = lang, Playing = false, Server = server ?? "raspberrypi.local" };
             IBackend backend = server == null ? new DemoBackend() : new SnapcastBackend(server, settings);

@@ -40,6 +40,11 @@ static class Strings
     public static readonly Dictionary<string, (string it, string en)> All = new()
     {
         ["Friend"] = ("Player musicale, beta", "Music player, beta"), ["About"] = ("Informazioni", "About"), ["ProjectBy"] = ("Un progetto di brindisicontroll × EasySolutions · GPL-3.0", "A project by brindisicontroll × EasySolutions · GPL-3.0"), ["Home"] = ("Stanze", "Rooms"), ["Server"] = ("Server", "Server"), ["Settings"] = ("Impostazioni", "Settings"),
+        ["Sources"] = ("Radio", "Radio"), ["SourcesTitle"] = ("Radio e Bluetooth", "Radio and Bluetooth"), ["SourcesSub"] = ("Suonano dal server, in tutte le stanze. AirPlay ha sempre la precedenza.", "They play from the server, in every room. AirPlay always comes first."),
+        ["Search"] = ("Cerca", "Search"), ["SearchRadio"] = ("Cerca una radio su TuneIn", "Search a station on TuneIn"), ["Save"] = ("Salva", "Save"), ["Remove"] = ("Togli dalle salvate", "Remove from saved"), ["Stop"] = ("Ferma", "Stop"), ["Off"] = ("Spento", "Off"),
+        ["RadioIdle"] = ("Nessuna radio in ascolto", "No station playing"), ["NoStation"] = ("Nessuna radio trovata", "No station found"), ["FirstUse"] = ("Preparo il server: la musica si ferma per qualche secondo", "Setting up the server: music stops for a few seconds"),
+        ["Pair"] = ("Abbina un telefono", "Pair a phone"), ["Pairing"] = ("Cerca il server tra i dispositivi Bluetooth del telefono", "Pick the server in your phone’s Bluetooth list"), ["BtWait"] = ("In attesa di un telefono", "Waiting for a phone"),
+        ["FromRadio"] = ("In riproduzione dalla radio", "Playing from radio"), ["FromBt"] = ("In riproduzione via Bluetooth", "Playing over Bluetooth"), ["FromApp"] = ("Trasmesso da un’app", "Cast from an app"),
         ["NowPlaying"] = ("In riproduzione da iPhone via AirPlay", "Playing from iPhone over AirPlay"),
         ["AllHome"] = ("Tutta la casa", "Whole home"), ["Day"] = ("Zona giorno", "Living area"), ["Night"] = ("Zona notte", "Bedrooms"),
         ["NewGroup"] = ("Nuovo gruppo", "New group"), ["Rooms"] = ("Stanze", "Rooms"), ["Master"] = ("Volume del gruppo", "Group volume"),

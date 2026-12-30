@@ -21,7 +21,7 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 VERSION = "0.0.0-dev"   # scritta da scripts/release.sh
 REPOSITORY = ""           # "utente/repository", scritta da scripts/release.sh
@@ -377,6 +377,8 @@ FIFOS = ("app", "bluetooth", "radio")
 MAX_STATIONS = 30
 URL = re.compile(r"^https?://[^\s\"'<>\\]{4,500}$")
 PAIR_SECONDS = 120
+TUNEIN = "https://opml.radiotime.com"
+TUNEIN_ID = re.compile(r"^tunein:(s\d{1,12})$")
 PCM_RATES = (44100, 48000, 88200, 96000)
 _cast = {"proc": None, "info": {}, "art": None, "at": 0.0}
 _cast_lock = threading.Lock()
@@ -399,11 +401,42 @@ def save_stations(items):
     out = []
     for item in items[:MAX_STATIONS]:
         name, url = str(item["name"]).strip(), str(item["url"]).strip()
-        if not name or not NAME.fullmatch(name) or not URL.fullmatch(url):
+        if not name or not NAME.fullmatch(name) or not (URL.fullmatch(url) or TUNEIN_ID.fullmatch(url)):
             raise ValueError("stazione non valida: servono un nome e un indirizzo http o https")
         out.append({"name": name, "url": url})
     stations_path().parent.mkdir(parents=True, exist_ok=True)
     stations_path().write_text(json.dumps(out))
+
+
+def station_name(text):
+    return re.sub(r"[<>\"\\\x00-\x1f]", "", str(text or "")).strip()[:40]
+
+
+def tunein_search(query):
+    """Le stazioni di TuneIn che corrispondono. Le ricerche escono di casa: vanno a TuneIn."""
+    query = query.strip()[:60]
+    if len(query) < 2:
+        return []
+    body = json.loads(fetch(f"{TUNEIN}/Search.ashx?filter=s&render=json&query={quote(query)}", 2_000_000))["body"]
+    found = [{"name": station_name(x.get("text")), "url": "tunein:" + x.get("guide_id", ""), "info": str(x.get("subtext") or "")[:80]}
+             for x in body if x.get("item") == "station"]
+    return [x for x in found if x["name"] and TUNEIN_ID.fullmatch(x["url"])][:20]
+
+
+def stream_url(url):
+    """L'indirizzo da suonare: per TuneIn si chiede ogni volta, perché cambia; le liste si aprono."""
+    m = TUNEIN_ID.fullmatch(url)
+    if m:
+        body = json.loads(fetch(f"{TUNEIN}/Tune.ashx?render=json&id={m.group(1)}", 200_000)).get("body", [])
+        url = next((str(x["url"]) for x in body if str(x.get("url", "")).startswith("http") and "notcompatible" not in x["url"]), "")
+        if not url:
+            raise RuntimeError("questa stazione TuneIn non si può ascoltare fuori da TuneIn")
+    if re.search(r"\.(pls|m3u)(\?|$)", url, re.I):
+        found = re.search(r"https?://[^\s\"']+", fetch(url, 100_000).decode(errors="ignore"))
+        url = found.group(0) if found else ""
+    if not URL.fullmatch(url):
+        raise ValueError("indirizzo della radio non valido")
+    return url
 
 
 def missing(kind):
@@ -592,15 +625,13 @@ def radio_stop():
 
 
 def radio_play(name, url):
-    if not URL.fullmatch(url):
-        raise ValueError("indirizzo della radio non valido")
     reason = missing("radio")
     if reason:
         raise RuntimeError(reason)
     enable_sources()
     cast_stop()
     radio_stop()
-    source = ["-protocol_whitelist", "http,https,tcp,tls,crypto", "-rw_timeout", "15000000", "-i", url]
+    source = ["-protocol_whitelist", "http,https,tcp,tls,crypto", "-rw_timeout", "15000000", "-i", stream_url(url)]
     proc = start_into("radio", source, subprocess.DEVNULL)
     time.sleep(2)
     if proc.poll() is not None:
@@ -917,7 +948,10 @@ def act(b):
     elif a == "castStop":
         cast_stop()
     elif a == "radioPlay":
-        station = next((x for x in load_stations() if x["url"] == b.get("value")), None)
+        url = str(b.get("value", ""))
+        station = next((x for x in load_stations() if x["url"] == url), None)
+        if not station and TUNEIN_ID.fullmatch(url):      # trovata con la ricerca, senza salvarla
+            station = {"name": station_name(b.get("name")) or "TuneIn", "url": url}
         if not station:
             raise ValueError("stazione non trovata")
         radio_play(station["name"], station["url"])
@@ -997,6 +1031,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(401, {"error": "password richiesta"})
         if path == "/api/state":
             return self.send(200, state())
+        if path == "/api/radio/search":
+            query = parse_qs(urlparse(self.path).query).get("q", [""])[0]
+            try:
+                return self.send(200, {"stations": tunein_search(query)})
+            except (OSError, ValueError, KeyError):
+                return self.send(502, {"error": "TuneIn non risponde"})
         if path == "/api/update":
             try:
                 info = update_info("check=1" in self.path)

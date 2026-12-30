@@ -45,6 +45,7 @@
         </Button>
         <StackPanel Spacing="3">
           <Button x:Name="NavHome" Classes="nav"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Width="16" Height="16" Data="{StaticResource I.rooms}" /><TextBlock Text="{DynamicResource S.Home}" /></StackPanel></Button>
+          <Button x:Name="NavSources" Classes="nav" IsVisible="False"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Width="16" Height="16" Data="{StaticResource I.vol}" /><TextBlock Text="{DynamicResource S.Sources}" /></StackPanel></Button>
           <Button x:Name="NavServer" Classes="nav"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Width="16" Height="16" Data="{StaticResource I.server}" /><TextBlock Text="{DynamicResource S.Server}" /></StackPanel></Button>
           <Button x:Name="NavSettings" Classes="nav"><StackPanel Orientation="Horizontal" Spacing="12"><PathIcon Width="16" Height="16" Data="{StaticResource I.gear}" /><TextBlock Text="{DynamicResource S.Settings}" /></StackPanel></Button>
         </StackPanel>
@@ -103,6 +104,27 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer x:Name="PageSources">
+        <StackPanel Margin="28,24" Spacing="14">
+          <TextBlock Classes="h1" Text="{DynamicResource S.SourcesTitle}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource S.SourcesSub}" />
+          <Border Classes="card" Margin="0,6,0,0">
+            <StackPanel Spacing="12">
+              <DockPanel><Button x:Name="RadioStop" DockPanel.Dock="Right" IsVisible="False" Content="{DynamicResource S.Stop}" /><StackPanel Spacing="2"><TextBlock Classes="h2" Text="Radio" /><TextBlock x:Name="RadioNow" Classes="muted" TextWrapping="Wrap" /></StackPanel></DockPanel>
+              <WrapPanel x:Name="Favorites" />
+              <DockPanel x:Name="RadioSearchRow"><Button x:Name="RadioFind" DockPanel.Dock="Right" Classes="primary" Margin="8,0,0,0" Content="{DynamicResource S.Search}" /><TextBox x:Name="RadioQuery" Watermark="{DynamicResource S.SearchRadio}" /></DockPanel>
+              <StackPanel x:Name="RadioResults" Spacing="6" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button x:Name="BtPair" Classes="primary" Content="{DynamicResource S.Pair}" /><Button x:Name="BtSwitch" /></StackPanel>
+              <StackPanel Spacing="2"><TextBlock Classes="h2" Text="Bluetooth" /><TextBlock x:Name="BtStatus" Classes="muted" TextWrapping="Wrap" /></StackPanel>
+            </DockPanel>
+          </Border>
         </StackPanel>
       </ScrollViewer>
 

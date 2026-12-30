@@ -30,8 +30,35 @@ public class Zone
     public string Name { get; set; }
     public List<string> Rooms { get; set; } = new();
 }
+public class Station
+{
+    public string Name { get; set; }
+    public string Url { get; set; }
+    public string Info { get; set; }
+}
+public class RadioState
+{
+    public string Unavailable { get; set; }
+    public Station Playing { get; set; }
+    public List<Station> Stations { get; set; } = new();
+}
+public class BluetoothState
+{
+    public string Unavailable { get; set; }
+    public bool Enabled { get; set; }
+    public string Device { get; set; }
+    public int Pairing { get; set; }
+}
+public class CastState
+{
+    public bool Active { get; set; }
+}
 public class ServerState
 {
+    public RadioState Radio { get; set; }          // null: server senza radio e Bluetooth (prima della 0.3.8)
+    public BluetoothState Bluetooth { get; set; }
+    public CastState Cast { get; set; }
+    public bool SourcesReady { get; set; }
     public string Roomcast { get; set; }
     public string Host { get; set; }
     public string Snapcast { get; set; }
