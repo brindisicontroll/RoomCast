@@ -137,6 +137,8 @@ Regole: trasmette uno alla volta e l'ultimo arrivato prende il posto; AirPlay ha
 | `{"action": "bluetooth", "value": true}` | accende o spegne l'ingresso Bluetooth |
 | `{"action": "bluetoothPair"}` | il server si fa trovare per 2 minuti |
 
+Il Bluetooth serve `bluealsa-cli`: c'è su Debian 13, non nel pacchetto di Ubuntu 24.04.
+
 Lo stato ha `radio` (`unavailable`, `playing`, `stations`) e `bluetooth` (`unavailable`, `enabled`, `device`, `pairing` in secondi).
 
 ## Errori

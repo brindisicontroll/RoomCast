@@ -254,6 +254,9 @@ def track_of(srv):
         m = (st.get("properties") or {}).get("metadata") or {}
         if st.get("status") != "playing":
             continue
+        # pipe (app, radio, Bluetooth) senza titolo: non è un brano, e non deve coprire quello dell'app
+        if (st.get("uri") or {}).get("scheme") in ("pipe", "meta") and not (m.get("title") or m.get("artist")):
+            continue
         artist = m.get("artist")
         art = (m.get("artData") or {}).get("data")
         at = progress()

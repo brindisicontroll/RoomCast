@@ -133,6 +133,8 @@ One caster at a time, the latest wins; AirPlay has priority. The very first time
 | `{"action": "bluetooth", "value": true}` | Bluetooth input on or off |
 | `{"action": "bluetoothPair"}` | the server is discoverable for 2 minutes |
 
+Bluetooth needs `bluealsa-cli`: present on Debian 13, missing from Ubuntu 24.04's package.
+
 ## Errors
 
 | Code | Meaning |
