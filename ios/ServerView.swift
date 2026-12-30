@@ -84,7 +84,7 @@ struct ServerView: View {
             LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], spacing: 12) {
                 fact(L("Acceso da", "Up for"), uptime(state.uptime ?? 0))
                 fact(L("Stanze collegate", "Rooms connected"), "\(state.clients.filter(\.connected).count)")
-                fact(L("Versione Snapcast", "Snapcast version"), state.snapcast ?? "—")
+                fact(L("Versione Snapcast", "Snapcast version"), state.snapcast.flatMap { $0.isEmpty ? nil : $0 } ?? "—")
                 fact(L("Indirizzo", "Address"), state.ip.flatMap { $0.isEmpty ? nil : $0 } ?? store.server)
             }
         }

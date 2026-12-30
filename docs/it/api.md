@@ -54,7 +54,17 @@ Aggiorna lo stato ogni 2 secondi circa: non ci sono notifiche push.
 - `clients`: le stanze; `volume` 0–100, `latency` in millisecondi. Mostra quelle con `connected: true`.
 - `track`: `null` se non suona niente. `position` e `duration` sono in secondi e valgono 0 se chi trasmette non manda l'avanzamento.
 - `cover`: cambia quando cambia la copertina: richiama `/api/cover` solo allora.
-- `uptime`: secondi.
+- `uptime`: secondi, 0 se il server audio è fermo.
+
+### Server audio fermo
+
+`/api/state` risponde comunque 200: controlla `running` e `error` prima di mostrare le stanze.
+
+```json
+{"running": false, "error": "server audio fermo", "snapcast": "", "uptime": 0, "clients": [], "track": null}
+```
+
+`error` c'è solo quando qualcosa non va (`server audio fermo` o `server audio non risponde`). Per riavviare: `{"action": "service", "value": "start"}`. Fino alla 0.3.6 `error` non c'è e `snapcast` vale `null`: gestisci anche quel caso.
 
 ## `POST /api/action`
 
@@ -88,6 +98,7 @@ Un'app di terzi che regola solo le stanze usa `volume` e `mute`. Il volume si ca
 | 400 | comando non valido, il motivo è in `error` |
 | 401 | password mancante o sbagliata |
 | 403 | indirizzo non consentito (usa IP o nome `.local`) oppure POST senza JSON |
+| 503 | server audio fermo, il comando non è stato eseguito (fino alla 0.3.6: 400) |
 
 ## Esempio
 

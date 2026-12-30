@@ -467,18 +467,20 @@ def apply_update():
 
 
 def state():
+    running = service_active()
     out = {"telemetry": telemetry_enabled(), "telemetryNotice": not telemetry_settings(), "roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
-           "host": server_name(), "ip": lan_ip(), "running": service_active(), "uptime": uptime(),
-           "clients": [], "track": None, "snapcast": None}
+           "host": server_name(), "ip": lan_ip(), "running": running, "uptime": uptime() if running else 0,
+           "clients": [], "track": None, "snapcast": ""}
     try:
         srv = snap()
         known, clients = load_devices(), clients_of(srv)
         for c in clients:
             c["os"] = os_name(c["id"], c["os"], known)
         out.update(clients=clients, track=track_of(srv),
-                   snapcast=(srv.get("server", {}).get("snapserver") or {}).get("version"))
+                   snapcast=(srv.get("server", {}).get("snapserver") or {}).get("version") or "")
     except (OSError, RuntimeError, ValueError):
-        pass
+        # snapcast resta una stringa: un client che se l'aspetta non deve rompersi a server fermo
+        out["error"] = "server audio non risponde" if running else "server audio fermo"
     return out
 
 
@@ -634,6 +636,8 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 act(body)
             self.send(200, {"ok": True})
+        except ConnectionError:
+            self.send(503, {"error": "server audio fermo"})
         except (ValueError, KeyError, TypeError, RuntimeError, OSError) as e:
             self.send(400, {"error": str(e)[:200]})
 

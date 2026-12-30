@@ -54,7 +54,17 @@ Poll the state about every 2 seconds: there are no push notifications.
 - `clients`: the rooms; `volume` 0–100, `latency` in milliseconds. Show those with `connected: true`.
 - `track`: `null` when nothing is playing. `position` and `duration` are in seconds and are 0 if the sender provides no progress.
 - `cover`: changes when the artwork changes: fetch `/api/cover` only then.
-- `uptime`: seconds.
+- `uptime`: seconds, 0 while the audio server is stopped.
+
+### Audio server stopped
+
+`/api/state` still answers 200: check `running` and `error` before showing rooms.
+
+```json
+{"running": false, "error": "server audio fermo", "snapcast": "", "uptime": 0, "clients": [], "track": null}
+```
+
+`error` is present only when something is wrong (`server audio fermo` = stopped, `server audio non risponde` = not answering). To start it: `{"action": "service", "value": "start"}`. Up to 0.3.6 there is no `error` and `snapcast` is `null`: handle that case too.
 
 ## `POST /api/action`
 
@@ -88,6 +98,7 @@ A third-party app that only controls rooms uses `volume` and `mute`. Change volu
 | 400 | invalid command, reason in `error` |
 | 401 | missing or wrong password |
 | 403 | host not allowed (use an IP or a `.local` name) or POST without JSON |
+| 503 | audio server stopped, the command was not run (up to 0.3.6: 400) |
 
 ## Example
 

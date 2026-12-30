@@ -348,7 +348,7 @@ public partial class MainWindow : Window
         var up2 = TimeSpan.FromSeconds(s.Uptime);
         F<TextBlock>("SrvUptime").Text = s.Uptime <= 0 ? "—" : up2.Days > 0 ? $"{up2.Days} {T("DayShort")} {up2.Hours} h" : $"{up2.Hours} h {up2.Minutes} min";
         F<TextBlock>("SrvRooms").Text = s.Clients.Count(c => c.Connected).ToString();
-        F<TextBlock>("SrvVersion").Text = s.Snapcast ?? "—";
+        F<TextBlock>("SrvVersion").Text = string.IsNullOrEmpty(s.Snapcast) ? "—" : s.Snapcast;
         F<TextBlock>("SrvAddress").Text = settings.Server;
         // i campi si aggiornano solo se il valore è cambiato sul server (anche dal sito), non mentre li modifichi
         if (s.AirplayName != seenAirName) { seenAirName = s.AirplayName; F<TextBox>("AirName").Text = s.AirplayName; }

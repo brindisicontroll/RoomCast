@@ -12,6 +12,8 @@ export interface Track {
 export interface Group { name: string; rooms: string[] }
 export interface State {
   roomcast: string; host: string; airplayName: string | null; snapcast: string | null;
+  /** Set when the audio server is stopped or not answering. */
+  error?: string;
   running: boolean; uptime: number; buffer: number; groups: Group[]; clients: Room[]; track: Track | null;
 }
 
