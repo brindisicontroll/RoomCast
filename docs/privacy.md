@@ -8,6 +8,7 @@ _Last updated: 26 December 2026_
 - Settings, including the server password if you save it, stay on your device.
 - To check for updates, the app and the server request the list of releases from GitHub. GitHub receives the request and your IP address under its own privacy statement.
 - Some installations download the Snapcast audio component from GitHub the first time they play audio.
+- Only if you search for or play a radio station, your server contacts TuneIn (the search words and your IP address) and the station’s own stream.
 
 Uninstalling the app removes it; you can delete its settings folder at any time.
 Questions: use the support contact shown on the Microsoft Store listing.
@@ -28,6 +29,7 @@ Questions: use the support contact shown on the Microsoft Store listing.
 - Le impostazioni, compresa la password del server se la salvi, restano sul tuo dispositivo.
 - Per cercare aggiornamenti, app e server chiedono a GitHub l'elenco dei rilasci. GitHub riceve la richiesta e il tuo indirizzo IP secondo la propria informativa.
 - Alcune installazioni scaricano da GitHub il componente audio Snapcast al primo utilizzo.
+- Solo se cerchi o ascolti una radio, il tuo server contatta TuneIn (le parole cercate e il tuo indirizzo IP) e il flusso della stazione.
 
 Disinstallando l'app la rimuovi; la cartella delle impostazioni si può cancellare in qualsiasi momento.
 Domande: usa il contatto di supporto indicato nella scheda del Microsoft Store.
