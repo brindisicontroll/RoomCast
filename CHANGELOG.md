@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.3.7
 - API: a server audio fermo lo stato lo dice in `error`, `snapcast` è una stringa vuota e i comandi rispondono 503.
   *API: with the audio server stopped, state says so in `error`, `snapcast` is an empty string and commands answer 503.*
 - Guida "Non trovo il server?" in Windows e Android, con prova dell'indirizzo e diagnostica da copiare.
