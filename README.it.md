@@ -82,8 +82,9 @@ Se hai già Snapcast configurato, può tenerlo com'è e aggiungere solo RoomCast
 | Piattaforma server | Stato |
 |---|---|
 | Debian 13 (x86-64) | ✅ Provato |
-| Raspberry Pi OS, Ubuntu | Stesso script, non ancora provato |
-| macOS (`install-macos.sh`) | 🧪 Sperimentale, mai eseguito su un Mac |
+| Ubuntu 24.04 | ✅ Provato in un container |
+| Raspberry Pi OS | Stesso script, non ancora provato |
+| macOS (`install-macos.sh`) | 🧪 Sperimentale: installazione provata su macOS 26, mai usato su un Mac vero |
 | Windows con WSL2 (`install-windows-wsl.ps1`) | 🧪 Sperimentale, non provato |
 
 ## Le stanze

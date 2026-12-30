@@ -10,8 +10,9 @@ Il server è il computer che riceve AirPlay e manda l'audio alle stanze. Deve re
 | Piattaforma | Stato |
 |---|---|
 | Debian 13 x86-64 | ✅ provata |
-| Raspberry Pi OS, Ubuntu | stesso script, non ancora provate |
-| macOS | 🧪 sperimentale, mai eseguita |
+| Ubuntu 24.04 | provato in un container |
+| Raspberry Pi OS | stesso script, non ancora provato |
+| macOS | 🧪 sperimentale: installazione provata su macOS 26, mai usato su un Mac vero |
 | Windows con WSL2 | 🧪 sperimentale, mai eseguita |
 
 ## Linux e Raspberry Pi

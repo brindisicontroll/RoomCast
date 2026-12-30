@@ -7,8 +7,8 @@ const L = {
     goes: 'Esce, e solo questo', goesList: [['Ricerca degli aggiornamenti', 'verso GitHub'], ['Download di Snapcast', 'solo dove manca'], ['Conteggio anonimo delle stanze', 'si spegne con un interruttore'], ['Titolo e artista su Discord', 'spento finché non lo accendi']],
     privMore: 'Informativa completa', statT: 'Cosa è provato e cosa no.', statI: 'RoomCast è giovane. Meglio saperlo prima di iniziare.',
     report: 'L’hai provato su qualcosa che manca?', reportLink: 'Raccontalo su GitHub',
-    tested: 'Provato', untested: 'Non ancora provato', experimental: 'Sperimentale, mai eseguito',
-    stat: [['Server su Debian 13 (x86-64)', 'tested'], ['App per Windows', 'tested'], ['App per Android', 'tested'], ['Server su Raspberry Pi OS e Ubuntu', 'untested'], ['Server su macOS', 'experimental'], ['Server su Windows con WSL2', 'experimental']],
+    tested: 'Provato', untested: 'Non ancora provato', experimental: 'Sperimentale',
+    stat: [['Server su Debian 13 (x86-64)', 'tested'], ['App per Windows', 'tested'], ['App per Android', 'tested'], ['Server su Ubuntu 24.04 (in container)', 'tested'], ['Server su Raspberry Pi OS', 'untested'], ['Server su macOS', 'experimental'], ['Server su Windows con WSL2', 'experimental']],
   },
   en: {
     net: 'How the music travels', from: 'iPhone or Mac', fromSub: 'sends with AirPlay', server: 'RoomCast server', serverSub: 'Raspberry Pi or Linux', rooms: ['Living room', 'Kitchen', 'Bedroom'], home: 'All inside your home network',
@@ -17,8 +17,8 @@ const L = {
     goes: 'Leaves, and only this', goesList: [['Update check', 'to GitHub'], ['Snapcast download', 'only where it is missing'], ['Anonymous count of rooms', 'one switch turns it off'], ['Title and artist on Discord', 'off until you turn it on']],
     privMore: 'Full privacy policy', statT: 'What is tested and what is not.', statI: 'RoomCast is young. Better to know before you start.',
     report: 'Tried it on something that is missing?', reportLink: 'Tell us on GitHub',
-    tested: 'Tested', untested: 'Not tested yet', experimental: 'Experimental, never run',
-    stat: [['Server on Debian 13 (x86-64)', 'tested'], ['Windows app', 'tested'], ['Android app', 'tested'], ['Server on Raspberry Pi OS and Ubuntu', 'untested'], ['Server on macOS', 'experimental'], ['Server on Windows with WSL2', 'experimental']],
+    tested: 'Tested', untested: 'Not tested yet', experimental: 'Experimental',
+    stat: [['Server on Debian 13 (x86-64)', 'tested'], ['Windows app', 'tested'], ['Android app', 'tested'], ['Server on Ubuntu 24.04 (container)', 'tested'], ['Server on Raspberry Pi OS', 'untested'], ['Server on macOS', 'experimental'], ['Server on Windows with WSL2', 'experimental']],
   },
 };
 

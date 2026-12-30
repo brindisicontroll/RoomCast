@@ -91,8 +91,9 @@ If you already run a customised Snapcast, it can keep it and add only RoomCast. 
 | Server platform | Status |
 |---|---|
 | Debian 13 (x86-64) | ✅ Tested |
-| Raspberry Pi OS, Ubuntu | Same script, not tested yet |
-| macOS (`install-macos.sh`) | 🧪 Experimental, never run on a Mac |
+| Ubuntu 24.04 | ✅ Tested in a container |
+| Raspberry Pi OS | Same script, not tested yet |
+| macOS (`install-macos.sh`) | 🧪 Experimental: install tested on macOS 26, never used on a real Mac |
 | Windows via WSL2 (`install-windows-wsl.ps1`) | 🧪 Experimental, not tested |
 
 ## Rooms

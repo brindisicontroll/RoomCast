@@ -1,22 +1,22 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-// Ogni numero dichiara da dove viene: true = misurato, false = stima.
-// Misure del 26/12/2026: server su mini PC (AMD Ryzen 7 6800H, un core assegnato), pacchetto Windows 0.3.0.
+// Solo valori misurati (30/12/2026): server e stanza su mini PC AMD Ryzen 7 6800H (un core),
+// app Windows su un computer di GitHub (4 thread), app Android su un emulatore (Android 14).
 const L = {
   it: {
-    guess: 'stima', mine: 'Il tuo dispositivo', step1: 'Installa il server', step2: 'Aggiungi le stanze', usage: 'Consumi e prestazioni', copy: 'Copia', copied: 'Copiato', down: 'Da scaricare', disk: 'Spazio occupato', ram: 'Memoria', cpu: 'Processore', speed: 'Reattività',
+    remote: 'da telecomando', mine: 'Il tuo dispositivo', step1: 'Installa il server', step2: 'Aggiungi le stanze', usage: 'Consumi e prestazioni', copy: 'Copia', copied: 'Copiato', down: 'Da scaricare', disk: 'Spazio occupato', ram: 'Memoria', cpu: 'Processore', speed: 'Reattività',
     win: 'Scarica per Windows', andr: 'Scarica per Android', srv: 'Scarica l’archivio', sums: 'Impronte SHA-256 dei file',
     winSpeed: 'stato ogni 2 s', srvSpeed: '0,5 ms', buffer: 'buffer 500 ms',
-    core: '% di un core', pi: 'Su Raspberry Pi 4', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
-    note: 'I numeri senza indicazione sono misurati sui file pubblicati e su un server in funzione; «stima» è un valore non ancora verificato su quel dispositivo. I consumi cambiano con l’hardware.',
+    core: '% di un core', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
+    note: 'Valori misurati: server e stanza Linux su un mini PC x86, app Windows su un computer di prova, app Android su un emulatore. Su Raspberry Pi non abbiamo ancora misure. I consumi cambiano con l’hardware.',
   },
   en: {
-    guess: 'estimate', mine: 'Your device', step1: 'Install the server', step2: 'Add your rooms', usage: 'Usage and performance', copy: 'Copy', copied: 'Copied', down: 'Download', disk: 'Disk space', ram: 'Memory', cpu: 'Processor', speed: 'Responsiveness',
+    remote: 'as a remote', mine: 'Your device', step1: 'Install the server', step2: 'Add your rooms', usage: 'Usage and performance', copy: 'Copy', copied: 'Copied', down: 'Download', disk: 'Disk space', ram: 'Memory', cpu: 'Processor', speed: 'Responsiveness',
     win: 'Download for Windows', andr: 'Download for Android', srv: 'Download the archive', sums: 'SHA-256 checksums',
     winSpeed: 'state every 2 s', srvSpeed: '0.5 ms', buffer: '500 ms buffer',
-    core: '% of one core', pi: 'On a Raspberry Pi 4', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
-    note: 'Unmarked figures are measured on the published files and a running server; “estimate” is a value not yet verified on that device. Usage varies with hardware.',
+    core: '% of one core', part: 'RoomCast 25 + Snapcast 22 + AirPlay 21',
+    note: 'Measured values: server and Linux room on an x86 mini PC, Windows app on a test machine, Android app on an emulator. No Raspberry Pi measurements yet. Usage varies with hardware.',
   },
 };
 
@@ -48,25 +48,25 @@ export default function Downloads({ lang, rows, smart, sec }) {
     return `${v.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB', { maximumFractionDigits: v < 10 ? 1 : 0 })} ${u}`;
   };
   const [server, windows, android, room] = rows;
+  const it = lang === 'it';
   const cards = [
     { id: 'server', row: server, wide: true, button: { href: '/download/server', text: t.srv }, metrics: [
-      [t.down, size('server', 30000), true],
-      [t.ram, '≈ 70 MB', true, t.part],
-      [t.cpu, `≈ 3,4${t.core}`.replace('3,4', lang === 'it' ? '3,4' : '3.4'), true],
-      [t.pi, lang === 'it' ? '5–15% di un core' : '5–15% of one core', false],
-      [t.speed, t.srvSpeed, true, t.buffer],
+      [t.down, size('server', 30000)],
+      [t.ram, '≈ 70 MB', t.part],
+      [t.cpu, `≈ ${it ? '3,4' : '3.4'}${t.core}`],
+      [t.speed, '43 ms', it ? 'stato del server · buffer 500 ms' : 'server state · 500 ms buffer'],
     ] },
     { id: 'windows', row: windows, button: { href: '/download/windows', text: t.win, primary: true }, metrics: [
-      [t.down, size('windows', 35425866), true], [t.disk, '≈ 140 MB', true], [t.ram, '100–160 MB', false],
-      [t.cpu, lang === 'it' ? 'meno del 2%' : 'under 2%', false], [t.speed, t.winSpeed, true],
+      [t.down, size('windows', 35425866)], [t.disk, '≈ 140 MB'], [t.ram, '25–45 MB'],
+      [t.cpu, `≈ 2${t.core}`], [t.speed, t.winSpeed],
     ] },
     { id: 'android', row: android, button: { href: '/download/android', text: t.andr }, metrics: [
-      [t.down, size('android', 3281850), true], [t.disk, '6–10 MB', false], [t.ram, '60–120 MB', false],
-      [t.cpu, lang === 'it' ? '2–5%' : '2–5%', false], [t.speed, lang === 'it' ? 'meno di 100 ms' : 'under 100 ms', false],
+      [t.down, size('android', 3281850)], [t.disk, '≈ 10 MB'], [t.ram, '≈ 66 MB', t.remote],
+      [t.cpu, `${it ? '0,7' : '0.7'}${t.core}`, t.remote],
     ] },
     { id: 'room', row: room, metrics: [
-      [t.down, lang === 'it' ? '≈ 7,4 MB' : '≈ 7.4 MB', true], [t.ram, '5–15 MB', false],
-      [t.cpu, lang === 'it' ? '1–5% su un Pi' : '1–5% on a Pi', false], [t.speed, t.buffer, true],
+      [t.down, it ? '≈ 7,4 MB' : '≈ 7.4 MB'], [t.ram, '≈ 5 MB'],
+      [t.cpu, `${it ? '0,3' : '0.3'}${t.core}`, it ? 'su un mini PC' : 'on a mini PC'], [t.speed, t.buffer],
     ] },
   ];
   const copy = (id, text) => navigator.clipboard?.writeText(text).then(() => { setCopied(id); setTimeout(() => setCopied(null), 1500); });
@@ -80,10 +80,10 @@ export default function Downloads({ lang, rows, smart, sec }) {
   );
   const specs = c => (
     <dl className="meter" aria-label={t.usage}>
-      {c.metrics.map(([name, value, real, extra]) => (
+      {c.metrics.map(([name, value, extra]) => (
         <div key={name}>
           <dt>{name}</dt>
-          <dd>{value}{!real && <span className="src">{t.guess}</span>}{extra && <small>{extra}</small>}</dd>
+          <dd>{value}{extra && <small>{extra}</small>}</dd>
         </div>
       ))}
     </dl>

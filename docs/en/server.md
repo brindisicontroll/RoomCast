@@ -8,8 +8,9 @@ A Raspberry Pi 3 or newer, or any PC/VM/container running Debian or Ubuntu; abou
 | Platform | Status |
 |---|---|
 | Debian 13 x86-64 | ✅ tested |
-| Raspberry Pi OS, Ubuntu | same script, not tested yet |
-| macOS | 🧪 experimental, never run |
+| Ubuntu 24.04 | tested in a container |
+| Raspberry Pi OS | same script, not tested yet |
+| macOS | 🧪 experimental: install tested on macOS 26, never used on a real Mac |
 | Windows via WSL2 | 🧪 experimental, never run |
 
 ## Linux and Raspberry Pi
