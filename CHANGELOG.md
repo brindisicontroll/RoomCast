@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.9
+- Bluetooth: se non può partire, il server lo dice chiaramente e non lascia servizi in errore.
+  *Bluetooth: when it cannot start, the server says so clearly and leaves no failed services behind.*
+- Bluetooth di un'altra macchina (server in un container), con il ricevitore già presente messo in pausa.
+  *Bluetooth owned by another machine (server in a container), pausing an existing receiver.*
+- Bluetooth: vale il volume scelto sul telefono. L'ingresso resta sperimentale: mai provato con audio da un telefono.
+  *Bluetooth: the phone's volume is honoured. The input is still experimental: never tried with audio from a phone.*
+- Documentazione: esempio funzionante per trasmettere da un'app (`docs/examples/cast.py`).
+  *Docs: working example for casting from an app (`docs/examples/cast.py`).*
+
 ## 0.3.8
 - Radio TuneIn nelle stanze: ricerca, preferiti e indirizzi a mano, dall'app Windows e dalla pagina web.
   *TuneIn radio in your rooms: search, favourites and custom addresses, from the Windows app and the web page.*
