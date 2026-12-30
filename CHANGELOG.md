@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
-- Radio TuneIn e Bluetooth in ingresso dal server, comandabili dall'app e dalla pagina web.
-  *TuneIn radio and Bluetooth input on the server, controlled from the app and the web page.*
-- Un'app può trasmettere il suo audio alle stanze (`/api/cast`).
-  *Apps can cast their audio to the rooms (`/api/cast`).*
-
-## Unreleased
+## 0.3.8
+- Radio TuneIn nelle stanze: ricerca, preferiti e indirizzi a mano, dall'app Windows e dalla pagina web.
+  *TuneIn radio in your rooms: search, favourites and custom addresses, from the Windows app and the web page.*
+- Bluetooth in ingresso (sperimentale, mai provato su hardware vero): il telefono si abbina al server e suona in tutta la casa. Serve un adattatore Bluetooth e `bluez-alsa-utils`.
+  *Bluetooth input (experimental, never tried on real hardware): pair a phone with the server and it plays everywhere. Needs a Bluetooth adapter and `bluez-alsa-utils`.*
+- Un'app può trasmettere il suo audio alle stanze (`/api/cast`), con titolo e copertina.
+  *Apps can cast their audio to the rooms (`/api/cast`), with title and cover.*
+- Le sorgenti nuove vengono aggiunte a Snapcast solo al primo uso: chi non le usa non ha cambiamenti.
+  *The new sources are added to Snapcast only on first use: nothing changes if you don't use them.*
 
 ## 0.3.7
 - API: a server audio fermo lo stato lo dice in `error`, `snapcast` è una stringa vuota e i comandi rispondono 503.

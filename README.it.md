@@ -14,6 +14,8 @@
 **RoomCast trasforma i computer e le casse che hai già in un impianto multiroom sincronizzato.**
 Premi AirPlay su iPhone o Mac e la musica suona in tutte le stanze insieme. Niente abbonamenti, cloud o account: resta tutto nella tua rete.
 
+Il server può suonare anche la radio (TuneIn), ricevere l'audio da un'app e, in via sperimentale, via Bluetooth. La radio e la sua ricerca usano internet.
+
 Si basa su [Snapcast](https://github.com/snapcast/snapcast) e [Shairport Sync](https://github.com/mikebrady/shairport-sync), e aggiunge quello che mancava: un installer, un'app comoda e un telecomando web.
 
 ## Cosa fa
