@@ -29,6 +29,14 @@ foot = f"**[Download](<{SITE}>)**  ·  [GitHub](<{release}>)\n-# 🟢 + novità 
 messages = ["\n".join([head, *parts, foot])]
 if len(messages[0]) > 2000:
     messages = ["\n".join([head, *parts[:1]]), "\n".join([*parts[1:], foot])]
-for text in messages:
+# il ruolo da avvisare (variabile del repository): si menziona solo quello, una volta, in fondo
+role = os.environ.get("PING_ROLE", "").strip()
+role = role if role.isdigit() else ""
+if role:
+    messages[-1] += f"\n<@&{role}>"
+for n, text in enumerate(messages):
+    mentions = {"parse": []}
+    if role and n == len(messages) - 1:
+        mentions["roles"] = [role]
     print(json.dumps({"username": "RoomCast", "avatar_url": f"{SITE}/logo.png", "content": text[:2000],
-                      "flags": 4, "allowed_mentions": {"parse": []}}, ensure_ascii=False))
+                      "flags": 4, "allowed_mentions": mentions}, ensure_ascii=False))

@@ -75,6 +75,7 @@ jobs:
         continue-on-error: true   # l'annuncio non deve mai bloccare un rilascio
         env:
           WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+          PING_ROLE: ${{ vars.DISCORD_PING_ROLE }}
         run: |
           if [ -z "$WEBHOOK" ]; then echo "Nessun webhook: annuncio saltato."; exit 0; fi
           # testo normale in markdown (niente riquadri); la schermata va col primo messaggio
