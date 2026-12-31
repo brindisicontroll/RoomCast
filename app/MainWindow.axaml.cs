@@ -398,25 +398,10 @@ public partial class MainWindow : Window
         }
     }
 
-    // Lo sfondo prende i colori della copertina: tre macchie morbide, scurite quanto basta per leggere il testo bianco.
+    // Lo sfondo prende i colori della copertina, scuriti quanto basta per leggere il testo bianco.
     static readonly Color[] NoCover = { Color.Parse("#3B2F55"), Color.Parse("#1F3A4D"), Color.Parse("#4A2C33") };
 
-    void Tint(Bitmap cover)
-    {
-        var colors = Palette(cover);
-        var centers = new[] { (0.12, 0.18), (0.92, 0.12), (0.55, 1.0) };
-        for (var i = 0; i < 3; i++)
-        {
-            var at = new RelativePoint(centers[i].Item1, centers[i].Item2, RelativeUnit.Relative);
-            var c = colors[i % colors.Length];
-            F<Border>("Tint" + (i + 1)).Background = new RadialGradientBrush
-            {
-                Center = at, GradientOrigin = at,
-                RadiusX = new RelativeScalar(0.85, RelativeUnit.Relative), RadiusY = new RelativeScalar(0.95, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(c, 0), new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1) },
-            };
-        }
-    }
+    void Tint(Bitmap cover) => F<Backdrop>("Backdrop").Show(Palette(cover));
 
     static Color[] Palette(Bitmap cover)
     {
@@ -447,7 +432,7 @@ public partial class MainWindow : Window
     static Color Readable(Color c)
     {
         var light = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B;
-        var k = light > 80 ? 80 / light : light < 36 ? 36 / Math.Max(light, 12) : 1;
+        var k = light > 105 ? 105 / light : light < 36 ? 36 / Math.Max(light, 12) : 1;
         byte S(byte v) => (byte)Math.Clamp(v * k, 0, 255);
         return Color.FromRgb(S(c.R), S(c.G), S(c.B));
     }

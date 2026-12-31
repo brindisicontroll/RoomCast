@@ -10,7 +10,7 @@
   <Grid RowDefinitions="Auto,*,Auto">
     <!-- sfondo: i colori della copertina -->
     <Panel Grid.RowSpan="3" IsHitTestVisible="False">
-      <Border x:Name="Tint1" /><Border x:Name="Tint2" /><Border x:Name="Tint3" />
+      <local:Backdrop x:Name="Backdrop" />
       <Border Background="#40000000" />
     </Panel>
 
