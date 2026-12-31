@@ -39,7 +39,7 @@ static class Strings
 {
     public static readonly Dictionary<string, (string it, string en)> All = new()
     {
-        ["Friend"] = ("Player musicale, beta", "Music player, beta"), ["About"] = ("Informazioni", "About"), ["ProjectBy"] = ("Un progetto di brindisicontroll × EasySolutions · GPL-3.0", "A project by brindisicontroll × EasySolutions · GPL-3.0"), ["Home"] = ("Stanze", "Rooms"), ["Server"] = ("Server", "Server"), ["Settings"] = ("Impostazioni", "Settings"),
+        ["Friend"] = ("Player musicale, beta", "Music player, beta"), ["Community"] = ("Community su Discord", "Discord community"), ["About"] = ("Informazioni", "About"), ["ProjectBy"] = ("Un progetto di brindisicontroll × EasySolutions · GPL-3.0", "A project by brindisicontroll × EasySolutions · GPL-3.0"), ["Home"] = ("Stanze", "Rooms"), ["Server"] = ("Server", "Server"), ["Settings"] = ("Impostazioni", "Settings"),
         ["Sources"] = ("Radio", "Radio"), ["SourcesTitle"] = ("Radio e Bluetooth", "Radio and Bluetooth"), ["SourcesSub"] = ("Suonano dal server, in tutte le stanze. AirPlay ha sempre la precedenza.", "They play from the server, in every room. AirPlay always comes first."),
         ["Search"] = ("Cerca", "Search"), ["SearchRadio"] = ("Cerca una radio su TuneIn", "Search a station on TuneIn"), ["Save"] = ("Salva", "Save"), ["Remove"] = ("Togli dalle salvate", "Remove from saved"), ["Stop"] = ("Ferma", "Stop"), ["Off"] = ("Spento", "Off"),
         ["RadioIdle"] = ("Nessuna radio in ascolto", "No station playing"), ["NoStation"] = ("Nessuna radio trovata", "No station found"), ["FirstUse"] = ("Preparo il server: la musica si ferma per qualche secondo", "Setting up the server: music stops for a few seconds"),

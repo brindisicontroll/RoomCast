@@ -34,8 +34,6 @@
       </Border>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
         <Button x:Name="UpdateBadge" Classes="primary" IsVisible="False" />
-        <Button x:Name="FriendButton" Classes="chip" Height="32" Padding="12,0" ToolTip.Tip="{DynamicResource S.Friend}"><TextBlock Text="MusicFlow" FontSize="12" /></Button>
-        <Button x:Name="DiscordButton" Classes="chip" Height="32" Width="32" Padding="0" ToolTip.Tip="EasySolutions"><Image Source="/Assets/easysolutions.png" Width="18" Height="18" /></Button>
         <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource Muted}" VerticalAlignment="Center" />
         <TextBlock x:Name="ServerName" FontSize="12" Opacity="0.75" VerticalAlignment="Center" MaxWidth="150" TextTrimming="CharacterEllipsis" />
       </StackPanel>
@@ -45,7 +43,7 @@
     <Panel Grid.Row="1">
       <ScrollViewer x:Name="PageHome">
         <StackPanel Margin="24,8,24,16" Spacing="16" MaxWidth="920">
-          <Grid ColumnDefinitions="Auto,*" Margin="0,8">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,8">
             <Border Width="112" Height="112" CornerRadius="10" ClipToBounds="True" Background="#22FFFFFF">
               <Panel Width="112" Height="112">
                     <PathIcon x:Name="IdleIcon" Width="40" Height="40" Data="{StaticResource I.vol}" Foreground="#99FFFFFF" IsVisible="False" />
@@ -67,6 +65,28 @@
                 <ProgressBar x:Name="Elapsed" Grid.Column="1" Maximum="100" MinWidth="80" Height="4" MinHeight="4" CornerRadius="2" Margin="8,0" Foreground="#E6FFFFFF" Background="#33FFFFFF" />
                 <TextBlock x:Name="TimeEnd" Grid.Column="2" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextAlignment="Right" />
               </Grid>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Width="220" Margin="24,0,0,0" Spacing="8" VerticalAlignment="Center">
+              <Button x:Name="FriendButton" Classes="link">
+                <Grid ColumnDefinitions="32,12,*,Auto">
+                  <Border Width="32" Height="32" CornerRadius="8" Background="{StaticResource Accent}"><PathIcon Width="16" Height="16" Foreground="#1B1405" Data="M9 3h11v3H11v11.5a3.5 3.5 0 1 1-2-3.16z" /></Border>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="MusicFlow" FontWeight="SemiBold" />
+                    <TextBlock Text="{DynamicResource S.Friend}" FontSize="11.5" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <PathIcon Grid.Column="3" Width="11" Height="11" Data="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3z M5 5h6v2H7v10h10v-4h2v6H5V5z" Foreground="{StaticResource Muted}" />
+                </Grid>
+              </Button>
+              <Button x:Name="DiscordButton" Classes="link">
+                <Grid ColumnDefinitions="32,12,*,Auto">
+                  <Border Width="32" Height="32" CornerRadius="8" Background="#24FFFFFF"><Image Source="/Assets/easysolutions.png" Width="22" Height="22" /></Border>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="EasySolutions" FontWeight="SemiBold" />
+                    <TextBlock Text="{DynamicResource S.Community}" FontSize="11.5" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <PathIcon Grid.Column="3" Width="11" Height="11" Data="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3z M5 5h6v2H7v10h10v-4h2v6H5V5z" Foreground="{StaticResource Muted}" />
+                </Grid>
+              </Button>
             </StackPanel>
           </Grid>
 
