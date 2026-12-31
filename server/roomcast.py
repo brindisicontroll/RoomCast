@@ -383,7 +383,7 @@ PAIR_SECONDS = 120
 TUNEIN = "https://opml.radiotime.com"
 TUNEIN_ID = re.compile(r"^tunein:(s\d{1,12})$")
 PCM_RATES = (44100, 48000, 88200, 96000)
-_cast = {"proc": None, "info": {}, "art": None, "at": 0.0}
+_cast = {"proc": None, "info": {}, "art": None, "at": 0.0, "agent": ""}
 _cast_lock = threading.Lock()
 _radio = {"proc": None, "station": None}
 _bt = {"procs": [], "path": None, "name": None, "pair_until": 0.0}
@@ -589,9 +589,28 @@ def cast_start(source):
     return proc
 
 
+# parti di uno User-Agent che dicono con cosa è fatto il programma, non come si chiama
+GENERIC_AGENTS = {"mozilla", "applewebkit", "chrome", "chromium", "electron", "safari", "gecko", "firefox", "edg", "version", "mobile",
+                  "python", "python-urllib", "python-requests", "curl", "wget", "node", "undici", "axios", "okhttp", "dart", "lavf", "ffmpeg", "go-http-client"}
+
+
+def app_name(value):
+    """Il nome dell'app, ripulito: si mostra così com'è su tutti gli schermi."""
+    return re.sub(r"[^\w .+&'-]", "", str(value or "")).strip()[:40]
+
+
+def agent_app(agent):
+    """Il primo nome in uno User-Agent che non sia una libreria o un browser, altrimenti niente."""
+    for name in re.findall(r"([A-Za-z][\w.+-]*)/[\w.]+", re.sub(r"\([^)]*\)", " ", agent or "")):
+        if name.lower() not in GENERIC_AGENTS:
+            return app_name(name)
+    return ""
+
+
 def cast_info(b):
     """Titolo e copertina di quello che l'app sta trasmettendo."""
     info = {k: str(b.get(k) or "")[:200] for k in ("title", "artist", "album")}
+    info["app"] = app_name(b.get("app"))
     info["position"] = max(0.0, float(b.get("position") or 0))
     info["duration"] = max(0.0, float(b.get("duration") or 0))
     art = None
@@ -894,7 +913,8 @@ def state():
     out = {"telemetry": telemetry_enabled(), "telemetryNotice": not telemetry_settings(), "roomcast": VERSION, "airplayName": airplay_name(), "buffer": buffer_ms(), "groups": load_groups(),
            "host": server_name(), "ip": lan_ip(), "running": running, "uptime": uptime() if running else 0,
            "clients": [], "track": None, "snapcast": "", "radio": radio_state(), "bluetooth": bt_state(),
-           "cast": {"unavailable": missing("cast"), "active": cast_active()}, "sourcesReady": sources_ready()}
+           "cast": {"unavailable": missing("cast"), "active": cast_active(),
+                    "app": (_cast["info"].get("app") or _cast["agent"]) if cast_active() else ""}, "sourcesReady": sources_ready()}
     try:
         srv = snap()
         known, clients = load_devices(), clients_of(srv)
@@ -1086,6 +1106,7 @@ class Handler(BaseHTTPRequestHandler):
         proc = None
         try:
             source = cast_source(query)
+            _cast["agent"] = app_name(parse_qs(query).get("app", [""])[0]) or agent_app(self.headers.get("User-Agent"))
             # poco margine in rete: chi trasmette va al passo della musica e la pausa è pronta
             self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
             self.connection.settimeout(60)

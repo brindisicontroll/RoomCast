@@ -116,6 +116,8 @@ Alternatively, with no `format` and `Content-Type: audio/...` you can send a who
 {"action": "castInfo", "title": "August Evenings", "artist": "Luna Parco", "album": "Seafront", "position": 0, "duration": 214, "cover": "<base64 JPEG or PNG, up to 300 kB>"}
 ```
 
+Add `"app": "Your app name"` (or `/api/cast?app=...`) and the rooms show “Playing from …”.
+
 **4. Pause and stop:** `{"action": "castStop"}` and close the request. To resume, or after a seek, open a new one from the right point.
 
 **The response** arrives when the stream ends (if the server stops the cast while you are still writing, you may only see a network error: treat it as `409`): `200` played to the end; `409` stopped (`castStop` or someone else casting: **stop and tell the user**, do not reopen on your own); `401` password; `400` bad audio or format; `503` the server cannot (reason in `error`).

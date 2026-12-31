@@ -56,45 +56,69 @@
     <Panel Grid.Column="1">
       <ScrollViewer x:Name="PageHome">
         <StackPanel Margin="28,24" Spacing="18">
-          <Border CornerRadius="18" Padding="22">
-            <Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#3A2A2E" Offset="0" /><GradientStop Color="#1B1E26" Offset="0.75" /></LinearGradientBrush></Border.Background>
-            <Grid ColumnDefinitions="Auto,*">
-              <Border Width="150" Height="150" CornerRadius="12" ClipToBounds="True" BoxShadow="0 10 30 0 #70000000">
-                <Panel Width="150" Height="150"><PathIcon x:Name="IdleIcon" Width="56" Height="56" Data="{StaticResource I.vol}" Foreground="{StaticResource Muted}" IsVisible="False" /><Canvas x:Name="CoverArt" Width="150" Height="150">
-                  <Canvas.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#2B2050" Offset="0" /><GradientStop Color="#E0764C" Offset="1" /></LinearGradientBrush></Canvas.Background>
-                  <Ellipse Canvas.Left="45" Canvas.Top="54" Width="60" Height="60" Fill="#F6CE7A" />
-                  <Path Data="M0 108 L45 78 L80 106 L112 84 L150 112 L150 150 L0 150 Z" Fill="#241A33" />
-                  <Path Data="M0 132 L60 112 L110 134 L150 122 L150 150 L0 150 Z" Fill="#150F20" />
-                </Canvas><Image x:Name="CoverImage" Stretch="UniformToFill" /></Panel>
-              </Border>
-              <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center" Spacing="6">
-                <TextBlock x:Name="Source" Classes="muted" />
-                <TextBlock x:Name="TrackTitle" FontSize="34" FontWeight="Bold" LetterSpacing="-0.8" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="TrackArtist" FontSize="16" Foreground="#C9CEDA" TextWrapping="Wrap" />
-              </StackPanel>
-            </Grid>
+          <Border CornerRadius="20" ClipToBounds="True" Background="#1C1A20" BorderBrush="{StaticResource Line}" BorderThickness="1">
+            <Panel>
+              <Image x:Name="Backdrop" Stretch="UniformToFill" Opacity="0.55" Height="232"><Image.Effect><BlurEffect Radius="90" /></Image.Effect></Image>
+              <Border><Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Color="#66101216" Offset="0" /><GradientStop Color="#E6101216" Offset="1" /></LinearGradientBrush></Border.Background></Border>
+              <Grid ColumnDefinitions="Auto,*" Margin="22">
+                <Border Width="188" Height="188" CornerRadius="14" ClipToBounds="True" BoxShadow="0 12 34 0 #90000000">
+                  <Panel Width="188" Height="188" Background="{StaticResource Raised}">
+                    <PathIcon x:Name="IdleIcon" Width="56" Height="56" Data="{StaticResource I.vol}" Foreground="{StaticResource Muted}" IsVisible="False" />
+                    <Viewbox><Canvas x:Name="CoverArt" Width="150" Height="150">
+                      <Canvas.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#2B2050" Offset="0" /><GradientStop Color="#E0764C" Offset="1" /></LinearGradientBrush></Canvas.Background>
+                      <Ellipse Canvas.Left="45" Canvas.Top="54" Width="60" Height="60" Fill="#F6CE7A" />
+                      <Path Data="M0 108 L45 78 L80 106 L112 84 L150 112 L150 150 L0 150 Z" Fill="#241A33" />
+                      <Path Data="M0 132 L60 112 L110 134 L150 122 L150 150 L0 150 Z" Fill="#150F20" />
+                    </Canvas></Viewbox>
+                    <Image x:Name="CoverImage" Stretch="UniformToFill" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="26,0,4,0" VerticalAlignment="Center" Spacing="8">
+                  <Border x:Name="SourcePill" HorizontalAlignment="Left" CornerRadius="99" Background="#33E0AC4C" Padding="12,5">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Width="12" Height="12" Data="{StaticResource I.vol}" Foreground="{StaticResource Accent}" />
+                      <TextBlock x:Name="Source" FontSize="12.5" FontWeight="SemiBold" Foreground="#F3CD85" />
+                    </StackPanel>
+                  </Border>
+                  <TextBlock x:Name="TrackTitle" FontSize="29" FontWeight="Bold" LetterSpacing="-0.6" LineHeight="34" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="TrackArtist" FontSize="15" Foreground="#C9CEDA" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  <Grid x:Name="Progress" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0" IsVisible="False">
+                    <TextBlock x:Name="TimeNow" FontSize="11.5" Classes="muted" VerticalAlignment="Center" Width="38" />
+                    <ProgressBar x:Name="Elapsed" Grid.Column="1" Maximum="100" MinWidth="80" Height="4" MinHeight="4" CornerRadius="2" Margin="6,0" Foreground="{StaticResource Accent}" Background="#30FFFFFF" />
+                    <TextBlock x:Name="TimeEnd" Grid.Column="2" FontSize="11.5" Classes="muted" VerticalAlignment="Center" Width="38" TextAlignment="Right" />
+                  </Grid>
+                </StackPanel>
+              </Grid>
+            </Panel>
           </Border>
 
-          <WrapPanel x:Name="Groups">
-          </WrapPanel>
+          <Border Classes="card" Padding="18,14">
+            <StackPanel Spacing="10">
+              <WrapPanel x:Name="Groups" />
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Classes="muted" Text="{DynamicResource S.Master}" VerticalAlignment="Center" />
+                <Slider x:Name="GroupSlider" Tag="group" Grid.Column="1" Margin="18,0" Maximum="100" />
+                <TextBlock x:Name="GroupLabel" Grid.Column="2" Width="52" TextAlignment="Right" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+              </Grid>
+            </StackPanel>
+          </Border>
 
-          <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0">
-            <TextBlock Classes="h2" Text="{DynamicResource S.Master}" VerticalAlignment="Center" />
-            <Slider x:Name="GroupSlider" Tag="group" Grid.Column="1" Margin="18,0" Maximum="100" />
-            <TextBlock x:Name="GroupLabel" Grid.Column="2" Width="44" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" />
-          </Grid>
-
-          <ItemsControl x:Name="Rooms">
+          <ItemsControl x:Name="Rooms" Margin="0,0,-12,-12">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Classes="card" Margin="0,0,12,12" Padding="16,14" Opacity="{Binding Opacity}">
-                  <StackPanel Spacing="4">
-                    <DockPanel>
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding Label}" FontWeight="SemiBold" Foreground="{StaticResource Muted}" />
-                      <Button HorizontalAlignment="Left" Padding="0" Background="Transparent" Tag="rename"><TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></Button>
-                    </DockPanel>
-                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Device}" />
+                <Border Classes="card room" Margin="0,0,12,12" Padding="16,14,16,10" Opacity="{Binding Opacity}">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Border Width="42" Height="42" CornerRadius="12" Background="{StaticResource Raised}" Margin="0,0,12,0">
+                        <PathIcon Width="20" Height="20" Data="{Binding Icon}" Foreground="{StaticResource Accent}" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <Button HorizontalAlignment="Left" Padding="0" Background="Transparent" Tag="rename"><TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></Button>
+                        <TextBlock Classes="muted" FontSize="11.5" Text="{Binding Device}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="17" FontWeight="Bold" Text="{Binding Label}" />
+                    </Grid>
                     <Grid ColumnDefinitions="*,Auto">
                       <Slider Tag="room" Maximum="100" Value="{Binding Volume, Mode=OneWay}" IsEnabled="{Binding Connected}" />
                       <Button Grid.Column="1" Classes="icon" Margin="10,0,0,0" Tag="mute"><PathIcon Width="16" Height="16" Data="{StaticResource I.vol}" Foreground="{Binding MuteBrush}" /></Button>
@@ -104,6 +128,23 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+
+          <StackPanel x:Name="OfflineBox" Spacing="8" IsVisible="False">
+            <TextBlock Classes="muted" FontSize="12" Text="{DynamicResource S.NotConnected}" />
+            <ItemsControl x:Name="OfflineRooms">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Tag="rename" Margin="0,0,8,8" Padding="12,7" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Width="13" Height="13" Data="{Binding Icon}" Foreground="{StaticResource Muted}" />
+                      <TextBlock Text="{Binding Name}" Foreground="{StaticResource Muted}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
 

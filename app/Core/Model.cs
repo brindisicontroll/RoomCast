@@ -52,6 +52,7 @@ public class BluetoothState
 public class CastState
 {
     public bool Active { get; set; }
+    public string App { get; set; }
 }
 public class ServerState
 {

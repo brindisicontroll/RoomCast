@@ -44,7 +44,7 @@ static class Strings
         ["Search"] = ("Cerca", "Search"), ["SearchRadio"] = ("Cerca una radio su TuneIn", "Search a station on TuneIn"), ["Save"] = ("Salva", "Save"), ["Remove"] = ("Togli dalle salvate", "Remove from saved"), ["Stop"] = ("Ferma", "Stop"), ["Off"] = ("Spento", "Off"),
         ["RadioIdle"] = ("Nessuna radio in ascolto", "No station playing"), ["NoStation"] = ("Nessuna radio trovata", "No station found"), ["FirstUse"] = ("Preparo il server: la musica si ferma per qualche secondo", "Setting up the server: music stops for a few seconds"),
         ["Pair"] = ("Abbina un telefono", "Pair a phone"), ["Pairing"] = ("Cerca il server tra i dispositivi Bluetooth del telefono", "Pick the server in your phone’s Bluetooth list"), ["BtWait"] = ("In attesa di un telefono", "Waiting for a phone"),
-        ["FromRadio"] = ("In riproduzione dalla radio", "Playing from radio"), ["FromBt"] = ("In riproduzione via Bluetooth", "Playing over Bluetooth"), ["FromApp"] = ("Trasmesso da un’app", "Cast from an app"),
+        ["FromRadio"] = ("In riproduzione dalla radio", "Playing from radio"), ["FromBt"] = ("In riproduzione via Bluetooth", "Playing over Bluetooth"), ["FromApp"] = ("Trasmesso da un’app", "Cast from an app"), ["FromNamed"] = ("In riproduzione da {0}", "Playing from {0}"), ["NotConnected"] = ("Non collegate", "Offline"),
         ["NowPlaying"] = ("In riproduzione da iPhone via AirPlay", "Playing from iPhone over AirPlay"),
         ["AllHome"] = ("Tutta la casa", "Whole home"), ["Day"] = ("Zona giorno", "Living area"), ["Night"] = ("Zona notte", "Bedrooms"),
         ["NewGroup"] = ("Nuovo gruppo", "New group"), ["Rooms"] = ("Stanze", "Rooms"), ["Master"] = ("Volume del gruppo", "Group volume"),

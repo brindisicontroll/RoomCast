@@ -26,7 +26,7 @@ public partial class MainWindow : Window
     IBackend backend;
     readonly Player player = new();
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(2) };
-    readonly ObservableCollection<RoomVm> rooms = new(), delays = new();
+    readonly ObservableCollection<RoomVm> rooms = new(), delays = new(), offline = new();
     readonly Dictionary<string, RoomVm> byId = new();
     ServerState state;
     RoomVm mine;
@@ -61,6 +61,7 @@ public partial class MainWindow : Window
         backend = b;
         AvaloniaXamlLoader.Load(this);
         F<ItemsControl>("Rooms").ItemsSource = rooms;
+        F<ItemsControl>("OfflineRooms").ItemsSource = offline;
         F<ItemsControl>("Delays").ItemsSource = delays;
         foreach (var p in new[] { "Home", "Server", "Settings" })
             F<Button>("Nav" + p).Click += (_, _) => Go(p.ToLower());
@@ -252,7 +253,7 @@ public partial class MainWindow : Window
     {
         settings.Server = host; settings.Managed = managed; settings.Password = Secret.Protect(password); settings.Save();
         Connect();
-        byId.Clear(); rooms.Clear(); delays.Clear(); groupsKey = null; seenAirName = seenName = reportedOs = null; seenBuffer = 0;
+        byId.Clear(); rooms.Clear(); delays.Clear(); offline.Clear(); groupsKey = null; seenAirName = seenName = reportedOs = null; seenBuffer = 0;
         Go("home");
         var audio = PrepareAudio();
         await Refresh();
@@ -309,8 +310,19 @@ public partial class MainWindow : Window
 
         var t = s.Track;
         var casting = s.Cast?.Active == true;
-        var other = t != null ? null : casting ? T("FromApp") : s.Bluetooth?.Device != null ? T("FromBt") : s.Radio?.Playing != null ? T("FromRadio") : null;
-        F<TextBlock>("Source").Text = t == null ? other ?? "" : T(casting ? "FromApp" : "Playing");
+        var from = casting ? string.IsNullOrEmpty(s.Cast.App) ? T("FromApp") : string.Format(T("FromNamed"), s.Cast.App)
+            : s.Radio?.Playing != null ? T("FromRadio") : s.Bluetooth?.Device != null ? T("FromBt") : t != null ? T("Playing") : null;
+        var other = t != null ? null : from;
+        F<TextBlock>("Source").Text = from ?? "";
+        F<Border>("SourcePill").IsVisible = from != null;
+        var timed = t != null && t.Duration > 0;
+        F<Grid>("Progress").IsVisible = timed;
+        if (timed)
+        {
+            F<ProgressBar>("Elapsed").Value = 100 * Math.Clamp(t.Position / t.Duration, 0, 1);
+            F<TextBlock>("TimeNow").Text = Clock(t.Position);
+            F<TextBlock>("TimeEnd").Text = Clock(t.Duration);
+        }
         F<Canvas>("CoverArt").IsVisible = t != null;
         F<PathIcon>("IdleIcon").IsVisible = t == null;
         F<TextBlock>("TrackTitle").Text = t != null ? t.Title ?? "—" : other == null ? T("Idle") : s.Bluetooth?.Device ?? s.Radio?.Playing?.Name ?? "—";
@@ -324,7 +336,9 @@ public partial class MainWindow : Window
         RenderGroups();
         var zone = s.Groups.FirstOrDefault(z => z.Name == settings.Group);
         var shown = s.Clients.Where(c => zone == null || zone.Rooms.Contains(c.Id)).ToList();
-        Sync(rooms, shown);
+        Sync(rooms, shown.Where(c => c.Connected).ToList());
+        Sync(offline, shown.Where(c => !c.Connected).ToList());
+        F<StackPanel>("OfflineBox").IsVisible = offline.Count > 0;
         Sync(delays, s.Clients.Where(c => c.Connected).ToList());
         if (DateTime.Now > groupHold)
         {
@@ -382,6 +396,8 @@ public partial class MainWindow : Window
         }
     }
 
+    static string Clock(double seconds) => TimeSpan.FromSeconds(Math.Max(0, seconds)).ToString(@"m\:ss");
+
     async Task ShowCover()
     {
         var key = state?.Track?.Cover;
@@ -391,6 +407,7 @@ public partial class MainWindow : Window
         var image = F<Image>("CoverImage");
         try { image.Source = data == null ? null : new Bitmap(new MemoryStream(data)); }
         catch (Exception) { image.Source = null; }
+        F<Image>("Backdrop").Source = image.Source;
     }
 
     // ---------- comandi ----------

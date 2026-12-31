@@ -116,7 +116,7 @@ In alternativa senza `format` e con `Content-Type: audio/...` puoi mandare un fi
 {"action": "castInfo", "title": "Sere d'agosto", "artist": "Luna Parco", "album": "Lungomare", "position": 0, "duration": 214, "cover": "<JPEG o PNG in base64, fino a 300 kB>"}
 ```
 
-Compaiono in tutte le app e nella pagina web. Senza `cover` resta quella di prima; con `"cover": ""` si toglie.
+Con `"app": "Nome della tua app"` (anche nell'indirizzo: `/api/cast?app=...`) le stanze mostrano «In riproduzione da …». Compaiono in tutte le app e nella pagina web. Senza `cover` resta quella di prima; con `"cover": ""` si toglie.
 
 **4. Pausa e stop:** `{"action": "castStop"}` e chiudi la richiesta. Per riprendere, o dopo un salto, ne apri una nuova dal punto giusto.
 
