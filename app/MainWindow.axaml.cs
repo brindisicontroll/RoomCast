@@ -447,7 +447,7 @@ public partial class MainWindow : Window
     static Color Readable(Color c)
     {
         var light = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B;
-        var k = light > 105 ? 105 / light : light < 45 ? 45 / Math.Max(light, 12) : 1;
+        var k = light > 80 ? 80 / light : light < 36 ? 36 / Math.Max(light, 12) : 1;
         byte S(byte v) => (byte)Math.Clamp(v * k, 0, 255);
         return Color.FromRgb(S(c.R), S(c.G), S(c.B));
     }
