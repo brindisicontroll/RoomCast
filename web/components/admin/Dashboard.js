@@ -4,7 +4,7 @@ import Chart from './Chart';
 import LivePanel from '../LivePanel';
 import Releases from './Releases';
 
-const TABS = ['Panoramica', 'Pubblico', 'Versioni', 'Compilazioni', 'Sicurezza'];
+const TABS = ['Panoramica', 'Pubblico', 'Versioni', 'Compilazioni', 'Beta', 'Sicurezza'];
 const num = n => (n || 0).toLocaleString('it-IT');
 const when = d => new Date(d).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -21,6 +21,51 @@ function Bars({ title, rows, empty = 'Ancora nessun dato' }) {
       <header><h2>{title}</h2></header>
       {rows.length ? <ul className="bars">{rows.map(([name, n]) => <li key={name}><span>{name}</span><em>{num(n)}</em><i style={{ width: `${n / max * 100}%` }} /></li>)}</ul> : <p className="mu">{empty}</p>}
     </section>
+  );
+}
+
+function BetaPanel() {
+  const [data, setData] = useState(null);
+  const [message, setMessage] = useState(null);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/beta', { cache: 'no-store' });
+      if (res.ok) setData(await res.json());
+    } catch { /* la prossima volta va meglio */ }
+  }, []);
+  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
+
+  const act = async (action, id) => {
+    const res = await fetch('/api/admin/beta', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': data.csrf }, body: JSON.stringify({ action, id }) });
+    const out = await res.json().catch(() => ({}));
+    setMessage(res.ok ? null : out.error || 'Errore');
+    load();
+  };
+
+  if (!data) return <p className="mu">Caricamento…</p>;
+  return (
+    <>
+      {message && <p className="err" role="alert">{message}</p>}
+      <section className="panel">
+        <header><h2>Richieste in attesa ({data.pending.length})</h2></header>
+        {data.pending.length ? <ul className="list">{data.pending.map(r => (
+          <li key={r.discordId}><span>{r.name}</span><time>{when(r.at)}</time>
+            <button type="button" onClick={() => act('approve', r.discordId)}>Approva</button>
+            <button type="button" onClick={() => act('deny', r.discordId)}>Rifiuta</button>
+          </li>
+        ))}</ul> : <p className="mu">Nessuna richiesta in attesa</p>}
+      </section>
+      <section className="panel">
+        <header><h2>Codici emessi ({data.issued.length})</h2></header>
+        {data.issued.length ? <ul className="list">{data.issued.map(c => (
+          <li key={c.code}><span className={'badge ' + (c.redeemed ? 'ok' : 'wait')}>{c.redeemed ? 'Usato' : 'Non ancora usato'}</span>
+            <span>{c.name}</span><code>{c.code}</code><time>{when(c.at)}</time>
+            <button type="button" onClick={() => act('revoke', c.code)}>Revoca</button>
+          </li>
+        ))}</ul> : <p className="mu">Nessun codice emesso</p>}
+      </section>
+    </>
   );
 }
 
@@ -114,6 +159,8 @@ export default function Dashboard() {
             return <li key={r.url}><span className={'badge ' + state[0]}>{state[1]}</span><a href={r.url} target="_blank" rel="noopener noreferrer">{r.name} · {r.title}</a><time>{when(r.date)}</time></li>;
           })}</ul>
         </section>}
+
+        {tab === 'Beta' && <BetaPanel />}
 
         {tab === 'Sicurezza' && <>
           <section className="panel">
