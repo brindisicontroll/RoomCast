@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+- App Windows ridisegnata: menu in alto, brano in una fascia compatta, stanze in un elenco allineato, quelle non collegate a parte.
+  *Windows app redesigned: top menu, compact now-playing strip, rooms in an aligned list, offline ones set apart.*
+- Sfondo animato con i colori della copertina, che cambia a ogni brano.
+  *Animated background in the colours of the cover, changing with every track.*
+- Barra di avanzamento del brano.
+  *Track progress bar.*
+- "In riproduzione da …": le stanze mostrano il nome dell'app che trasmette (`app` in `castInfo` o in `/api/cast`).
+  *“Playing from …”: rooms show the name of the app that is casting (`app` in `castInfo` or `/api/cast`).*
+
 ## 0.3.9
 - Bluetooth: se non può partire, il server lo dice chiaramente e non lascia servizi in errore.
   *Bluetooth: when it cannot start, the server says so clearly and leaves no failed services behind.*

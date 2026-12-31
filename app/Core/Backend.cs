@@ -181,7 +181,7 @@ public class DemoBackend : IBackend
         Radio = new RadioState { Stations = new() { new Station { Name = "Radio Deejay", Url = "tunein:s114685" }, new Station { Name = "Rai Radio 2", Url = "tunein:s25596" } } },
         Bluetooth = new BluetoothState(),
         Roomcast = "0.1.0", Host = "raspberrypi", Snapcast = "0.35.0", AirplayName = "RoomCast", Buffer = 500, Running = true, Uptime = 273600,
-        Track = new Track { Title = L("Sere d'agosto", "August Evenings"), Artist = "Luna Parco", Album = L("Lungomare", "Seafront") },
+        Track = new Track { Title = L("Sere d'agosto", "August Evenings"), Artist = "Luna Parco", Album = L("Lungomare", "Seafront"), Position = 74, Duration = 214 },
         Groups = new() { new Zone { Name = App.T("Day"), Rooms = new() { "a", "b" } }, new Zone { Name = App.T("Night"), Rooms = new() { "d" } } },
         Clients = new()
         {
