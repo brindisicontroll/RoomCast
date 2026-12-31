@@ -12,3 +12,6 @@ web/.data
 ios/*.xcodeproj
 ios/icons/
 ios/widget/Info.plist
+server/beta/rc-airplay
+server/beta/rc-server
+server/beta/chiave.pem

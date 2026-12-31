@@ -1,0 +1,16 @@
+[Unit]
+Description=RoomCast beta: ricevitore AirPlay (rc-airplay)
+PartOf=roomcast-engine.target
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/roomcast/beta-airplay.env
+ExecStartPre=/bin/sh -c 'mkdir -p /run/roomcast && [ -p /run/roomcast/airplay.pcm ] || mkfifo -m 660 /run/roomcast/airplay.pcm'
+ExecStart=/opt/roomcast/engine/rc-airplay --name ${NAME} --out /run/roomcast/airplay.pcm
+Restart=always
+RestartSec=3
+RuntimeDirectory=roomcast
+
+[Install]
+WantedBy=roomcast-engine.target

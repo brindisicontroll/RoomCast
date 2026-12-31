@@ -1,0 +1,15 @@
+[Unit]
+Description=RoomCast beta: distribuzione alle stanze (rc-server)
+PartOf=roomcast-engine.target
+After=network-online.target rc-airplay.service
+Wants=network-online.target
+
+[Service]
+ExecStartPre=/bin/sh -c 'mkdir -p /run/roomcast && [ -p /run/roomcast/airplay.pcm ] || mkfifo -m 660 /run/roomcast/airplay.pcm'
+ExecStart=/opt/roomcast/engine/rc-server --source airplay=/run/roomcast/airplay.pcm --stream 0.0.0.0:4810 --control 127.0.0.1:4811 --state /var/lib/roomcast/beta-rooms.state
+Restart=always
+RestartSec=3
+RuntimeDirectory=roomcast
+
+[Install]
+WantedBy=roomcast-engine.target

@@ -31,6 +31,8 @@ CONFIG = {
     "snapcast_host": "127.0.0.1", "snapcast_port": 1705,
     "snapserver_conf": "/etc/snapserver.conf",
     "service": "snapserver",                  # unita' systemd o servizio brew
+    "engine": "snapcast",                     # "beta" = rc-airplay + rc-server al posto di Shairport + Snapcast
+    "beta_control_port": 4811,
     "data_dir": "/var/lib/roomcast",
     "update_repo": "",                        # vuoto = quello del rilascio
     "update_api": "https://api.github.com",
@@ -79,16 +81,35 @@ def rpc(method, params=None):
     raise RuntimeError("nessuna risposta da Snapcast")
 
 
+# ---------- motore beta (rc-server, controllo a righe su TCP) ----------
+def beta_rpc(line):
+    with socket.create_connection(("127.0.0.1", CONFIG["beta_control_port"]), timeout=3) as s:
+        s.sendall((line + "\n").encode())
+        data = json.loads(s.makefile("rb").readline())
+    if isinstance(data, dict) and data.get("ok") is False:
+        raise RuntimeError(data.get("error", "errore del motore beta"))
+    return data
+
+
+def beta_status():
+    return beta_rpc("status")
+
+
 _status = {"t": 0, "v": None}
 
 
 def snap(force=False):
     if force or time.time() - _status["t"] > 0.8 or _status["v"] is None:
-        _status.update(t=time.time(), v=rpc("Server.GetStatus")["server"])
+        v = beta_status() if CONFIG["engine"] == "beta" else rpc("Server.GetStatus")["server"]
+        _status.update(t=time.time(), v=v)
     return _status["v"]
 
 
 def clients_of(srv):
+    if CONFIG["engine"] == "beta":
+        # rc-server non sa ancora indirizzo e sistema operativo delle stanze
+        out = [{**r, "host": None, "os": None} for r in srv.get("rooms", [])]
+        return sorted(out, key=lambda c: (not c["connected"], c["name"].lower()))
     out = []
     for g in srv.get("groups", []):
         for c in g.get("clients", []):
@@ -287,6 +308,10 @@ def telemetry_loop():
 
 
 def track_of(srv):
+    if CONFIG["engine"] == "beta":
+        # rc-airplay non manda ancora titolo/artista/copertina: solo "in riproduzione"
+        return {"position": 0, "duration": 0, "title": None, "album": None, "artist": None, "cover": None} \
+            if srv.get("source") else None
     for st in srv.get("streams", []):
         m = (st.get("properties") or {}).get("metadata") or {}
         if st.get("status") != "playing":
@@ -388,13 +413,32 @@ def read_conf():
 
 
 def buffer_ms():
+    if CONFIG["engine"] == "beta":
+        try:
+            return beta_status().get("buffer_ms", 500)
+        except OSError:
+            return 500
     m = re.search(r"^buffer\s*=\s*(\d+)", read_conf(), re.M)
     return int(m.group(1)) if m else 1000
 
 
+BETA_AIRPLAY_ENV = Path("/etc/roomcast/beta-airplay.env")
+
+
 def airplay_name():
+    if CONFIG["engine"] == "beta":
+        try:
+            m = re.search(r'^NAME=(.*)$', BETA_AIRPLAY_ENV.read_text(), re.M)
+            return m.group(1).strip() if m else None
+        except OSError:
+            return None
     m = re.search(r"^source\s*=\s*airplay://.*?[?&]devicename=([^&\n]*)", read_conf(), re.M)
     return m.group(1).strip() if m else None
+
+
+def set_beta_airplay_name(name):
+    BETA_AIRPLAY_ENV.write_text(f"NAME={name}\n")
+    run("systemctl", "restart", "rc-airplay")
 
 
 def write_conf(pattern, replacement):
@@ -972,18 +1016,25 @@ def act(b):
         cur = next((c for c in clients_of(snap(True)) if c["id"] == cid), None)
         if not CID.fullmatch(cid) or not cur:
             raise ValueError("stanza non trovata")
+        beta = CONFIG["engine"] == "beta"
         if a in ("volume", "mute"):
             pct = int(b["value"]) if a == "volume" else cur["volume"]
             muted = bool(b["value"]) if a == "mute" else cur["muted"]
             if not 0 <= pct <= 100:
                 raise ValueError("volume fuori intervallo")
-            rpc("Client.SetVolume", {"id": cid, "volume": {"percent": pct, "muted": muted}})
+            if beta:
+                beta_rpc(f"volume {cid} {pct}")
+                beta_rpc(f"mute {cid} {1 if muted else 0}")
+            else:
+                rpc("Client.SetVolume", {"id": cid, "volume": {"percent": pct, "muted": muted}})
         elif a == "latency":
             ms = int(b["value"])
             if not -1000 <= ms <= 1000:
                 raise ValueError("ritardo fuori intervallo")
-            rpc("Client.SetLatency", {"id": cid, "latency": ms})
+            beta_rpc(f"latency {cid} {ms}") if beta else rpc("Client.SetLatency", {"id": cid, "latency": ms})
         else:
+            if beta:
+                raise ValueError("il cambio nome non è ancora disponibile con il motore beta")
             name = str(b.get("value", "")).strip()
             if not NAME.fullmatch(name):
                 raise ValueError("nome non valido")
@@ -1019,12 +1070,15 @@ def act(b):
         ms = int(b["value"])
         if not 100 <= ms <= 5000:
             raise ValueError("buffer fuori intervallo (100-5000)")
-        write_conf(r"^buffer\s*=.*$", lambda m: f"buffer = {ms}")
+        beta_rpc(f"buffer {ms}") if CONFIG["engine"] == "beta" else write_conf(r"^buffer\s*=.*$", lambda m: f"buffer = {ms}")
     elif a == "airplayName":
         name = str(b.get("value", "")).strip()
         if not re.fullmatch(r"[A-Za-z0-9 _.-]{1,30}", name):
             raise ValueError("nome AirPlay: lettere, numeri, spazio . _ -")
-        write_conf(r"^(source\s*=\s*airplay://.*?[?&]devicename=)[^&\n]*", lambda m: m.group(1) + name)
+        if CONFIG["engine"] == "beta":
+            set_beta_airplay_name(name)
+        else:
+            write_conf(r"^(source\s*=\s*airplay://.*?[?&]devicename=)[^&\n]*", lambda m: m.group(1) + name)
     elif a == "castInfo":
         cast_info(b)
     elif a == "castStop":

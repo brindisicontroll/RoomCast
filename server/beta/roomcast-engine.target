@@ -1,0 +1,7 @@
+[Unit]
+Description=RoomCast beta: motore audio (rc-airplay + rc-server)
+Wants=rc-airplay.service rc-server.service
+After=rc-airplay.service rc-server.service
+
+[Install]
+WantedBy=multi-user.target
