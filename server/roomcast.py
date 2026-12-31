@@ -270,6 +270,33 @@ def unlock_beta(ticket):
     f.write_text(json.dumps({"ticket": ticket, "at": time.time()}))
 
 
+def download_beta_package():
+    """Scarica dal sito il pacchetto del motore beta (rc-airplay + rc-server), autorizzato dal
+    biglietto già verificato: non lo installa da solo, l'amministratore lancia poi install-beta.sh."""
+    if MAC_OS:
+        raise RuntimeError("il motore beta per ora è solo per Linux")
+    ticket = beta_state().get("ticket")
+    if not ticket:
+        raise RuntimeError("nessun biglietto beta: sblocca il codice nell'app prima")
+    url = f"{CONFIG['site_url']}/api/beta/engine?ticket={quote(ticket)}&what=server-linux"
+    try:
+        data = fetch(url, 50_000_000)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError("biglietto beta non valido" if e.code == 403 else f"sito non disponibile ({e.code})") from None
+    dest = Path(BETA_PACKAGE_DIR)
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        for member in tar.getmembers():
+            parts = Path(member.name).parts
+            if not (member.isfile() or member.isdir()) or member.name.startswith("/") or ".." in parts:
+                raise RuntimeError("archivio non valido")
+        tar.extractall(dest)
+    for name in ("install-beta.sh", "rc-airplay", "rc-server"):
+        (dest / name).chmod(0o755)
+    return dest
+
+
 def telemetry_report():
     """Tutto quello che viene inviato: niente titoli, nomi o indirizzi."""
     rooms = playing = 0
@@ -911,6 +938,7 @@ _updates = {"t": 0, "v": None}
 
 
 PACKAGE_HELPER = "/usr/share/roomcast/update"
+BETA_PACKAGE_DIR = "/opt/roomcast/beta-package"
 
 
 def version_tuple(v):
@@ -1052,6 +1080,8 @@ def act(b):
         apply_update()
     elif a == "betaUnlock":
         unlock_beta(str(b.get("value", "")))
+    elif a == "betaDownload":
+        download_beta_package()
     elif a == "device":
         cid, name = str(b.get("id", "")), str(b.get("value", "")).strip()
         if not CID.fullmatch(cid) or not name or not NAME.fullmatch(name) or cid not in [c["id"] for c in clients_of(snap(True))]:
@@ -1272,5 +1302,12 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1 and sys.argv[1] == "enable-progress":
         if enable_progress():
             print("Avanzamento del brano attivato: vale dal prossimo avvio dell'audio (sudo systemctl restart snapserver).")
+    elif len(sys.argv) > 1 and sys.argv[1] == "beta-download":
+        try:
+            dest = download_beta_package()
+            print(f"Pacchetto beta scaricato in {dest}. Per installarlo: sudo {dest}/install-beta.sh")
+        except (RuntimeError, OSError) as e:
+            print(f"Scarico del pacchetto beta non riuscito: {e}")
+            sys.exit(1)
     else:
         main()
