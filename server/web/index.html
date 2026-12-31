@@ -71,8 +71,8 @@ function range(value,onset,min=0,max=100,show){const i=el('input',{type:'range',
 function render(){
  $('count').hidden=!S.telemetryNotice;$('countok').onclick=()=>send('telemetry',{value:true});$('countoff').onclick=()=>send('telemetry',{value:false});$('countsw').checked=S.telemetry;$('countsw').onchange=e=>send('telemetry',{value:e.target.checked});
  $('host').textContent=S.host;const tr=S.track;
- const ra=S.radio,bt=S.bluetooth,app=S.cast&&S.cast.active,from=app&&S.cast.app?t('fromNamed')+' '+S.cast.app:t('fromApp'),alt=tr?null:app?[from,'—']:bt&&bt.device?[t('fromBt'),bt.device]:ra&&ra.playing?[t('fromRadio'),ra.playing.name]:null;
- $('src').textContent=tr?(app?from:t('from')):alt?alt[0]:'';$('title').textContent=tr?tr.title||'—':alt?alt[1]:t('idle');$('artist').textContent=tr?[tr.artist,tr.album].filter(Boolean).join(' — '):alt?'':t('idleSub');cover(tr&&tr.cover);
+ const ra=S.radio,bt=S.bluetooth,app=S.cast&&S.cast.active,castFrom=app&&S.cast.app?t('fromNamed')+' '+S.cast.app:t('fromApp'),alt=tr?null:app?[castFrom,'—']:bt&&bt.device?[t('fromBt'),bt.device]:ra&&ra.playing?[t('fromRadio'),ra.playing.name]:null;
+ $('src').textContent=tr?(app?castFrom:t('from')):alt?alt[0]:'';$('title').textContent=tr?tr.title||'—':alt?alt[1]:t('idle');$('artist').textContent=tr?[tr.artist,tr.album].filter(Boolean).join(' — '):alt?'':t('idleSub');cover(tr&&tr.cover);
  renderSources();
  $('state').textContent=(S.running?t('run'):t('stopped'))+(S.snapcast?' · Snapcast '+S.snapcast:'');$('addr').hidden=!S.ip;$('addr').textContent=t('addr')+': '+S.ip+' · '+t('same');
  if(dragging||Date.now()<busyUntil)return;
