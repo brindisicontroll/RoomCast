@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -62,6 +63,7 @@ public partial class MainWindow : Window
         AvaloniaXamlLoader.Load(this);
         F<ItemsControl>("Rooms").ItemsSource = rooms;
         F<ItemsControl>("OfflineRooms").ItemsSource = offline;
+        Tint(null);
         F<ItemsControl>("Delays").ItemsSource = delays;
         foreach (var p in new[] { "Home", "Server", "Settings" })
             F<Button>("Nav" + p).Click += (_, _) => Go(p.ToLower());
@@ -396,6 +398,60 @@ public partial class MainWindow : Window
         }
     }
 
+    // Lo sfondo prende i colori della copertina: tre macchie morbide, scurite quanto basta per leggere il testo bianco.
+    static readonly Color[] NoCover = { Color.Parse("#3B2F55"), Color.Parse("#1F3A4D"), Color.Parse("#4A2C33") };
+
+    void Tint(Bitmap cover)
+    {
+        var colors = Palette(cover);
+        var centers = new[] { (0.12, 0.18), (0.92, 0.12), (0.55, 1.0) };
+        for (var i = 0; i < 3; i++)
+        {
+            var at = new RelativePoint(centers[i].Item1, centers[i].Item2, RelativeUnit.Relative);
+            var c = colors[i % colors.Length];
+            F<Border>("Tint" + (i + 1)).Background = new RadialGradientBrush
+            {
+                Center = at, GradientOrigin = at,
+                RadiusX = new RelativeScalar(0.85, RelativeUnit.Relative), RadiusY = new RelativeScalar(0.95, RelativeUnit.Relative),
+                GradientStops = { new GradientStop(c, 0), new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1) },
+            };
+        }
+    }
+
+    static Color[] Palette(Bitmap cover)
+    {
+        if (cover == null) return NoCover;
+        try
+        {
+            using var small = cover.CreateScaledBitmap(new PixelSize(12, 12));
+            var data = new byte[12 * 12 * 4];
+            var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
+            try { small.CopyPixels(new PixelRect(0, 0, 12, 12), pin.AddrOfPinnedObject(), data.Length, 12 * 4); }
+            finally { pin.Free(); }
+            var rgba = small.Format == Avalonia.Platform.PixelFormat.Rgba8888;
+            var all = Enumerable.Range(0, 144).Select(i => Color.FromRgb(data[i * 4 + (rgba ? 0 : 2)], data[i * 4 + 1], data[i * 4 + (rgba ? 2 : 0)]))
+                // prima i colori vivi: il nero e il grigio di una copertina non dicono niente
+                .OrderByDescending(c => { double max = Math.Max(c.R, Math.Max(c.G, c.B)), min = Math.Min(c.R, Math.Min(c.G, c.B)); return (max - min) * 1.5 + max * 0.25; })
+                .ToList();
+            var picked = new List<Color>();
+            foreach (var c in all)
+            {
+                if (picked.All(p => Math.Abs(p.R - c.R) + Math.Abs(p.G - c.G) + Math.Abs(p.B - c.B) > 70)) picked.Add(c);
+                if (picked.Count == 3) break;
+            }
+            return picked.Select(Readable).ToArray();
+        }
+        catch (Exception) { return NoCover; }
+    }
+
+    static Color Readable(Color c)
+    {
+        var light = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B;
+        var k = light > 105 ? 105 / light : light < 45 ? 45 / Math.Max(light, 12) : 1;
+        byte S(byte v) => (byte)Math.Clamp(v * k, 0, 255);
+        return Color.FromRgb(S(c.R), S(c.G), S(c.B));
+    }
+
     static string Clock(double seconds) => TimeSpan.FromSeconds(Math.Max(0, seconds)).ToString(@"m\:ss");
 
     async Task ShowCover()
@@ -407,7 +463,7 @@ public partial class MainWindow : Window
         var image = F<Image>("CoverImage");
         try { image.Source = data == null ? null : new Bitmap(new MemoryStream(data)); }
         catch (Exception) { image.Source = null; }
-        F<Image>("Backdrop").Source = image.Source;
+        Tint(image.Source as Bitmap);
     }
 
     // ---------- comandi ----------
