@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+- Il logo di MusicFlow nel suo collegamento.
+  *MusicFlow's logo on its link.*
+
 ## 0.4.0
 - App Windows ridisegnata: menu in alto, brano in una fascia compatta, stanze in un elenco allineato, quelle non collegate a parte.
   *Windows app redesigned: top menu, compact now-playing strip, rooms in an aligned list, offline ones set apart.*

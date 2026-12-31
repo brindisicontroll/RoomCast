@@ -20,6 +20,10 @@ on:
         description: Beta (apps ignore it until promoted)
         type: boolean
         default: false
+      announce:
+        description: Annuncia su Discord
+        type: boolean
+        default: true
 permissions:
   contents: write
 jobs:
@@ -71,7 +75,7 @@ jobs:
           bash scripts/notes.sh > "$RUNNER_TEMP/notes.md"   # solo le novità: i file sono già elencati sotto il rilascio
           gh release create "v$V" release/* --target "$GITHUB_SHA" --title "RoomCast $V" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
       - name: Announce on Discord
-        if: env.PRERELEASE != 'true'
+        if: env.PRERELEASE != 'true' && inputs.announce != false
         continue-on-error: true   # l'annuncio non deve mai bloccare un rilascio
         env:
           WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
