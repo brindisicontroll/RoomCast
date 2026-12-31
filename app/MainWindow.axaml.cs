@@ -838,6 +838,10 @@ public partial class MainWindow : Window
         F<Border>("BetaCard").IsVisible = OperatingSystem.IsWindows();
         ShowBeta();
         F<Button>("BetaUnlockButton").Click += async (_, _) => await UnlockBeta();
+        F<Button>("BetaRequestButton").Click += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://roomcast.brindisicontroll.eu/beta") { UseShellExecute = true }); } catch { }
+        };
         F<ToggleSwitch>("SetBetaEngine").IsCheckedChanged += async (_, _) =>
         {
             if (loadingBeta) return;
@@ -853,6 +857,7 @@ public partial class MainWindow : Window
     {
         var locked = settings.BetaTicket == "";
         F<DockPanel>("BetaLockedRow").IsVisible = locked;
+        F<Button>("BetaRequestButton").IsVisible = locked;
         F<StackPanel>("BetaUnlockedRow").IsVisible = !locked;
         loadingBeta = true;
         F<ToggleSwitch>("SetBetaEngine").IsChecked = settings.BetaEngine;

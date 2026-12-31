@@ -275,6 +275,7 @@
                 <Button x:Name="BetaUnlockButton" DockPanel.Dock="Right" Content="{DynamicResource S.BetaUnlock}" />
                 <TextBox x:Name="BetaCodeBox" Watermark="{DynamicResource S.BetaCodePlaceholder}" MaxLength="8" Margin="0,0,10,0" />
               </DockPanel>
+              <Button x:Name="BetaRequestButton" HorizontalAlignment="Left" Content="{DynamicResource S.BetaRequest}" />
               <StackPanel x:Name="BetaUnlockedRow" IsVisible="False" Spacing="10">
                 <TextBlock Classes="muted" Text="{DynamicResource S.BetaUnlocked}" />
                 <DockPanel><ToggleSwitch x:Name="SetBetaEngine" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.BetaUse}" VerticalAlignment="Center" /></DockPanel>
