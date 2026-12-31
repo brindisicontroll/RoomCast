@@ -36,6 +36,7 @@ CONFIG = {
     "update_api": "https://api.github.com",
     "update_download": "https://github.com",
     "telemetry_url": "https://roomcast.brindisicontroll.eu/api/ping",
+    "site_url": "https://roomcast.brindisicontroll.eu",   # per lo sblocco della beta chiusa
     "progress_port": 5555,                    # copia UDP dei dati di Shairport Sync (avanzamento del brano)
     "shairport_conf": "/etc/shairport-sync.conf",
 }
@@ -210,6 +211,42 @@ def set_telemetry(on):
     f.parent.mkdir(parents=True, exist_ok=True)
     # spegnendo si butta anche il codice: riaccendendo ne nasce uno nuovo
     f.write_text(json.dumps({"enabled": True, "id": telemetry_id() or os.urandom(16).hex()} if on else {"enabled": False}))
+
+
+def beta_file():
+    return Path(CONFIG["data_dir"]) / "beta.json"
+
+
+def beta_state():
+    try:
+        b = json.loads(beta_file().read_text())
+        return b if isinstance(b, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def beta_unlocked():
+    """true se questo server ha già un biglietto beta verificato: il pacchetto di un prossimo
+    aggiornamento lo controlla per decidere se installare il motore nuovo al posto di Snapcast."""
+    return bool(beta_state().get("ticket"))
+
+
+def verify_beta_ticket(ticket):
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,200}", ticket or ""):
+        return False
+    body = json.dumps({"ticket": ticket}).encode()
+    req = urllib.request.Request(CONFIG["site_url"] + "/api/beta/verify", data=body,
+                                  headers={"User-Agent": "RoomCast", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return bool(json.loads(r.read(4096)).get("valid"))
+
+
+def unlock_beta(ticket):
+    if not verify_beta_ticket(ticket):
+        raise ValueError("biglietto beta non valido")
+    f = beta_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"ticket": ticket, "at": time.time()}))
 
 
 def telemetry_report():
@@ -914,7 +951,7 @@ def state():
            "host": server_name(), "ip": lan_ip(), "running": running, "uptime": uptime() if running else 0,
            "clients": [], "track": None, "snapcast": "", "radio": radio_state(), "bluetooth": bt_state(),
            "cast": {"unavailable": missing("cast"), "active": cast_active(),
-                    "app": (_cast["info"].get("app") or _cast["agent"]) if cast_active() else ""}, "sourcesReady": sources_ready()}
+                    "app": (_cast["info"].get("app") or _cast["agent"]) if cast_active() else ""}, "sourcesReady": sources_ready(), "beta": beta_unlocked()}
     try:
         srv = snap()
         known, clients = load_devices(), clients_of(srv)
@@ -962,6 +999,8 @@ def act(b):
         threading.Thread(target=lambda: telemetry_id() and send_telemetry(), daemon=True).start()
     elif a == "update":
         apply_update()
+    elif a == "betaUnlock":
+        unlock_beta(str(b.get("value", "")))
     elif a == "device":
         cid, name = str(b.get("id", "")), str(b.get("value", "")).strip()
         if not CID.fullmatch(cid) or not name or not NAME.fullmatch(name) or cid not in [c["id"] for c in clients_of(snap(True))]:

@@ -870,6 +870,8 @@ public partial class MainWindow : Window
             settings.Save();
             box.Text = "";
             ShowBeta();
+            // stesso biglietto: sblocca anche il server collegato, se gestito da RoomCast
+            if (backend is RoomCastBackend rc) { try { await rc.Act("betaUnlock", value: settings.BetaTicket); } catch { /* il server può essere spento: si riprova al prossimo sblocco */ } }
         }
         catch (Exception x) { Say(x.Message); }
         finally { button.IsEnabled = true; }
