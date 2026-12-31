@@ -168,7 +168,7 @@
           <Border x:Name="NameCard" Classes="card"><DockPanel><Button x:Name="NameApply" DockPanel.Dock="Right" Margin="10,0,0,0" Content="{DynamicResource S.Apply}" /><TextBlock DockPanel.Dock="Left" Classes="h2" VerticalAlignment="Center" Margin="0,0,16,0" Text="{DynamicResource S.ServerName}" /><TextBox x:Name="SrvNameBox" MaxLength="40" /></DockPanel></Border>
           <Border x:Name="CountCard" Classes="card"><DockPanel><ToggleSwitch x:Name="SrvTelemetry" DockPanel.Dock="Right" OnContent="" OffContent="" /><StackPanel Spacing="4"><TextBlock Classes="h2" Text="{DynamicResource S.Count}" /><TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource S.CountHelp}" /></StackPanel></DockPanel></Border>
           <Border x:Name="SrvUpdateCard" Classes="card" IsVisible="False"><DockPanel><Button x:Name="SrvUpdateButton" DockPanel.Dock="Right" Classes="primary" Content="{DynamicResource S.UpdateServer}" /><TextBlock x:Name="SrvUpdateText" Classes="h2" VerticalAlignment="Center" TextWrapping="Wrap" /></DockPanel></Border>
-          <Grid x:Name="ServerCards" ColumnDefinitions="*,14,*">
+          <Grid x:Name="ServerCards" ColumnDefinitions="*,16,*">
             <Border Classes="card">
               <StackPanel Spacing="10">
                 <TextBlock Classes="h2" Text="{DynamicResource S.Buffer}" />
@@ -181,7 +181,7 @@
               <StackPanel Spacing="10">
                 <TextBlock Classes="h2" Text="{DynamicResource S.AirName}" />
                 <TextBox x:Name="AirName" MaxLength="30" />
-                <Button x:Name="AirApply" Classes="primary" HorizontalAlignment="Right" Content="{DynamicResource S.Apply}" />
+                <Button x:Name="AirApply" HorizontalAlignment="Right" Content="{DynamicResource S.Apply}" />
               </StackPanel>
             </Border>
           </Grid>
