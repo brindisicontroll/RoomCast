@@ -69,7 +69,7 @@
             <StackPanel Grid.Column="2" Width="220" Margin="24,0,0,0" Spacing="8" VerticalAlignment="Center">
               <Button x:Name="FriendButton" Classes="link">
                 <Grid ColumnDefinitions="32,12,*,Auto">
-                  <Border Width="32" Height="32" CornerRadius="8" Background="White"><Image Source="/Assets/musicflow.png" Width="28" Height="28" /></Border>
+                  <Border Width="32" Height="32"><Image Source="/Assets/musicflow.png" Width="32" Height="32" /></Border>
                   <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <TextBlock Text="MusicFlow" FontWeight="SemiBold" />
                     <TextBlock Text="{DynamicResource S.Friend}" FontSize="11.5" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" />
