@@ -33,12 +33,35 @@ public sealed class Player : IDisposable
 {
     const string Url = "https://github.com/snapcast/snapcast/releases/download/v0.31.0/snapclient_win64.zip";
     const string Sha256 = "757870a6d2060d23cede1daae52aea140bb71032da45eea6d8861aa0b06be6db";
+    const string Site = "https://roomcast.brindisicontroll.eu";
     Process proc;
     readonly IntPtr job = OperatingSystem.IsWindows() ? Job.Create() : IntPtr.Zero;
     static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RoomCast", "snapclient");
     // il pacchetto dello Store porta snapclient con sé: non scarica programmi
     static string Bundled => Path.Combine(AppContext.BaseDirectory, "snapclient", "snapclient.exe");
     static string Exe => !OperatingSystem.IsWindows() ? "snapclient" : File.Exists(Bundled) ? Bundled : Path.Combine(Folder, "snapclient.exe");
+
+    // motore nuovo (beta chiusa): solo Windows per ora, scaricato dal sito dietro al biglietto di sblocco
+    static string BetaFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RoomCast", "rc-room");
+    static string BetaExe => Path.Combine(BetaFolder, "rc-room.exe");
+
+    static Task ensuringBeta;
+
+    /// <summary>Scarica il motore beta la prima volta (serve un biglietto valido). Chiamate contemporanee condividono il download.</summary>
+    public static Task EnsureBeta(string ticket)
+    {
+        lock (BetaFolder) return ensuringBeta is { IsCompleted: false } ? ensuringBeta : ensuringBeta = DownloadBeta(ticket);
+    }
+
+    static async Task DownloadBeta(string ticket)
+    {
+        if (!OperatingSystem.IsWindows() || File.Exists(BetaExe)) return;
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        var data = await http.GetByteArrayAsync($"{Site}/api/beta/engine?ticket={Uri.EscapeDataString(ticket)}&what=room-windows");
+        Directory.CreateDirectory(BetaFolder);
+        await File.WriteAllBytesAsync(BetaExe + ".tmp", data);
+        File.Move(BetaExe + ".tmp", BetaExe, true);
+    }
 
     public bool Running => proc is { HasExited: false };
     public int? LastExit => proc is { HasExited: true } ? proc.ExitCode : null;
@@ -68,7 +91,7 @@ public sealed class Player : IDisposable
                     e.ExtractToFile(Path.Combine(Folder, e.Name), true);
     }
 
-    static ProcessStartInfo Info(string args) => new(Exe, args)
+    static ProcessStartInfo Info(string exe, string args) => new(exe, args)
     {
         UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         StandardOutputEncoding = Encoding.UTF8
@@ -77,17 +100,22 @@ public sealed class Player : IDisposable
     public static async Task<List<AudioDevice>> Devices()
     {
         await Ensure();
-        using var p = Process.Start(Info("-l"));
+        using var p = Process.Start(Info(Exe, "-l"));
         var text = await p.StandardOutput.ReadToEndAsync();
         await p.WaitForExitAsync();
         return AudioDevice.Parse(text);
     }
 
-    public void Start(string host, int? device)
+    public bool UsingBeta { get; private set; }
+
+    /// <summary>beta: usa il motore nuovo (rc-room) invece di snapclient; il dispositivo si sceglie solo con snapclient.</summary>
+    public void Start(string host, int? device, bool beta = false)
     {
         Stop();
         if (!Regex.IsMatch(host, @"^[A-Za-z0-9.\-]{1,100}$")) throw new ArgumentException("indirizzo non valido");
-        var p = Process.Start(Info("--host " + host + (device is { } d ? " -s " + d : "")));
+        UsingBeta = beta && OperatingSystem.IsWindows();
+        var p = Process.Start(UsingBeta ? Info(BetaExe, "--server " + host + " --output audio")
+            : Info(Exe, "--host " + host + (device is { } d ? " -s " + d : "")));
         p.OutputDataReceived += (_, _) => { };
         p.ErrorDataReceived += (_, _) => { };
         p.BeginOutputReadLine();

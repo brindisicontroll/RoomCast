@@ -746,20 +746,25 @@ public partial class MainWindow : Window
     {
         if (starting || settings.Server == "") return;
         starting = true;
+        var beta = settings.BetaEngine && settings.BetaTicket != "" && OperatingSystem.IsWindows();
         try
         {
-            await Player.Ensure();
             int? index = null;
-            if (settings.Device != "")
+            if (beta) await Player.EnsureBeta(settings.BetaTicket);
+            else
             {
-                // il numero dell'uscita cambia tra un riavvio e l'altro: la cerco per id o nome
-                var list = await Player.Devices();
-                var d = list.FirstOrDefault(x => x.Id == settings.Device) ?? list.FirstOrDefault(x => x.Name == settings.DeviceName);
-                if (d == null) { player.Stop(); retryAt = DateTime.Now.AddSeconds(5); return; }
-                index = d.Index;
+                await Player.Ensure();
+                if (settings.Device != "")
+                {
+                    // il numero dell'uscita cambia tra un riavvio e l'altro: la cerco per id o nome
+                    var list = await Player.Devices();
+                    var d = list.FirstOrDefault(x => x.Id == settings.Device) ?? list.FirstOrDefault(x => x.Name == settings.DeviceName);
+                    if (d == null) { player.Stop(); retryAt = DateTime.Now.AddSeconds(5); return; }
+                    index = d.Index;
+                }
             }
             if (!settings.Playing || quitting) return;
-            player.Start(settings.Server.Split(':')[0], index);
+            player.Start(settings.Server.Split(':')[0], index, beta);
             audioError = false;
             retryAt = DateTime.MinValue;
         }
@@ -830,7 +835,44 @@ public partial class MainWindow : Window
             if (state != null) Render();
             ShowUpdateText();
         };
+        F<Border>("BetaCard").IsVisible = OperatingSystem.IsWindows();
+        ShowBeta();
+        F<Button>("BetaUnlockButton").Click += async (_, _) => await UnlockBeta();
+        F<ToggleSwitch>("SetBetaEngine").IsCheckedChanged += async (_, _) =>
+        {
+            if (loadingBeta) return;
+            settings.BetaEngine = F<ToggleSwitch>("SetBetaEngine").IsChecked == true;
+            settings.Save();
+            if (settings.Playing) await StartAudio();
+        };
         ShowUpdateText();
+    }
+
+    bool loadingBeta;
+    void ShowBeta()
+    {
+        var locked = settings.BetaTicket == "";
+        F<DockPanel>("BetaLockedRow").IsVisible = locked;
+        F<StackPanel>("BetaUnlockedRow").IsVisible = !locked;
+        loadingBeta = true;
+        F<ToggleSwitch>("SetBetaEngine").IsChecked = settings.BetaEngine;
+        loadingBeta = false;
+    }
+
+    async Task UnlockBeta()
+    {
+        var box = F<TextBox>("BetaCodeBox");
+        var button = F<Button>("BetaUnlockButton");
+        button.IsEnabled = false;
+        try
+        {
+            settings.BetaTicket = await Beta.Redeem(box.Text ?? "");
+            settings.Save();
+            box.Text = "";
+            ShowBeta();
+        }
+        catch (Exception x) { Say(x.Message); }
+        finally { button.IsEnabled = true; }
     }
 
     readonly DiscordPresence discord = new();

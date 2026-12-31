@@ -267,6 +267,20 @@
               <StackPanel><TextBlock Classes="h2" Text="{DynamicResource S.Server}" /><TextBlock x:Name="SettingsServer" Classes="muted" /></StackPanel>
             </DockPanel>
           </Border>
+          <Border x:Name="BetaCard" Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" Text="{DynamicResource S.Beta}" />
+              <TextBlock Classes="muted" Text="{DynamicResource S.BetaHelp}" TextWrapping="Wrap" />
+              <DockPanel x:Name="BetaLockedRow">
+                <Button x:Name="BetaUnlockButton" DockPanel.Dock="Right" Content="{DynamicResource S.BetaUnlock}" />
+                <TextBox x:Name="BetaCodeBox" Watermark="{DynamicResource S.BetaCodePlaceholder}" MaxLength="8" Margin="0,0,10,0" />
+              </DockPanel>
+              <StackPanel x:Name="BetaUnlockedRow" IsVisible="False" Spacing="10">
+                <TextBlock Classes="muted" Text="{DynamicResource S.BetaUnlocked}" />
+                <DockPanel><ToggleSwitch x:Name="SetBetaEngine" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.BetaUse}" VerticalAlignment="Center" /></DockPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
           <Border Classes="card">
             <DockPanel>
               <Button x:Name="AboutButton" DockPanel.Dock="Right" Content="EasySolutions" />

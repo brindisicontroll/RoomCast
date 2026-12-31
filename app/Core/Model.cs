@@ -89,6 +89,8 @@ public class Settings
     public bool DiscordButtons { get; set; } = true;
     public string Group { get; set; } = "";
     public List<Zone> LocalGroups { get; set; } = new();
+    public string BetaTicket { get; set; } = "";  // vuoto: beta non sbloccata su questo PC
+    public bool BetaEngine { get; set; }           // true: usa il motore nuovo invece di snapclient
 
     public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RoomCast");
     static string FilePath => Path.Combine(Folder, "settings.json");
