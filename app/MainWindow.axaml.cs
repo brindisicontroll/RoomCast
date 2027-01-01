@@ -848,6 +848,12 @@ public partial class MainWindow : Window
             settings.BetaEngine = F<ToggleSwitch>("SetBetaEngine").IsChecked == true;
             settings.Save();
             F<TextBlock>("LogoBetaTag").IsVisible = settings.BetaEngine;
+            // il server scarica e installa da solo il motore nuovo quando lo si accende
+            if (settings.BetaEngine && backend is RoomCastBackend rc)
+            {
+                try { Say(T("BetaInstalling")); await rc.Act("betaEngine", value: true); await Task.Delay(8000); }
+                catch { /* il server può essere spento: si riprova al prossimo giro */ }
+            }
             if (settings.Playing) await StartAudio();
         };
         ShowUpdateText();

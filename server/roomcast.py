@@ -272,7 +272,7 @@ def unlock_beta(ticket):
 
 def download_beta_package():
     """Scarica dal sito il pacchetto del motore beta (rc-airplay + rc-server), autorizzato dal
-    biglietto già verificato: non lo installa da solo, l'amministratore lancia poi install-beta.sh."""
+    biglietto già verificato."""
     if MAC_OS:
         raise RuntimeError("il motore beta per ora è solo per Linux")
     ticket = beta_state().get("ticket")
@@ -295,6 +295,17 @@ def download_beta_package():
     for name in ("install-beta.sh", "rc-airplay", "rc-server"):
         (dest / name).chmod(0o755)
     return dest
+
+
+def install_beta_engine():
+    """Scarica e installa il motore beta: lo chiede il client quando accende l'interruttore.
+    In un'unità a parte perché install-beta.sh riavvia anche questo stesso servizio."""
+    if CONFIG["engine"] == "beta":
+        return
+    dest = download_beta_package()
+    rc, out = run("systemd-run", "--collect", "--unit=roomcast-beta-install", "bash", str(dest / "install-beta.sh"))
+    if rc:
+        raise RuntimeError(out[-200:])
 
 
 def telemetry_report():
@@ -1082,6 +1093,9 @@ def act(b):
         unlock_beta(str(b.get("value", "")))
     elif a == "betaDownload":
         download_beta_package()
+    elif a == "betaEngine":
+        if bool(b.get("value")):
+            install_beta_engine()
     elif a == "device":
         cid, name = str(b.get("id", "")), str(b.get("value", "")).strip()
         if not CID.fullmatch(cid) or not name or not NAME.fullmatch(name) or cid not in [c["id"] for c in clients_of(snap(True))]:

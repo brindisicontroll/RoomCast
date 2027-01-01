@@ -72,6 +72,7 @@ static class Strings
         ["BetaCodePlaceholder"] = ("Codice beta", "Beta code"), ["BetaUnlock"] = ("Sblocca", "Unlock"), ["BetaUnlocked"] = ("Beta sbloccata su questo PC", "Beta unlocked on this PC"), ["BetaUse"] = ("Usa il motore nuovo", "Use the new engine"),
         ["BetaRequest"] = ("Non hai un codice? Richiedilo", "No code yet? Request one"),
         ["BetaTag"] = (" (beta)", " (beta)"),
+        ["BetaInstalling"] = ("Sto installando il motore nuovo sul server…", "Installing the new engine on the server…"),
         ["BetaWindowsOnly"] = ("Per ora solo su Windows.", "Windows only for now."),
         ["ServerTitle"] = ("Server", "Server"), ["ServerSub"] = ("Il computer che riceve AirPlay e distribuisce l'audio alle stanze", "The computer that receives AirPlay and sends audio to every room"),
         ["Running"] = ("Acceso", "Running"), ["Restart"] = ("Riavvia", "Restart"), ["TurnOff"] = ("Spegni", "Turn off"),
