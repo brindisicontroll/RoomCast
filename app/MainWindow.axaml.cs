@@ -927,8 +927,6 @@ public partial class MainWindow : Window
         try
         {
             var found = await Updater.Check();
-            // lo Store aggiorna da solo: si avvisa soltanto per le correzioni importanti
-            if (Store.Packaged && found?.Level < Level.Hotfix) found = null;
             var first = found != null && found.Version != update?.Version;
             update = found;
             ShowUpdateText();
