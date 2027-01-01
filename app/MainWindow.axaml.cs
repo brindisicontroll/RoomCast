@@ -847,6 +847,7 @@ public partial class MainWindow : Window
             if (loadingBeta) return;
             settings.BetaEngine = F<ToggleSwitch>("SetBetaEngine").IsChecked == true;
             settings.Save();
+            F<TextBlock>("LogoBetaTag").IsVisible = settings.BetaEngine;
             if (settings.Playing) await StartAudio();
         };
         ShowUpdateText();
@@ -862,6 +863,7 @@ public partial class MainWindow : Window
         loadingBeta = true;
         F<ToggleSwitch>("SetBetaEngine").IsChecked = settings.BetaEngine;
         loadingBeta = false;
+        F<TextBlock>("LogoBetaTag").IsVisible = !locked && settings.BetaEngine;
     }
 
     async Task UnlockBeta()
@@ -903,12 +905,13 @@ public partial class MainWindow : Window
 
     void ShowUpdateText()
     {
+        var betaTag = update is { Beta: true } ? T("BetaTag") : "";
         F<TextBlock>("UpdateText").Text = Updater.Repository.Length == 0 ? string.Format(T("NoRepo"), Updater.Current)
-            : update != null ? string.Format(T("NewVersion"), update.Version) + " · " + T("Level" + update.Level) : string.Format(T("Current"), Updater.Current);
+            : update != null ? string.Format(T("NewVersion"), update.Version) + betaTag + " · " + T("Level" + update.Level) : string.Format(T("Current"), Updater.Current);
         F<Button>("UpdateButton").Content = update != null ? T("Details") : T("Check");
         var badge = F<Button>("UpdateBadge");
         badge.IsVisible = update != null;
-        if (update != null) badge.Content = T("Level" + update.Level) + " " + update.Version;
+        if (update != null) badge.Content = T("Level" + update.Level) + " " + update.Version + betaTag;
     }
 
     async Task CheckUpdate(bool asked)
@@ -926,7 +929,7 @@ public partial class MainWindow : Window
         catch (Exception) { /* il server può essere spento: si riprova al prossimo giro */ }
         try
         {
-            var found = await Updater.Check();
+            var found = await Updater.Check(settings.BetaTicket != "");
             var first = found != null && found.Version != update?.Version;
             update = found;
             ShowUpdateText();
@@ -936,15 +939,15 @@ public partial class MainWindow : Window
         catch (Exception x) { if (asked) Say(x.Message); }
     }
 
-    // dallo Store non si blocca: la versione nuova potrebbe non essere ancora arrivata lì
-    bool Mandatory => !Store.Packaged && update is { Level: >= Level.Hotfix };
+    // dallo Store non si blocca: la versione nuova potrebbe non essere ancora arrivata lì; le beta non obbligano mai
+    bool Mandatory => !Store.Packaged && update is { Level: >= Level.Hotfix, Beta: false };
 
     public void ShowUpdate()
     {
         if (update == null) return;
         F<TextBlock>("UpdateTagText").Text = T("Level" + update.Level).ToUpperInvariant();
         F<Border>("UpdateTag").Background = Brush.Parse(update.Level switch { Level.Breaking => "#F07575", Level.Hotfix => "#F2955A", Level.Fix => "#E0AC4C", _ => "#5DBF93" });
-        F<TextBlock>("UpdateTitle").Text = Mandatory ? string.Format(T("Required"), update.Version) : string.Format(T("NewVersion"), update.Version);
+        F<TextBlock>("UpdateTitle").Text = (Mandatory ? string.Format(T("Required"), update.Version) : string.Format(T("NewVersion"), update.Version)) + (update.Beta ? T("BetaTag") : "");
         F<TextBlock>("UpdateNotes").Text = update.Notes;
         F<Button>("UpdateLater").IsVisible = !Mandatory;
         F<Button>("UpdateNow").IsEnabled = true;

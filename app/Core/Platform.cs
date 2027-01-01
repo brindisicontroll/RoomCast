@@ -175,7 +175,7 @@ public static class Hotkeys
 /// <summary>Dal meno al più importante.</summary>
 public enum Level { Feature, Fix, Hotfix, Breaking }
 
-public record Release(string Version, Level Level, string Notes, string Setup, string Sums);
+public record Release(string Version, Level Level, string Notes, string Setup, string Sums, bool Beta = false);
 
 public static class Store
 {
@@ -204,18 +204,19 @@ public static class Updater
         return http;
     }
 
-    public static async Task<Release> Check()
+    /// <summary>beta: include anche le prerelease, per chi ha già sbloccato un codice beta.</summary>
+    public static async Task<Release> Check(bool beta = false)
     {
         if (Repository.Length == 0) return null;
         using var http = Client(15);
-        return Pick(await http.GetStringAsync($"https://api.github.com/repos/{Repository}/releases?per_page=30"), Version.Parse(Current));
+        return Pick(await http.GetStringAsync($"https://api.github.com/repos/{Repository}/releases?per_page=30"), Version.Parse(Current), beta);
     }
 
     /// <summary>La versione più nuova; il livello è il più alto tra tutte quelle saltate.</summary>
-    public static Release Pick(string json, Version current)
+    public static Release Pick(string json, Version current, bool beta = false)
     {
         var newer = JsonNode.Parse(json).AsArray()
-            .Where(r => !(bool)r["draft"] && !(bool)r["prerelease"])
+            .Where(r => !(bool)r["draft"] && (beta || !(bool)r["prerelease"]))
             .Select(r => (release: r, version: Version.TryParse(r["tag_name"]?.ToString().TrimStart('v'), out var v) ? v : null))
             .Where(x => x.version != null && x.version > current)
             .OrderByDescending(x => x.version).ToList();
@@ -228,7 +229,7 @@ public static class Updater
         var latest = newer[0].release;
         string Asset(string name) => latest["assets"]?.AsArray().FirstOrDefault(a => a?["name"]?.ToString() == name)?["browser_download_url"]?.ToString();
         var notes = Notes(latest["body"]?.ToString() ?? "", App.T("Day") == "Zona giorno");
-        return new Release(newer[0].version.ToString(3), newer.Max(x => Of(x.release)), notes, Asset("RoomCast-Setup.exe"), Asset("SHA256SUMS.txt"));
+        return new Release(newer[0].version.ToString(3), newer.Max(x => Of(x.release)), notes, Asset("RoomCast-Setup.exe"), Asset("SHA256SUMS.txt"), (bool)latest["prerelease"]);
     }
 
     /// <summary>Dal testo del rilascio (Markdown) alle sole novità, nella lingua dell'app: niente titoli né tabella dei file.</summary>

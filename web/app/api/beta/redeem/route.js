@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 const CODE = /^[0-9A-F]{8}$/;
 
 export async function POST(request) {
-  if (request.headers.get('content-type') !== 'application/json') return Response.json({ error: 'richiesta non valida' }, { status: 400 });
+  if (!(request.headers.get('content-type') || '').startsWith('application/json')) return Response.json({ error: 'richiesta non valida' }, { status: 400 });
   const text = await request.text();
   let b;
   try { b = JSON.parse(text); } catch {}
