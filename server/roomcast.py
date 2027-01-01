@@ -574,7 +574,14 @@ def missing(kind):
     return None
 
 
+def fifo_path(name):
+    """rc-server (motore beta) legge le pipe con il suffisso .pcm, come quella di rc-airplay."""
+    return FIFO_DIR / (f"{name}.pcm" if CONFIG["engine"] == "beta" else name)
+
+
 def sources_ready():
+    if CONFIG["engine"] == "beta":
+        return all(fifo_path(f).is_fifo() for f in FIFOS)
     return bool(re.search(rf"^source\s*=\s*meta:///.*[?&]name={MIX}\b", read_conf(), re.M))
 
 
@@ -592,6 +599,14 @@ def mixed_conf(text):
 
 def enable_sources():
     if sources_ready():
+        return
+    if CONFIG["engine"] == "beta":
+        # rc-server (unità beta) tiene già le pipe app/bluetooth/radio aperte in lettura da solo:
+        # qui bastano i file, senza riavviare né toccare la configurazione di Snapcast.
+        TMPFILES.write_text(f"d {FIFO_DIR} 0755 root root -\n" + "".join(f"p {fifo_path(f)} 0660 root root -\n" for f in FIFOS))
+        rc, out = run("systemd-tmpfiles", "--create", str(TMPFILES))
+        if rc:
+            raise RuntimeError(out[-200:])
         return
     TMPFILES.write_text(f"d {FIFO_DIR} 0755 root root -\n" + "".join(f"p {FIFO_DIR}/{f} 0644 root root -\n" for f in FIFOS))
     rc, out = run("systemd-tmpfiles", "--create", str(TMPFILES))
@@ -613,8 +628,9 @@ def enable_sources():
 
 
 def follow_mix():
-    """Le stanze (anche quelle nuove) devono ascoltare il flusso che unisce le sorgenti."""
-    if not sources_ready():
+    """Le stanze (anche quelle nuove) devono ascoltare il flusso che unisce le sorgenti.
+    Col motore beta rc-server unisce le sorgenti da solo: non c'è niente da far seguire."""
+    if CONFIG["engine"] == "beta" or not sources_ready():
         return
     for g in snap().get("groups", []):
         if g.get("stream_id") != MIX:
@@ -622,8 +638,9 @@ def follow_mix():
 
 
 def open_fifo(name):
-    """Snapcast apre la pipe solo a tratti: in lettura e scrittura non si resta bloccati né si riceve SIGPIPE."""
-    return os.open(FIFO_DIR / name, os.O_RDWR)
+    """Snapcast apre la pipe solo a tratti: in lettura e scrittura non si resta bloccati né si riceve SIGPIPE.
+    (rc-server la tiene sempre aperta in lettura: aprirla anche qui non fa danno.)"""
+    return os.open(fifo_path(name), os.O_RDWR)
 
 
 def stop_proc(p):
