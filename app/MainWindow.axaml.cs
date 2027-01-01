@@ -1026,7 +1026,7 @@ public partial class MainWindow : Window
         catch (Exception) { /* il server può essere spento: si riprova al prossimo giro */ }
         try
         {
-            var found = await Updater.Check(settings.BetaTester);
+            var found = await Updater.Check(settings.BetaTester, settings.BetaTicket);
             var first = found != null && found.Version != update?.Version;
             update = found;
             ShowUpdateText();

@@ -7,8 +7,8 @@ import { validateBetaToken } from '@/lib/betaValidate';
 export const dynamic = 'force-dynamic';
 
 const DIR = process.env.BETA_ENGINE_DIR || path.join(DATA, 'beta-engine');
-const FILES = { 'room-windows': 'rc-room.exe', 'server-linux': 'roomcast-server-beta.tar.gz' };
-const TYPE = { 'room-windows': 'application/octet-stream', 'server-linux': 'application/gzip' };
+const FILES = { 'room-windows': 'rc-room.exe', 'server-linux': 'roomcast-server-beta.tar.gz', 'app-windows': 'RoomCast-Setup.exe' };
+const TYPE = { 'room-windows': 'application/octet-stream', 'server-linux': 'application/gzip', 'app-windows': 'application/octet-stream' };
 
 export async function GET(request) {
   const q = new URL(request.url).searchParams;

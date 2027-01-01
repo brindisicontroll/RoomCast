@@ -67,13 +67,25 @@ jobs:
           ANDROID_KEYSTORE="$RUNNER_TEMP/release.p12" ROOMCAST_REPO="$GITHUB_REPOSITORY" android/build.sh "$V" release/RoomCast.apk
           (cd release && sha256sum -- $(ls | grep -v SHA256SUMS) > SHA256SUMS.txt)
       - name: Publish release
+        if: env.PRERELEASE != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=()
-          [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+          # GitHub ha solo le versioni stabili, aperte a tutti: le beta non ci finiscono più,
+          # vanno sul sito (passo sotto), dietro al codice beta
           bash scripts/notes.sh > "$RUNNER_TEMP/notes.md"   # solo le novità: i file sono già elencati sotto il rilascio
-          gh release create "v$V" release/* --target "$GITHUB_SHA" --title "RoomCast $V" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+          gh release create "v$V" release/* --target "$GITHUB_SHA" --title "RoomCast $V" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Publish beta on the site
+        if: env.PRERELEASE == 'true'
+        env:
+          BETA_UPLOAD_KEY: ${{ secrets.BETA_UPLOAD_KEY }}
+        run: |
+          curl -fsS -X POST https://roomcast.brindisicontroll.eu/api/admin/beta-upload \
+            -H "Authorization: Bearer $BETA_UPLOAD_KEY" \
+            --form-string "version=$V" \
+            --form-string "notesIt=$NOTES_IT" \
+            --form-string "notesEn=$NOTES_EN" \
+            -F "installer=@release/RoomCast-Setup.exe"
       - name: Announce on Discord
         if: env.PRERELEASE != 'true' && inputs.announce != false
         continue-on-error: true   # l'annuncio non deve mai bloccare un rilascio

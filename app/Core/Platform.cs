@@ -204,12 +204,43 @@ public static class Updater
         return http;
     }
 
-    /// <summary>beta: include anche le prerelease, per chi ha già sbloccato un codice beta.</summary>
-    public static async Task<Release> Check(bool beta = false)
+    const string Site = "https://roomcast.brindisicontroll.eu";
+
+    /// <summary>GitHub ha solo le versioni stabili e aperte a tutti; le beta non ci finiscono più
+    /// (si scaricano dal sito dietro al codice). beta/ticket: se chi chiede ha un codice beta
+    /// sbloccato, si controlla anche quel canale e si prende la versione più recente tra le due.</summary>
+    public static async Task<Release> Check(bool beta = false, string ticket = null)
     {
-        if (Repository.Length == 0) return null;
+        Release stable = null;
+        if (Repository.Length > 0)
+        {
+            using var http = Client(15);
+            try { stable = Pick(await http.GetStringAsync($"https://api.github.com/repos/{Repository}/releases?per_page=30"), Version.Parse(Current)); }
+            catch { /* GitHub irraggiungibile: ci si accontenta della beta, se c'è */ }
+        }
+        if (!beta || string.IsNullOrEmpty(ticket)) return stable;
+        Release fromBeta;
+        try { fromBeta = await CheckBeta(ticket); } catch { fromBeta = null; }
+        if (fromBeta == null) return stable;
+        if (stable == null) return fromBeta;
+        return Version.Parse(fromBeta.Version) >= Version.Parse(stable.Version) ? fromBeta : stable;
+    }
+
+    /// <summary>L'ultima build beta pubblicata sul sito, per chi ha un codice valido; null se non
+    /// c'è niente di più nuovo o se il sito non risponde.</summary>
+    public static async Task<Release> CheckBeta(string ticket)
+    {
         using var http = Client(15);
-        return Pick(await http.GetStringAsync($"https://api.github.com/repos/{Repository}/releases?per_page=30"), Version.Parse(Current), beta);
+        var json = await http.GetStringAsync($"{Site}/api/beta/update?ticket={Uri.EscapeDataString(ticket)}");
+        var n = JsonNode.Parse(json);
+        if (n?["ok"]?.GetValue<bool>() != true) return null;
+        var d = n["data"];
+        if (!Version.TryParse(d?["version"]?.ToString(), out var v) || v <= Version.Parse(Current)) return null;
+        var italian = App.T("Day") == "Zona giorno";
+        var notes = d[italian ? "notesIt" : "notesEn"]?.ToString() ?? "";
+        return new Release(v.ToString(3), Level.Fix, notes,
+            $"{Site}/api/beta/engine?ticket={Uri.EscapeDataString(ticket)}&what=app-windows",
+            d["sha256"]?.ToString() ?? "", true);
     }
 
     /// <summary>La versione più nuova; il livello è il più alto tra tutte quelle saltate.</summary>
@@ -245,17 +276,30 @@ public static class Updater
         return System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^#+\s*|[`*]", "").Trim();
     }
 
-    /// <summary>Scarica l'installer, controlla l'impronta e lo avvia in modalità aggiornamento.</summary>
+    /// <summary>Scarica l'installer, controlla l'impronta e lo avvia in modalità aggiornamento.
+    /// Le beta vengono dal sito (Sums è già l'impronta, non un file da scaricare a parte) invece
+    /// che da GitHub (Sums è l'url di SHA256SUMS.txt, come per le versioni stabili).</summary>
     public static async Task Apply(Release release)
     {
-        var prefix = $"https://github.com/{Repository}/releases/download/";
-        if (release.Setup?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) != true || release.Sums?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) != true)
-            throw new InvalidOperationException("rilascio incompleto");
+        string expected;
         using var http = Client(900);
+        if (release.Beta)
+        {
+            if (release.Setup?.StartsWith($"{Site}/api/beta/engine?", StringComparison.OrdinalIgnoreCase) != true || string.IsNullOrEmpty(release.Sums))
+                throw new InvalidOperationException("rilascio incompleto");
+            expected = release.Sums;
+        }
+        else
+        {
+            var prefix = $"https://github.com/{Repository}/releases/download/";
+            if (release.Setup?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) != true || release.Sums?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) != true)
+                throw new InvalidOperationException("rilascio incompleto");
+            var sums = await http.GetStringAsync(release.Sums);
+            expected = sums.Split('\n').FirstOrDefault(l => l.TrimEnd().EndsWith("RoomCast-Setup.exe"))?.Split(' ')[0];
+        }
         var data = await http.GetByteArrayAsync(release.Setup);
-        var sums = await http.GetStringAsync(release.Sums);
         var hash = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant();
-        if (!sums.Split('\n').Any(l => l.StartsWith(hash) && l.TrimEnd().EndsWith("RoomCast-Setup.exe")))
+        if (string.IsNullOrEmpty(expected) || !string.Equals(expected, hash, StringComparison.OrdinalIgnoreCase))
             throw new IOException("il file scaricato non è valido");
         var file = Path.Combine(Path.GetTempPath(), $"RoomCast-Setup-{release.Version}.exe");
         await File.WriteAllBytesAsync(file, data);
