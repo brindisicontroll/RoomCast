@@ -263,23 +263,39 @@ def validate_beta_token(token):
         return bool(res.get("ok") and res.get("data", {}).get("valid"))
 
 
+_beta_checking = False  # una sola ricontrolla in corso alla volta, mai due thread in parallelo
+
+def _refresh_beta_in_background(token):
+    global _beta_checking
+    try:
+        ok = validate_beta_token(token)
+        state = beta_state()
+        if state.get("token") == token:  # non sovrascrivere se nel frattempo è cambiato codice
+            state["verified_at"], state["valid"] = time.time(), ok
+            beta_file().write_text(json.dumps(state))
+    except (urllib.error.URLError, OSError, ValueError):
+        pass  # addon irraggiungibile: si riprova al prossimo giro, intanto resta il valore vecchio
+    finally:
+        _beta_checking = False
+
+
 def beta_unlocked():
-    """true se questo server ha un token beta valido ORA: si ricontrolla online con l'addon ogni
-    pochi minuti (decisione dell'utente: niente verifica solo locale), e se non risponde per
-    troppo tempo la beta si blocca da sola invece di restare sbloccata all'infinito."""
+    """true se questo server ha un token beta valido ORA. Risponde subito con l'ultimo valore
+    noto (mai un /state bloccato per secondi in attesa dell'addon su internet) e in parallelo
+    lo ricontrolla online ogni pochi minuti; se l'addon non risponde per troppo tempo di fila,
+    la beta si blocca da sola invece di restare sbloccata all'infinito."""
+    global _beta_checking
     state = beta_state()
     token = state.get("token")
     if not token:
         return False
-    if time.time() - state.get("checked_at", 0) < BETA_CACHE_SECONDS:
-        return bool(state.get("valid"))
-    try:
-        ok = validate_beta_token(token)
-    except (urllib.error.URLError, OSError, ValueError):
+    age = time.time() - state.get("verified_at", 0)
+    if age > BETA_CACHE_SECONDS and not _beta_checking:
+        _beta_checking = True
+        threading.Thread(target=_refresh_beta_in_background, args=(token,), daemon=True).start()
+    if age > BETA_CACHE_SECONDS * 3:
         return False
-    state["checked_at"], state["valid"] = time.time(), ok
-    beta_file().write_text(json.dumps(state))
-    return ok
+    return bool(state.get("valid"))
 
 
 def unlock_beta(token):
@@ -287,7 +303,7 @@ def unlock_beta(token):
         raise ValueError("codice beta non valido")
     f = beta_file()
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps({"token": token, "at": time.time(), "checked_at": time.time(), "valid": True}))
+    f.write_text(json.dumps({"token": token, "at": time.time(), "verified_at": time.time(), "valid": True}))
 
 
 def download_beta_package():
