@@ -775,7 +775,13 @@ public partial class MainWindow : Window
     async Task Watch()
     {
         if (!settings.Playing || preparing || starting || player.Running || settings.Server == "" || page == "welcome") return;
-        if (retryAt == DateTime.MinValue) { audioError = true; retryAt = DateTime.Now.AddSeconds(5); ShowAudio(); }
+        if (retryAt == DateTime.MinValue)
+        {
+            audioError = true;
+            retryAt = DateTime.Now.AddSeconds(5);
+            if (player.LastError != "") Say(player.LastError);
+            ShowAudio();
+        }
         else if (DateTime.Now >= retryAt) await StartAudio();
     }
 

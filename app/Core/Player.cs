@@ -107,6 +107,8 @@ public sealed class Player : IDisposable
     }
 
     public bool UsingBeta { get; private set; }
+    /// <summary>L'ultima riga non vuota scritta dal processo su stderr, per capire perché si è fermato.</summary>
+    public string LastError { get; private set; } = "";
 
     /// <summary>beta: usa il motore nuovo (rc-room) invece di snapclient; il dispositivo si sceglie solo con snapclient.</summary>
     public void Start(string host, int? device, bool beta = false)
@@ -114,10 +116,11 @@ public sealed class Player : IDisposable
         Stop();
         if (!Regex.IsMatch(host, @"^[A-Za-z0-9.\-]{1,100}$")) throw new ArgumentException("indirizzo non valido");
         UsingBeta = beta && OperatingSystem.IsWindows();
+        LastError = "";
         var p = Process.Start(UsingBeta ? Info(BetaExe, "--server " + host + " --output audio")
             : Info(Exe, "--host " + host + (device is { } d ? " -s " + d : "")));
         p.OutputDataReceived += (_, _) => { };
-        p.ErrorDataReceived += (_, _) => { };
+        p.ErrorDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) LastError = e.Data; };
         p.BeginOutputReadLine();
         p.BeginErrorReadLine();
         if (OperatingSystem.IsWindows()) Job.Add(job, p);
