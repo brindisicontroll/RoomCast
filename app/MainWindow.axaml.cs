@@ -866,7 +866,21 @@ public partial class MainWindow : Window
             if (backend is RoomCastBackend rc)
             {
                 try { await rc.Act("betaEngine", value: settings.BetaEngine); await FollowBetaInstall(rc); }
-                catch { toggle.IsEnabled = true; /* il server può essere spento: si riprova al prossimo giro */ }
+                catch (IOException x)
+                {
+                    // il server ha rifiutato (es. codice non valido): non può restare "beta" in
+                    // vista se sul server è rimasto tutto com'era, altrimenti è di nuovo il
+                    // problema di partenza, client e server che dicono cose diverse
+                    settings.BetaEngine = !settings.BetaEngine;
+                    settings.Save();
+                    loadingBeta = true;
+                    toggle.IsChecked = settings.BetaEngine;
+                    loadingBeta = false;
+                    F<TextBlock>("LogoBetaTag").IsVisible = settings.BetaEngine;
+                    Say(x.Message);
+                }
+                catch { /* il server può essere spento: si riprova al prossimo giro, il toggle resta com'è */ }
+                finally { toggle.IsEnabled = true; }
             }
             else toggle.IsEnabled = true;
             if (settings.Playing) await StartAudio();
