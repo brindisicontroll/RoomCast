@@ -620,10 +620,16 @@ def fifo_path(name):
     return FIFO_DIR / (f"{name}.pcm" if CONFIG["engine"] == "beta" else name)
 
 
+def config_mixed():
+    return bool(re.search(rf"^source\s*=\s*meta:///.*[?&]name={MIX}\b", read_conf(), re.M))
+
+
 def sources_ready():
+    # non basta che la configurazione sia giusta: il motore beta cancella /run/roomcast
+    # (è una RuntimeDirectory di systemd) quando si ferma, le pipe vanno ricreate quando serve
     if CONFIG["engine"] == "beta":
         return all(fifo_path(f).is_fifo() for f in FIFOS)
-    return bool(re.search(rf"^source\s*=\s*meta:///.*[?&]name={MIX}\b", read_conf(), re.M))
+    return config_mixed() and all((FIFO_DIR / f).is_fifo() for f in FIFOS)
 
 
 def mixed_conf(text):
@@ -653,6 +659,8 @@ def enable_sources():
     rc, out = run("systemd-tmpfiles", "--create", str(TMPFILES))
     if rc:
         raise RuntimeError(out[-200:])
+    if config_mixed():
+        return  # la configurazione di Snapcast va già bene: mancavano solo le pipe (ricreate sopra)
     path = Path(CONFIG["snapserver_conf"])
     old = read_conf()
     new = mixed_conf(old)
