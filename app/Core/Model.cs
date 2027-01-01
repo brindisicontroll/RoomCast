@@ -99,6 +99,7 @@ public class Settings
     public string Group { get; set; } = "";
     public List<Zone> LocalGroups { get; set; } = new();
     public string BetaTicket { get; set; } = "";  // vuoto: beta non sbloccata su questo PC
+    public bool BetaTester { get; set; }  // resta true anche se il codice viene cancellato/revocato: serve solo per continuare a vedere gli aggiornamenti beta
     public bool BetaEngine { get; set; }           // true: usa il motore nuovo invece di snapclient
     public string BetaInstallId { get; set; } = "";  // generato una volta sola, identifica questa installazione all'addon beta
 
@@ -107,8 +108,12 @@ public class Settings
 
     public static Settings Load()
     {
-        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); }
+        Settings s;
+        try { s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings(); }
         catch { return new Settings(); }
+        // chi aveva già un codice prima che BetaTester esistesse non deve perdere le beta al primo avvio nuovo
+        if (s.BetaTicket != "") s.BetaTester = true;
+        return s;
     }
     public void Save()
     {

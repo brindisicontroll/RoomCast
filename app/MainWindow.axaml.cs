@@ -942,6 +942,7 @@ public partial class MainWindow : Window
         try
         {
             settings.BetaTicket = await Beta.Redeem(box.Text ?? "", settings);
+            settings.BetaTester = true;  // resta vero anche se poi si svuota il codice: non deve ribloccare gli aggiornamenti beta
             settings.Save();
             box.Text = "";
             ShowBeta();
@@ -997,7 +998,7 @@ public partial class MainWindow : Window
         catch (Exception) { /* il server può essere spento: si riprova al prossimo giro */ }
         try
         {
-            var found = await Updater.Check(settings.BetaTicket != "");
+            var found = await Updater.Check(settings.BetaTester);
             var first = found != null && found.Version != update?.Version;
             update = found;
             ShowUpdateText();
