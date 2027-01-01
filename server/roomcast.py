@@ -253,14 +253,17 @@ BETA_CACHE_SECONDS = 180   # i "pochi minuti" concordati: scaduti senza una risp
 def validate_beta_token(token):
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,200}", token or ""):
         return False
-    body = json.dumps({"token": token}).encode()
-    req = urllib.request.Request(f"{CONFIG['site_url']}/api/v1/beta/validate", data=body, headers={
-        "User-Agent": "RoomCast", "Content-Type": "application/json",
-        "Authorization": f"Bearer {CONFIG['beta_service_key']}",
-    })
-    with urllib.request.urlopen(req, timeout=15) as r:
-        res = json.loads(r.read(4096))
-        return bool(res.get("ok") and res.get("data", {}).get("valid"))
+    # urllib qui viene bloccato dal WAF di Cloudflare davanti al sito (impronta TLS riconosciuta
+    # come bot, errore 1010): la stessa identica chiamata con curl passa, quindi si usa quello
+    rc, out = run("curl", "-sS", "--max-time", "15", "-X", "POST",
+                  f"{CONFIG['site_url']}/api/v1/beta/validate",
+                  "-H", "Content-Type: application/json",
+                  "-H", f"Authorization: Bearer {CONFIG['beta_service_key']}",
+                  "--data-binary", json.dumps({"token": token}))
+    if rc:
+        raise OSError(out[-200:])
+    res = json.loads(out)
+    return bool(res.get("ok") and res.get("data", {}).get("valid"))
 
 
 _beta_checking = False  # una sola ricontrolla in corso alla volta, mai due thread in parallelo
