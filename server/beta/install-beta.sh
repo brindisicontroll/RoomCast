@@ -67,7 +67,7 @@ try:
     beta = json.load(open(os.path.join(data_dir, "beta.json")))
 except (OSError, ValueError):
     beta = {}
-sys.exit(0 if beta.get("ticket") else 1)
+sys.exit(0 if beta.get("token") else 1)
 PY
 then
   write_status error "biglietto beta mancante"
