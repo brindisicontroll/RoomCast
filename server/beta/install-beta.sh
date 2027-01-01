@@ -18,6 +18,16 @@ write_status() {
 }
 trap 'write_status error "installazione non riuscita"' ERR
 
+# aspetta che i servizi dati siano davvero attivi (non solo che "restart" sia tornato subito):
+# la schermata di avanzamento nell'app deve dire "operativo" solo quando lo è per davvero
+wait_active() {
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    systemctl is-active --quiet "$@" && return 0
+    sleep 1
+  done
+  return 1
+}
+
 [ "$(id -u)" -eq 0 ] || { write_status error "serve sudo"; echo "Esegui con sudo."; exit 1; }
 command -v systemctl >/dev/null || { write_status error "serve systemd"; echo "Serve systemd (Debian, Ubuntu, Raspberry Pi OS)."; exit 1; }
 [ -d "$APP" ] || { write_status error "RoomCast non installato"; echo "RoomCast non è installato: installa prima server/install.sh."; exit 1; }
@@ -34,10 +44,12 @@ c["engine"] = "snapcast"
 c["service"] = "snapserver"
 json.dump(c, open(p, "w"))
 PY
+  write_status restarting "Riavvio il server"
   # Shairport Sync non va riacceso come servizio a parte: Snapcast lo lancia da sé
   # (sorgente airplay://), e le due copie si accapigliano sulla porta 5000.
   systemctl enable --now snapserver >/dev/null 2>&1 || true
   systemctl restart roomcast
+  wait_active snapserver roomcast || { write_status error "il server non è ripartito bene"; exit 1; }
   write_status done "Tornato a Snapcast e Shairport Sync"
   echo "Motore beta rimosso: torno a Snapcast + Shairport."
   exit 0
@@ -82,12 +94,14 @@ c["service"] = "roomcast-engine.target"
 json.dump(c, open(p, "w"))
 PY
 
+write_status restarting "Riavvio il server"
 systemctl daemon-reload
 systemctl enable rc-airplay rc-server roomcast-engine.target
 # "restart", non "enable --now": a un reinstallo (aggiornamento del pacchetto) serve
 # ripartire anche se il servizio è già attivo, altrimenti resta sulla riga di comando vecchia
 systemctl restart rc-airplay rc-server
 systemctl restart roomcast
+wait_active rc-airplay rc-server roomcast || { write_status error "il motore beta non è ripartito bene"; exit 1; }
 write_status done "Motore beta attivo"
 
 echo

@@ -280,6 +280,10 @@
               <StackPanel x:Name="BetaUnlockedRow" IsVisible="False" Spacing="10">
                 <TextBlock Classes="muted" Text="{DynamicResource S.BetaUnlocked}" />
                 <DockPanel><ToggleSwitch x:Name="SetBetaEngine" DockPanel.Dock="Right" OnContent="" OffContent="" /><TextBlock Text="{DynamicResource S.BetaUse}" VerticalAlignment="Center" /></DockPanel>
+                <StackPanel x:Name="BetaProgressPanel" IsVisible="False" Spacing="6">
+                  <ProgressBar x:Name="BetaProgressBar" Minimum="0" Maximum="3" Height="6" />
+                  <TextBlock x:Name="BetaProgressText" Classes="muted" TextWrapping="Wrap" />
+                </StackPanel>
               </StackPanel>
             </StackPanel>
           </Border>

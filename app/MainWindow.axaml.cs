@@ -868,26 +868,56 @@ public partial class MainWindow : Window
         ShowUpdateText();
     }
 
+    static readonly Dictionary<string, (int Step, string Key)> BetaStages = new()
+    {
+        ["downloading"] = (0, "BetaDownloading"),
+        ["installing"] = (1, "BetaInstallingMsg"),
+        ["uninstalling"] = (1, "BetaUninstalling"),
+        ["restarting"] = (2, "BetaRestarting"),
+    };
+
     async Task FollowBetaInstall(RoomCastBackend rc)
     {
-        // il server riavvia se stesso durante l'installazione/disinstallazione: il poll tollera
-        // qualche richiesta fallita nel mezzo invece di arrendersi alla prima
-        var misses = 0;
-        for (var i = 0; i < 40 && misses < 6; i++)
+        var panel = F<StackPanel>("BetaProgressPanel");
+        var bar = F<ProgressBar>("BetaProgressBar");
+        var text = F<TextBlock>("BetaProgressText");
+        var toggle = F<ToggleSwitch>("SetBetaEngine");
+        panel.IsVisible = true;
+        toggle.IsEnabled = false;
+        bar.Value = 0;
+        try
         {
-            await Task.Delay(1500);
-            BetaInstallStatus st;
-            try { st = (await rc.State()).BetaInstall; misses = 0; }
-            catch { misses++; continue; }
-            if (st == null) continue;
-            switch (st.State)
+            // il server riavvia se stesso durante l'installazione/disinstallazione: il poll tollera
+            // qualche richiesta fallita nel mezzo invece di arrendersi alla prima
+            var misses = 0;
+            for (var i = 0; i < 40 && misses < 6; i++)
             {
-                case "downloading": Say(T("BetaDownloading")); break;
-                case "installing": Say(T("BetaInstallingMsg")); break;
-                case "uninstalling": Say(T("BetaUninstalling")); break;
-                case "done": Say(T("BetaDone")); return;
-                case "error": Say(st.Message != "" ? st.Message : T("BetaError")); return;
+                await Task.Delay(1500);
+                BetaInstallStatus st;
+                try { st = (await rc.State()).BetaInstall; misses = 0; }
+                catch { misses++; continue; }
+                if (st == null) continue;
+                if (BetaStages.TryGetValue(st.State, out var stage)) { bar.Value = stage.Step; text.Text = T(stage.Key); continue; }
+                if (st.State == "done")
+                {
+                    // non ci si fida solo del "fatto" del server: si ricontrolla davvero che sia operativo
+                    bar.Value = 3;
+                    text.Text = T("BetaChecking");
+                    try
+                    {
+                        var ok = (await rc.State()).BetaEngineOn == settings.BetaEngine;
+                        Say(ok ? T("BetaDone") : T("BetaError"));
+                    }
+                    catch { Say(T("BetaDone")); }
+                    return;
+                }
+                if (st.State == "error") { Say(st.Message != "" ? st.Message : T("BetaError")); return; }
             }
+        }
+        finally
+        {
+            panel.IsVisible = false;
+            toggle.IsEnabled = true;
         }
     }
 
