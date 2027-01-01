@@ -70,7 +70,7 @@ static class Strings
         ["ThisPc"] = ("Questo PC", "This PC"), ["Output"] = ("Uscita audio", "Audio output"), ["Stop"] = ("Ferma audio", "Stop audio"),
         ["Beta"] = ("Beta chiusa", "Closed beta"), ["BetaHelp"] = ("Il nuovo motore audio, al posto di Snapcast.", "The new audio engine, replacing Snapcast."),
         ["BetaCodePlaceholder"] = ("Codice beta", "Beta code"), ["BetaUnlock"] = ("Sblocca", "Unlock"), ["BetaUnlocked"] = ("Beta sbloccata su questo PC", "Beta unlocked on this PC"), ["BetaUse"] = ("Usa il motore nuovo", "Use the new engine"),
-        ["BetaRequest"] = ("Non hai un codice? Richiedilo", "No code yet? Request one"),
+        ["BetaRequest"] = ("Non hai un codice? Scrivi /beta nel server Discord", "No code yet? Type /beta in the Discord server"),
         ["BetaTag"] = (" (beta)", " (beta)"),
         ["BetaDownloading"] = ("Il server sta scaricando il motore nuovo…", "The server is downloading the new engine…"),
         ["BetaInstallingMsg"] = ("Il server sta installando il motore nuovo…", "The server is installing the new engine…"),

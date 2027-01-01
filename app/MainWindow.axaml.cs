@@ -847,7 +847,8 @@ public partial class MainWindow : Window
         F<Button>("BetaUnlockButton").Click += async (_, _) => await UnlockBeta();
         F<Button>("BetaRequestButton").Click += (_, _) =>
         {
-            try { Process.Start(new ProcessStartInfo("https://roomcast.brindisicontroll.eu/beta") { UseShellExecute = true }); } catch { }
+            // il codice si chiede con /beta nel server Discord, non più sul sito
+            try { Process.Start(new ProcessStartInfo("https://discord.gg/CVdWTMRxrd") { UseShellExecute = true }); } catch { }
         };
         F<ToggleSwitch>("SetBetaEngine").IsCheckedChanged += async (_, _) =>
         {
