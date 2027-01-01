@@ -72,10 +72,12 @@ json.dump(c, open(p, "w"))
 PY
 
 systemctl daemon-reload
-systemctl enable --now rc-airplay rc-server roomcast-engine.target
+systemctl enable rc-airplay rc-server roomcast-engine.target
+# "restart", non "enable --now": a un reinstallo (aggiornamento del pacchetto) serve
+# ripartire anche se il servizio è già attivo, altrimenti resta sulla riga di comando vecchia
+systemctl restart rc-airplay rc-server
 systemctl restart roomcast
 
 echo
-echo "Fatto. Motore beta attivo: AirPlay e volumi per stanza passano da rc-airplay/rc-server."
-echo "App, Bluetooth e radio non sono ancora supportati con questo motore."
+echo "Fatto. Motore beta attivo: AirPlay, cast dalle app, Bluetooth e radio passano da rc-airplay/rc-server."
 echo "Per tornare indietro: sudo ./install-beta.sh --uninstall"
