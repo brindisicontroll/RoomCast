@@ -349,7 +349,8 @@ public partial class MainWindow : Window
             F<Slider>("GroupSlider").Value = avg;
             F<TextBlock>("GroupLabel").Text = avg + "%";
         }
-        var me = s.Clients.Where(c => string.Equals(c.Host, Environment.MachineName, StringComparison.OrdinalIgnoreCase)).OrderByDescending(c => c.Connected).FirstOrDefault();
+        // il motore beta non manda l'host: per quei client "mio" si riconosce dall'id, che di default è il nome del PC
+        var me = s.Clients.Where(c => c.Host != null ? string.Equals(c.Host, Environment.MachineName, StringComparison.OrdinalIgnoreCase) : string.Equals(c.Id, Environment.MachineName, StringComparison.OrdinalIgnoreCase)).OrderByDescending(c => c.Connected).FirstOrDefault();
         mine = me == null ? null : Vm(me);
         if (me != null && RealOs != null && me.Os != RealOs)
         {
