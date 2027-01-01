@@ -855,15 +855,39 @@ public partial class MainWindow : Window
             settings.BetaEngine = F<ToggleSwitch>("SetBetaEngine").IsChecked == true;
             settings.Save();
             F<TextBlock>("LogoBetaTag").IsVisible = settings.BetaEngine;
-            // il server scarica e installa da solo il motore nuovo quando lo si accende
-            if (settings.BetaEngine && backend is RoomCastBackend rc)
+            // il server scarica e installa (o disinstalla) da solo il motore quando si gira l'interruttore:
+            // seguo lo stato vero (beta-install.json sul server) invece di aspettare alla cieca
+            if (backend is RoomCastBackend rc)
             {
-                try { Say(T("BetaInstalling")); await rc.Act("betaEngine", value: true); await Task.Delay(8000); }
+                try { await rc.Act("betaEngine", value: settings.BetaEngine); await FollowBetaInstall(rc); }
                 catch { /* il server può essere spento: si riprova al prossimo giro */ }
             }
             if (settings.Playing) await StartAudio();
         };
         ShowUpdateText();
+    }
+
+    async Task FollowBetaInstall(RoomCastBackend rc)
+    {
+        // il server riavvia se stesso durante l'installazione/disinstallazione: il poll tollera
+        // qualche richiesta fallita nel mezzo invece di arrendersi alla prima
+        var misses = 0;
+        for (var i = 0; i < 40 && misses < 6; i++)
+        {
+            await Task.Delay(1500);
+            BetaInstallStatus st;
+            try { st = (await rc.State()).BetaInstall; misses = 0; }
+            catch { misses++; continue; }
+            if (st == null) continue;
+            switch (st.State)
+            {
+                case "downloading": Say(T("BetaDownloading")); break;
+                case "installing": Say(T("BetaInstallingMsg")); break;
+                case "uninstalling": Say(T("BetaUninstalling")); break;
+                case "done": Say(T("BetaDone")); return;
+                case "error": Say(st.Message != "" ? st.Message : T("BetaError")); return;
+            }
+        }
     }
 
     bool loadingBeta;

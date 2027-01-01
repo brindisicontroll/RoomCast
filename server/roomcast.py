@@ -297,14 +297,55 @@ def download_beta_package():
     return dest
 
 
+def beta_install_status_file():
+    return Path(CONFIG["data_dir"]) / "beta-install.json"
+
+
+def write_beta_install_status(state, message=""):
+    f = beta_install_status_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"state": state, "message": message, "at": time.time()}))
+
+
+def beta_install_status():
+    try:
+        s = json.loads(beta_install_status_file().read_text())
+        return s if isinstance(s, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 def install_beta_engine():
     """Scarica e installa il motore beta: lo chiede il client quando accende l'interruttore.
-    In un'unità a parte perché install-beta.sh riavvia anche questo stesso servizio."""
+    In un'unità a parte perché install-beta.sh riavvia anche questo stesso servizio: lo script
+    scrive lui stesso lo stato finale (done/error) in beta-install.json una volta ripartito."""
     if CONFIG["engine"] == "beta":
         return
-    dest = download_beta_package()
+    write_beta_install_status("downloading")
+    try:
+        dest = download_beta_package()
+    except (RuntimeError, OSError) as e:
+        write_beta_install_status("error", str(e))
+        raise
+    write_beta_install_status("installing")
     rc, out = run("systemd-run", "--collect", "--unit=roomcast-beta-install", "bash", str(dest / "install-beta.sh"))
     if rc:
+        write_beta_install_status("error", out[-200:])
+        raise RuntimeError(out[-200:])
+
+
+def exit_beta_engine():
+    """Torna a Snapcast + Shairport: lo chiede il client quando spegne l'interruttore.
+    Come install_beta_engine, in un'unità a parte perché lo script riavvia questo servizio."""
+    if CONFIG["engine"] != "beta":
+        return
+    script = Path(BETA_PACKAGE_DIR) / "install-beta.sh"
+    if not script.exists():
+        raise RuntimeError("pacchetto beta non trovato: riaccendi e poi spegni per riscaricarlo")
+    write_beta_install_status("uninstalling")
+    rc, out = run("systemd-run", "--collect", "--unit=roomcast-beta-uninstall", "bash", str(script), "--uninstall")
+    if rc:
+        write_beta_install_status("error", out[-200:])
         raise RuntimeError(out[-200:])
 
 
@@ -1051,7 +1092,8 @@ def state():
            "host": server_name(), "ip": lan_ip(), "running": running, "uptime": uptime() if running else 0,
            "clients": [], "track": None, "snapcast": "", "radio": radio_state(), "bluetooth": bt_state(),
            "cast": {"unavailable": missing("cast"), "active": cast_active(),
-                    "app": (_cast["info"].get("app") or _cast["agent"]) if cast_active() else ""}, "sourcesReady": sources_ready(), "beta": beta_unlocked()}
+                    "app": (_cast["info"].get("app") or _cast["agent"]) if cast_active() else ""}, "sourcesReady": sources_ready(), "beta": beta_unlocked(),
+           "betaEngine": CONFIG["engine"] == "beta", "betaInstall": beta_install_status()}
     try:
         srv = snap()
         known, clients = load_devices(), clients_of(srv)
@@ -1113,6 +1155,8 @@ def act(b):
     elif a == "betaEngine":
         if bool(b.get("value")):
             install_beta_engine()
+        else:
+            exit_beta_engine()
     elif a == "device":
         cid, name = str(b.get("id", "")), str(b.get("value", "")).strip()
         if not CID.fullmatch(cid) or not name or not NAME.fullmatch(name) or cid not in [c["id"] for c in clients_of(snap(True))]:

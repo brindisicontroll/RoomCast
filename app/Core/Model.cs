@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace RoomCast.Core;
 
@@ -72,6 +73,14 @@ public class ServerState
     public List<Room> Clients { get; set; } = new();
     public Track Track { get; set; }
     public List<Zone> Groups { get; set; } = new();
+    [JsonPropertyName("betaEngine")]
+    public bool BetaEngineOn { get; set; }
+    public BetaInstallStatus BetaInstall { get; set; }
+}
+public class BetaInstallStatus
+{
+    public string State { get; set; }       // downloading, installing, uninstalling, done, error
+    public string Message { get; set; }
 }
 
 public class Settings

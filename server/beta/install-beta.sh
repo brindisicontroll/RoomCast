@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # RoomCast, motore beta (rc-airplay + rc-server al posto di Shairport + Snapcast).
-# Solo AirPlay e volumi per stanza per ora: app, Bluetooth e radio restano da fare.
 # Richiede che il server abbia già un biglietto beta valido (sbloccato dall'app).
 #   sudo ./install-beta.sh              passa al motore beta
 #   sudo ./install-beta.sh --uninstall  torna a Snapcast + Shairport
@@ -10,10 +9,18 @@ APP=/opt/roomcast
 ENGINE_DIR="$APP/engine"
 CONF_DIR=/etc/roomcast
 SRC="$(cd "$(dirname "$0")" && pwd)"
+STATUS=/var/lib/roomcast/beta-install.json
 
-[ "$(id -u)" -eq 0 ] || { echo "Esegui con sudo."; exit 1; }
-command -v systemctl >/dev/null || { echo "Serve systemd (Debian, Ubuntu, Raspberry Pi OS)."; exit 1; }
-[ -d "$APP" ] || { echo "RoomCast non è installato: installa prima server/install.sh."; exit 1; }
+# l'app legge questo file per mostrare l'avanzamento vero (scaricamento/installazione/errore)
+write_status() {
+  mkdir -p "$(dirname "$STATUS")"
+  python3 -c 'import json,sys,time; json.dump({"state": sys.argv[1], "message": sys.argv[2], "at": time.time()}, open(sys.argv[3], "w"))' "$1" "${2:-}" "$STATUS"
+}
+trap 'write_status error "installazione non riuscita"' ERR
+
+[ "$(id -u)" -eq 0 ] || { write_status error "serve sudo"; echo "Esegui con sudo."; exit 1; }
+command -v systemctl >/dev/null || { write_status error "serve systemd"; echo "Serve systemd (Debian, Ubuntu, Raspberry Pi OS)."; exit 1; }
+[ -d "$APP" ] || { write_status error "RoomCast non installato"; echo "RoomCast non è installato: installa prima server/install.sh."; exit 1; }
 
 if [ "${1:-}" = "--uninstall" ]; then
   systemctl disable --now roomcast-engine.target rc-airplay rc-server 2>/dev/null || true
@@ -29,6 +36,7 @@ json.dump(c, open(p, "w"))
 PY
   systemctl enable --now snapserver >/dev/null 2>&1 || true
   systemctl restart roomcast
+  write_status done "Tornato a Snapcast e Shairport Sync"
   echo "Motore beta rimosso: torno a Snapcast + Shairport."
   exit 0
 fi
@@ -48,6 +56,7 @@ except (OSError, ValueError):
 sys.exit(0 if beta.get("ticket") else 1)
 PY
 then
+  write_status error "biglietto beta mancante"
   echo "Questo server non ha ancora un biglietto beta valido: sblocca il codice nell'app prima."
   exit 1
 fi
@@ -77,6 +86,7 @@ systemctl enable rc-airplay rc-server roomcast-engine.target
 # ripartire anche se il servizio è già attivo, altrimenti resta sulla riga di comando vecchia
 systemctl restart rc-airplay rc-server
 systemctl restart roomcast
+write_status done "Motore beta attivo"
 
 echo
 echo "Fatto. Motore beta attivo: AirPlay, cast dalle app, Bluetooth e radio passano da rc-airplay/rc-server."
