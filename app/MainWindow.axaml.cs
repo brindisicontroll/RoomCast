@@ -853,7 +853,12 @@ public partial class MainWindow : Window
         F<ToggleSwitch>("SetBetaEngine").IsCheckedChanged += async (_, _) =>
         {
             if (loadingBeta) return;
-            settings.BetaEngine = F<ToggleSwitch>("SetBetaEngine").IsChecked == true;
+            var toggle = F<ToggleSwitch>("SetBetaEngine");
+            // disabilitato subito, non solo dentro FollowBetaInstall: altrimenti due tocchi veloci
+            // fanno partire due richieste sovrapposte (es. un'installazione mentre parte anche
+            // la disinstallazione), e il server finisce per lamentarsi di cose senza senso
+            toggle.IsEnabled = false;
+            settings.BetaEngine = toggle.IsChecked == true;
             settings.Save();
             F<TextBlock>("LogoBetaTag").IsVisible = settings.BetaEngine;
             // il server scarica e installa (o disinstalla) da solo il motore quando si gira l'interruttore:
@@ -861,8 +866,9 @@ public partial class MainWindow : Window
             if (backend is RoomCastBackend rc)
             {
                 try { await rc.Act("betaEngine", value: settings.BetaEngine); await FollowBetaInstall(rc); }
-                catch { /* il server può essere spento: si riprova al prossimo giro */ }
+                catch { toggle.IsEnabled = true; /* il server può essere spento: si riprova al prossimo giro */ }
             }
+            else toggle.IsEnabled = true;
             if (settings.Playing) await StartAudio();
         };
         ShowUpdateText();
