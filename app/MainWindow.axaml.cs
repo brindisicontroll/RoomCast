@@ -910,7 +910,7 @@ public partial class MainWindow : Window
         button.IsEnabled = false;
         try
         {
-            settings.BetaTicket = await Beta.Redeem(box.Text ?? "");
+            settings.BetaTicket = await Beta.Redeem(box.Text ?? "", settings);
             settings.Save();
             box.Text = "";
             ShowBeta();

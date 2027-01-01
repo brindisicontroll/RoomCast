@@ -39,6 +39,7 @@ CONFIG = {
     "update_download": "https://github.com",
     "telemetry_url": "https://roomcast.brindisicontroll.eu/api/ping",
     "site_url": "https://roomcast.brindisicontroll.eu",   # per lo sblocco della beta chiusa
+    "beta_service_key": "",               # chiave dell'addon Discord, per /api/v1/beta/validate
     "progress_port": 5555,                    # copia UDP dei dati di Shairport Sync (avanzamento del brano)
     "shairport_conf": "/etc/shairport-sync.conf",
 }
@@ -246,39 +247,58 @@ def beta_state():
         return {}
 
 
-def beta_unlocked():
-    """true se questo server ha già un biglietto beta verificato: il pacchetto di un prossimo
-    aggiornamento lo controlla per decidere se installare il motore nuovo al posto di Snapcast."""
-    return bool(beta_state().get("ticket"))
+BETA_CACHE_SECONDS = 180   # i "pochi minuti" concordati: scaduti senza una risposta valida dall'addon, la beta si blocca
 
 
-def verify_beta_ticket(ticket):
-    if not re.fullmatch(r"[A-Za-z0-9._-]{1,200}", ticket or ""):
+def validate_beta_token(token):
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,200}", token or ""):
         return False
-    body = json.dumps({"ticket": ticket}).encode()
-    req = urllib.request.Request(CONFIG["site_url"] + "/api/beta/verify", data=body,
-                                  headers={"User-Agent": "RoomCast", "Content-Type": "application/json"})
+    body = json.dumps({"token": token}).encode()
+    req = urllib.request.Request(f"{CONFIG['site_url']}/api/v1/beta/validate", data=body, headers={
+        "User-Agent": "RoomCast", "Content-Type": "application/json",
+        "Authorization": f"Bearer {CONFIG['beta_service_key']}",
+    })
     with urllib.request.urlopen(req, timeout=15) as r:
-        return bool(json.loads(r.read(4096)).get("valid"))
+        res = json.loads(r.read(4096))
+        return bool(res.get("ok") and res.get("data", {}).get("valid"))
 
 
-def unlock_beta(ticket):
-    if not verify_beta_ticket(ticket):
-        raise ValueError("biglietto beta non valido")
+def beta_unlocked():
+    """true se questo server ha un token beta valido ORA: si ricontrolla online con l'addon ogni
+    pochi minuti (decisione dell'utente: niente verifica solo locale), e se non risponde per
+    troppo tempo la beta si blocca da sola invece di restare sbloccata all'infinito."""
+    state = beta_state()
+    token = state.get("token")
+    if not token:
+        return False
+    if time.time() - state.get("checked_at", 0) < BETA_CACHE_SECONDS:
+        return bool(state.get("valid"))
+    try:
+        ok = validate_beta_token(token)
+    except (urllib.error.URLError, OSError, ValueError):
+        return False
+    state["checked_at"], state["valid"] = time.time(), ok
+    beta_file().write_text(json.dumps(state))
+    return ok
+
+
+def unlock_beta(token):
+    if not validate_beta_token(token):
+        raise ValueError("codice beta non valido")
     f = beta_file()
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps({"ticket": ticket, "at": time.time()}))
+    f.write_text(json.dumps({"token": token, "at": time.time(), "checked_at": time.time(), "valid": True}))
 
 
 def download_beta_package():
     """Scarica dal sito il pacchetto del motore beta (rc-airplay + rc-server), autorizzato dal
-    biglietto già verificato."""
+    token beta già verificato con l'addon."""
     if MAC_OS:
         raise RuntimeError("il motore beta per ora è solo per Linux")
-    ticket = beta_state().get("ticket")
-    if not ticket:
-        raise RuntimeError("nessun biglietto beta: sblocca il codice nell'app prima")
-    url = f"{CONFIG['site_url']}/api/beta/engine?ticket={quote(ticket)}&what=server-linux"
+    token = beta_state().get("token")
+    if not token:
+        raise RuntimeError("nessun codice beta sbloccato: sblocca il codice nell'app prima")
+    url = f"{CONFIG['site_url']}/api/beta/engine?ticket={quote(token)}&what=server-linux"
     try:
         data = fetch(url, 50_000_000)
     except urllib.error.HTTPError as e:

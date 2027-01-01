@@ -100,6 +100,7 @@ public class Settings
     public List<Zone> LocalGroups { get; set; } = new();
     public string BetaTicket { get; set; } = "";  // vuoto: beta non sbloccata su questo PC
     public bool BetaEngine { get; set; }           // true: usa il motore nuovo invece di snapclient
+    public string BetaInstallId { get; set; } = "";  // generato una volta sola, identifica questa installazione all'addon beta
 
     public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RoomCast");
     static string FilePath => Path.Combine(Folder, "settings.json");

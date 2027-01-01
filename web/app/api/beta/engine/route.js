@@ -1,8 +1,8 @@
-// Scarica il motore beta: lo chiama l'app desktop con il biglietto ottenuto da /api/beta/redeem.
+// Scarica il motore beta: lo chiama l'app desktop o roomcast.py con il token ottenuto dall'addon Discord.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DATA } from '@/lib/store';
-import { verifyTicket } from '@/lib/beta';
+import { validateBetaToken } from '@/lib/betaValidate';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +12,7 @@ const TYPE = { 'room-windows': 'application/octet-stream', 'server-linux': 'appl
 
 export async function GET(request) {
   const q = new URL(request.url).searchParams;
-  if (!verifyTicket(q.get('ticket'))) return Response.json({ error: 'biglietto non valido' }, { status: 403 });
+  if (!(await validateBetaToken(q.get('ticket')))) return Response.json({ error: 'token non valido' }, { status: 403 });
   const what = q.get('what');
   const name = FILES[what];
   if (!name) return Response.json({ error: 'richiesta non valida' }, { status: 400 });
