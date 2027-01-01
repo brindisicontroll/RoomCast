@@ -34,7 +34,9 @@ c["engine"] = "snapcast"
 c["service"] = "snapserver"
 json.dump(c, open(p, "w"))
 PY
-  systemctl enable --now snapserver shairport-sync >/dev/null 2>&1 || true
+  # Shairport Sync non va riacceso come servizio a parte: Snapcast lo lancia da sé
+  # (sorgente airplay://), e le due copie si accapigliano sulla porta 5000.
+  systemctl enable --now snapserver >/dev/null 2>&1 || true
   systemctl restart roomcast
   write_status done "Tornato a Snapcast e Shairport Sync"
   echo "Motore beta rimosso: torno a Snapcast + Shairport."

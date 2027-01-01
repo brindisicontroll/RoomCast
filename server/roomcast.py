@@ -719,7 +719,9 @@ def cast_source(query):
     """Parametri di ffmpeg per il corpo della richiesta: PCM dichiarato oppure un file o flusso riconosciuto da solo."""
     q = {k: v[0] for k, v in parse_qs(query).items()}
     if q.get("format") != "s16le":
-        return ["-protocol_whitelist", "pipe", "-i", "pipe:0"]
+        # senza il formato dichiarato, ffmpeg analizza il flusso prima di partire: di default
+        # aspetta fino a 5 secondi di dati, un ritardo enorme per un cast live. Qui bastano pochi KB.
+        return ["-analyzeduration", "1000000", "-probesize", "262144", "-protocol_whitelist", "pipe", "-i", "pipe:0"]
     rate, channels = int(q.get("rate", 44100)), int(q.get("channels", 2))
     if rate not in PCM_RATES or channels not in (1, 2):
         raise ValueError("formato PCM non valido")
