@@ -865,7 +865,15 @@ public partial class MainWindow : Window
             // seguo lo stato vero (beta-install.json sul server) invece di aspettare alla cieca
             if (backend is RoomCastBackend rc)
             {
-                try { await rc.Act("betaEngine", value: settings.BetaEngine); await FollowBetaInstall(rc); }
+                try
+                {
+                    // il codice sbloccato resta solo qui finché non lo si manda: se un giro
+                    // precedente non è arrivato (server spento, rete, ecc.) il server non lo sa
+                    // ancora, e l'utente non deve riscriverlo da capo solo perché ce l'ha già
+                    if (settings.BetaEngine && settings.BetaTicket != "")
+                        try { await rc.Act("betaUnlock", value: settings.BetaTicket); } catch { /* ci prova comunque sotto */ }
+                    await rc.Act("betaEngine", value: settings.BetaEngine); await FollowBetaInstall(rc);
+                }
                 catch (IOException x)
                 {
                     // il server ha rifiutato (es. codice non valido): non può restare "beta" in
